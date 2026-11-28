@@ -66,7 +66,7 @@ certa (foto + link na legenda + link no 1º comentário) e avisa na própria aba
 8. **Valendo:** quando estiver satisfeita, `BOT_ENVIAR=sim` no `.env` e `sudo systemctl restart facebook-bot`.
 
 ## Comandos (em qualquer aba)
-`/fila` · `/postados` · `/desempenho` · `/pausar` · `/retomar` · `/limpar sim` · `/status` · `/ajuda` · `/aqui bbc|vea|vip`
+`/comandos` · `/fixar` · `/fila` · `/postados` · `/desempenho` · `/pausar` · `/retomar` · `/limpar sim` · `/status` · `/ajuda` · `/aqui bbc|vea|vip`
 
 ## Por Página (opcional)
 Copie `config-bot.exemplo.json` para `config-bot.json` e ajuste `limite_dia`, `intervalo_min` e, se quiser, `legenda`/`comentario`
@@ -162,3 +162,8 @@ Coloque o bot do Facebook no grupo da Shopee Vídeo (privacidade desligada) e pr
 Cada vídeo com link que **você** manda na Envios é copiado para a aba Entrada e segue o fluxo acima. O robô só **lê** o grupo da Shopee: não apaga, não responde.
 **Limitação do Telegram:** bot não enxerga mensagens de outro bot, então o que o robô da Shopee Vídeo posta (Editados, Agendas) não é lido; só o que você manda.
 Vídeo continua com o limite de 20 MB.
+
+## 📚 Guia de comandos dentro do Telegram
+- **`/comandos`** (ou `/ajuda`): o bot manda o guia completo (2 mensagens) na aba onde você pedir.
+- **`/fixar`**: posta o guia na aba **Geral** e **fixa** lá (o bot precisa da permissão "Fixar mensagens").
+- Ao digitar **`/`** o Telegram mostra o menu de comandos com a explicação de cada um (o robô cadastra o menu ao ligar).

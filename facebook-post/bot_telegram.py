@@ -62,6 +62,59 @@ NICHOS_PADRAO = {
 }
 
 
+GUIA = [
+"""🤖 ROBÔ DO FACEBOOK — GUIA (1/2)
+
+📥 COMO MANDAR UM PRODUTO
+Mande uma FOTO ou um VÍDEO (até 20 MB) com a legenda: o nome/descrição do produto + o link da Shopee.
+• Na aba da Página: vai para aquela Página.
+• Na aba ENTRADA: eu escolho a Página pelo tipo de produto.
+• Na aba Envios da Shopee Vídeo (se ligada): eu copio sozinho para a Entrada.
+O link sai com o seu sub-ID (facebook-sigla-produto). Reação na sua mensagem: 👀 na fila · 👍 postado · 👎 falhou.
+
+⚙️ LIGAR AS ABAS (uma vez, dentro de cada aba)
+/aqui bbc — esta aba é da Benetti Best Choice
+/aqui vea — esta aba é da Vem Economizar Achadinhos
+/aqui vip — esta aba é da Vemeconomizarvip
+/aqui entrada — esta aba é a ENTRADA (eu escolho a Página)
+/aqui postados — esta aba guarda o que já foi postado
+
+👀 CONSULTAR
+/fila — o que está esperando nesta aba (na Entrada: o resumo de todas as Páginas)
+/postados — últimos postados desta Página (no Geral: de todas). Ex.: /postados 20
+/desempenho — alcance, reações, comentários e compartilhamentos dos últimos posts. Ex.: /desempenho 10
+/status — resumo de todas as Páginas (ativa/pausada, fila, quantos postou hoje)""",
+"""🤖 ROBÔ DO FACEBOOK — GUIA (2/2)
+
+🎛️ CONTROLAR
+/pausar — para os posts desta Página até /retomar
+/retomar — volta a postar (também tira a pausa automática)
+/limpar sim — cancela TUDO que está na fila desta Página (sem a palavra "sim" ele só pergunta)
+/mudar vea — RESPONDENDO a um vídeo/foto da fila, troca a Página dele (use bbc, vea ou vip)
+
+📚 AJUDA
+/comandos ou /ajuda — mostra este guia aqui
+/fixar — posta este guia na aba Geral e fixa lá
+
+🛡️ O QUE O ROBÔ FAZ SOZINHO
+• Limite de posts por Página por dia, com intervalo entre eles e só dentro do horário configurado.
+• Legenda e comentário variam a cada post; o link tem o seu sub-ID.
+• Se a Meta pedir calma, ele pausa a Página; 3 pausas seguidas param tudo até você usar /retomar.
+• Link repetido na mesma Página não é postado de novo.
+• Depois de postar, o vídeo/foto vai para a aba Postados e some da aba da Página.
+
+💡 DICAS
+• Escreva na legenda 1 ou 2 frases suas sobre o produto: deixa cada post diferente.
+• Se errar a Página, responda ao item e mande /mudar.
+• Para ver as vendas: relatório da Shopee, filtrando o sub-ID por "facebook".""",
+]
+
+MENU = [("comandos", "Mostra o guia de comandos"), ("fila", "O que está esperando nesta aba"), ("postados", "Últimos postados"),
+        ("desempenho", "Alcance e reações dos últimos posts"), ("status", "Resumo de todas as Páginas"), ("pausar", "Pausa esta Página"),
+        ("retomar", "Volta a postar"), ("limpar", "Esvazia a fila desta Página (use: /limpar sim)"), ("mudar", "Troca a Página de um item (responda a ele)"),
+        ("aqui", "Liga esta aba: bbc, vea, vip, entrada ou postados"), ("fixar", "Posta o guia no Geral e fixa")]
+
+
 def _norm(t):
     import unicodedata
     return re.sub(r"[^a-z0-9 ]+", " ", unicodedata.normalize("NFKD", (t or "").lower()).encode("ascii", "ignore").decode())
@@ -386,8 +439,20 @@ class Bot:
             linhas = self.historico(chave, max(1, min(n, 30)))
             titulo = f"📜 Últimos postados — {self.nome(chave)}" if chave else "📜 Últimos postados — todas as Páginas"
             self.dizer(thread, titulo + "\n" + ("\n".join(linhas) if linhas else "Nada postado ainda."))
-        elif cmd in ("/ajuda", "/start", "/help"):
-            self.dizer(thread, self.ajuda())
+        elif cmd in ("/ajuda", "/start", "/help", "/comandos"):
+            for parte in GUIA:
+                self.dizer(thread, parte)
+        elif cmd == "/fixar":
+            primeiro = None
+            for parte in GUIA:
+                mid = self.dizer(None, parte)
+                primeiro = primeiro or mid
+            try:
+                if primeiro:
+                    self.tg("pinChatMessage", {"chat_id": self.c["tg_chat"], "message_id": primeiro, "disable_notification": True})
+                self.dizer(thread, "📌 Guia postado e fixado na aba Geral." if thread else "📌 Guia fixado.")
+            except Exception as e:
+                self.dizer(thread, f"Postei o guia no Geral, mas não consegui fixar ({e}). Dê ao bot a permissão de 'Fixar mensagens'.")
         elif not chave:
             self.dizer(thread, "Esta aba ainda não está ligada a uma Página. Use /aqui " + " | ".join(self.paginas) + ".")
         elif cmd == "/fila":
@@ -756,6 +821,10 @@ def main():
     if not cfg["paginas"].exists():
         sys.exit("Falta o paginas.json. Rode antes: node obter-tokens-paginas.js")
     bot = Bot(cfg)
+    try:
+        bot.tg("setMyCommands", {"commands": [{"command": c, "description": d} for c, d in MENU]})
+    except Exception as e:
+        print("não consegui montar o menu de comandos:", e, file=sys.stderr)
     if cfg["enviar"] and any((v.get("token") in (None, "", "PENDENTE")) for v in bot.paginas.values()):
         sys.exit("BOT_ENVIAR=sim, mas há Páginas sem token de verdade no paginas.json. Rode: node obter-tokens-paginas.js")
     print("Bot do Facebook no ar · " + ("ENVIANDO DE VERDADE" if cfg["enviar"] else "MODO TESTE (nada é postado)") + " · Páginas: " + ", ".join(bot.paginas), flush=True)
