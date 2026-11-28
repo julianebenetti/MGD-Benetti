@@ -92,6 +92,9 @@ O link sai com o seu sub-ID (facebook-sigla-produto). Reação na sua mensagem: 
 /limpar sim — cancela TUDO que está na fila desta Página (sem a palavra "sim" ele só pergunta)
 /mudar vea — RESPONDENDO a um vídeo/foto da fila, troca a Página dele (use bbc, vea ou vip)
 
+📡 LER A ABA ENVIOS DA SHOPEE VÍDEO
+/fonte — mande DENTRO da aba Envios do grupo da Shopee Vídeo (o bot precisa estar nesse grupo): liga a leitura. /fonte desligar para parar.
+
 📁 ARQUIVAR O QUE JÁ FOI POSTADO
 /arquivar — leva para a aba Postados (e tira da aba da Página) o que o robô já postou antes da aba existir. Faz 15 por vez: mande de novo até terminar.
 
@@ -253,8 +256,8 @@ class Bot:
         except urllib.error.HTTPError as e:
             raise RuntimeError(f"Telegram respondeu {e.code}: {e.read().decode(errors='replace')[:200]}")
 
-    def dizer(self, thread, texto, reply_to=None):
-        d = {"chat_id": self.c["tg_chat"], "text": texto, "disable_web_page_preview": True}
+    def dizer(self, thread, texto, reply_to=None, chat=None):
+        d = {"chat_id": chat or self.c["tg_chat"], "text": texto, "disable_web_page_preview": True}
         if thread:
             d["message_thread_id"] = thread
         if reply_to:
@@ -362,10 +365,31 @@ class Bot:
                 print("erro ao tratar mensagem:", e, file=sys.stderr)
         self.salvar()
 
+    def fonte(self):
+        """(grupo, aba) de onde ler os vídeos: o que foi ligado com /fonte na aba Envios, senão o do .env."""
+        f = self.d.get("fonte") or {}
+        return (f.get("chat") or self.c["fonte_chat"], f.get("topico") if f.get("chat") else self.c["fonte_topico"])
+
+    def comando_fonte(self, m):
+        """/fonte dentro da aba Envios do grupo da Shopee Vídeo liga a leitura daquela aba; /fonte desligar apaga."""
+        chat, aba = m["chat"]["id"], m.get("message_thread_id")
+        if self.c["usuarios"] and m.get("from", {}).get("id") not in self.c["usuarios"]:
+            return
+        arg = (m.get("text") or "").partition(" ")[2].strip().lower()
+        if arg in ("desligar", "off", "parar"):
+            self.d.pop("fonte", None)
+            self.salvar()
+            return self.dizer(aba, "⏹️ Parei de ler esta aba.", chat=chat)
+        self.d["fonte"] = {"chat": chat, "topico": aba or 0}
+        self.salvar()
+        self.dizer(aba, "✅ Pronto: o robô do Facebook passa a ler os vídeos com link que você mandar NESTA aba e leva para a Entrada. " +
+                        "Ele só lê: não apaga nem responde aqui. Para parar: /fonte desligar.", chat=chat)
+
     def da_fonte(self, m):
         """Vídeo/foto que VOCÊ mandou na aba Envios do grupo da Shopee Vídeo: copia para a aba Entrada e segue o fluxo normal."""
         aba = m.get("message_thread_id")
-        if self.c["fonte_topico"] and aba != self.c["fonte_topico"]:
+        f_chat, f_aba = self.fonte()
+        if f_aba and aba != f_aba:
             return
         if self.c["usuarios"] and m.get("from", {}).get("id") not in self.c["usuarios"]:
             print(f"[Envios] ignorei: quem mandou não está em TG_USUARIOS", flush=True)
@@ -404,7 +428,10 @@ class Bot:
               (f" · TG_FONTE_TOPICO={m['message_thread_id']}" if m.get("message_thread_id") else ""), flush=True)
 
     def mensagem(self, m):
-        if self.c["fonte_chat"] and m and m.get("chat", {}).get("id") == self.c["fonte_chat"]:
+        f_chat, _ = self.fonte()
+        if m and m.get("chat", {}).get("id") != self.c["tg_chat"] and (m.get("text") or "").strip().lower().split("@")[0].startswith("/fonte"):
+            return self.comando_fonte(m)
+        if f_chat and m and m.get("chat", {}).get("id") == f_chat:
             return self.da_fonte(m)
         if m and m.get("chat", {}).get("id") != self.c["tg_chat"]:
             self.anotar_grupo_desconhecido(m)
@@ -429,12 +456,14 @@ class Bot:
         cmd, _, arg = texto.partition(" ")
         cmd, arg = cmd.split("@")[0].lower(), arg.strip().lower()
         chave = self.chave_da_aba(thread)
+        if cmd == "/fonte":
+            return self.dizer(thread, "O /fonte deve ser mandado dentro da aba ENVIOS do grupo da Shopee Vídeo (não aqui). Lá ele liga a leitura dos vídeos.")
         if cmd == "/aqui" and arg == "entrada":
             if not thread:
                 return self.dizer(thread, "Use /aqui entrada dentro da ABA que você criou para a entrada.")
             self.d["topico_entrada"] = thread
             return self.dizer(thread, "✅ Esta aba agora é a ENTRADA. Mande aqui o vídeo (ou foto) com o link e eu escolho a Página pelo tipo de produto." +
-                              ("\n📡 Também leio a aba Envios da Shopee Vídeo." if self.c["fonte_chat"] else ""))
+                              ("\n📡 Também leio a aba Envios da Shopee Vídeo." if self.fonte()[0] else ""))
         if cmd == "/mudar":
             return self.mudar(thread, arg)
         if cmd == "/arquivar":

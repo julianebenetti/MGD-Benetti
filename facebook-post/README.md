@@ -66,7 +66,7 @@ certa (foto + link na legenda + link no 1º comentário) e avisa na própria aba
 8. **Valendo:** quando estiver satisfeita, `BOT_ENVIAR=sim` no `.env` e `sudo systemctl restart facebook-bot`.
 
 ## Comandos (em qualquer aba)
-`/comandos` · `/fixar` · `/arquivar` · `/fila` · `/postados` · `/desempenho` · `/pausar` · `/retomar` · `/limpar sim` · `/status` · `/ajuda` · `/aqui bbc|vea|vip`
+`/comandos` · `/fixar` · `/arquivar` · `/fonte` · `/fila` · `/postados` · `/desempenho` · `/pausar` · `/retomar` · `/limpar sim` · `/status` · `/ajuda` · `/aqui bbc|vea|vip`
 
 ## Por Página (opcional)
 Copie `config-bot.exemplo.json` para `config-bot.json` e ajuste `limite_dia`, `intervalo_min` e, se quiser, `legenda`/`comentario`
@@ -182,3 +182,8 @@ Se a cópia falhar, o original **não** é apagado. `BOT_ENTRADA_MOVER=nao` mant
 O robô anota no registro cada grupo/aba novo que ele vê (uma vez). Com o bot no grupo da Shopee, mande uma mensagem na aba Envios e rode:
 `journalctl -u facebook-bot -n 30 --no-pager | grep "grupo visto"` — aparecem `TG_FONTE_CHAT_ID=` e `TG_FONTE_TOPICO=`.
 (`--descobrir-chat` não funciona com o robô ligado, porque ele já consumiu as mensagens.)
+
+## 📡 /fonte: ligar a leitura da aba Envios direto pelo Telegram
+Com o bot no grupo da Shopee Vídeo, mande **`/fonte` dentro da aba Envios**: o robô guarda o grupo e a aba (sem mexer no `.env`) e passa a copiar para a Entrada os vídeos/fotos com link
+que **você** mandar ali. Responde uma vez na própria aba, e depois só lê. `/fonte desligar` para. Vale depois de reiniciar. Os `TG_FONTE_*` do `.env` continuam valendo se não houver `/fonte`.
+Se o robô da Shopee reagir ao comando `/fonte` (por exemplo, "comando desconhecido"), apague a mensagem; não afeta nada.
