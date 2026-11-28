@@ -103,6 +103,7 @@ def carregar_config():
         "converter": e("BOT_CONVERTER_SHOPEE", "sim").strip().lower() in ("sim", "1", "true", "yes"),
         "intervalo_min": int(e("BOT_INTERVALO_MIN", "120")),
         "variacao_min": int(e("BOT_VARIACAO_MIN", "10")),
+        "mover": e("BOT_MOVER_POSTADOS", "mover").strip().lower(),  # mover | copiar | nao
         "max_fila": int(e("BOT_MAX_FILA", "30")),
         "max_tentativas": int(e("BOT_MAX_TENTATIVAS", "3")),
         "pausa_horas": float(e("BOT_PAUSA_HORAS", "6")),
@@ -175,7 +176,7 @@ class Bot:
             d["reply_to_message_id"] = reply_to
             d["allow_sending_without_reply"] = True
         try:
-            self.tg("sendMessage", d)
+            return (self.tg("sendMessage", d).get("result") or {}).get("message_id")
         except Exception as e:
             print("não consegui avisar no Telegram:", e, file=sys.stderr)
 
@@ -280,6 +281,12 @@ class Bot:
         cmd, _, arg = texto.partition(" ")
         cmd, arg = cmd.split("@")[0].lower(), arg.strip().lower()
         chave = self.chave_da_aba(thread)
+        if cmd == "/aqui" and arg == "postados":
+            if not thread:
+                return self.dizer(thread, "Use /aqui postados dentro da ABA que você criou para os postados.")
+            self.d["topico_postados"] = thread
+            return self.dizer(thread, "✅ Esta aba agora é a dos POSTADOS. Tudo que for ao Facebook aparece aqui com o link do post" +
+                              (" e some da aba da Página." if self.c["mover"] == "mover" else "."))
         if cmd == "/aqui":
             if not thread:
                 return self.dizer(thread, "Use /aqui dentro de uma ABA (tópico), não no Geral.")
@@ -378,6 +385,35 @@ class Bot:
         rodape = "\n(— = a Meta não entregou o alcance desse post; vídeos e posts muito recentes costumam demorar.)" if sem_alcance else ""
         self.dizer(thread, "📈 Desempenho dos últimos posts\n" + "\n".join(linhas) + rodape)
 
+    def mover_para_postados(self, item, pg, url_post, comentou):
+        """Copia a foto/vídeo para a aba Postados (com sub-ID e link do post) e, no modo 'mover', apaga o original e o aviso de fila."""
+        destino = self.d.get("topico_postados")
+        modo = self.c["mover"]
+        if not destino or modo == "nao" or not item.get("msg_id"):
+            return False
+        quando = agora().strftime("%d/%m %H:%M")
+        legenda = f"✅ {pg.get('nome', '')} · {quando}\n{(item.get('produto') or '').splitlines()[0][:150] if item.get('produto') else ''}"
+        if item.get("subid"):
+            legenda += f"\nsub-ID: {item['subid']}"
+        if url_post:
+            legenda += f"\n{url_post}"
+        if not comentou:
+            legenda += "\n⚠️ sem o comentário com o link"
+        try:
+            self.tg("copyMessage", {"chat_id": self.c["tg_chat"], "from_chat_id": self.c["tg_chat"], "message_id": item["msg_id"],
+                                    "message_thread_id": destino, "caption": legenda[:1000]})
+        except Exception as e:
+            print("não consegui copiar para a aba Postados:", e, file=sys.stderr)
+            return False
+        if modo == "mover":
+            for mid in (item.get("msg_id"), item.get("msg_bot")):
+                if mid:
+                    try:
+                        self.tg("deleteMessage", {"chat_id": self.c["tg_chat"], "message_id": mid})
+                    except Exception as e:
+                        print("não consegui apagar a mensagem original:", e, file=sys.stderr)
+        return True
+
     def historico(self, chave, n):
         por_id = {i["id"]: i for i in self.d["fila"]}
         regs = sorted((p for p in self.d["postados"] if chave is None or p["pagina"] == chave), key=lambda p: p["quando"], reverse=True)[:n]
@@ -406,6 +442,7 @@ class Bot:
                 "• /limpar sim — esvazia a fila desta aba\n"
                 "• /status — resumo de todas as Páginas\n"
                 "• /aqui " + " | ".join(self.paginas) + " — liga esta aba a uma Página\n"
+                "• /aqui postados — liga esta aba como a dos postados (o que já saiu vai pra cá)\n"
                 + ("" if self.c["enviar"] else "\n🧪 MODO TESTE: nada é postado de verdade."))
 
     def resumo(self):
@@ -470,7 +507,7 @@ class Bot:
                   f"Hoje {self.postados_hoje(chave)}/{self.limite(chave)} · próximo post ~{self.estimar(chave)}"]
         if subid:
             linhas.append(f"🔗 Link convertido · sub-ID: {subid}")
-        self.dizer(thread, "\n".join(linhas + avisos), reply_to=m["message_id"])
+        self.d["fila"][-1]["msg_bot"] = self.dizer(thread, "\n".join(linhas + avisos), reply_to=m["message_id"])
         self.reagir(m["message_id"], "👀")
 
     # ---------- postagem ----------
@@ -539,10 +576,16 @@ class Bot:
             self.d["postados"].append({"pagina": chave, "id": item["id"], "quando": agora().isoformat(timespec="seconds"),
                                        "post_id": post_id, "url": url_post, "comentario_ok": comentou})
             self.salvar()
-            self.dizer(topic, f"✅ {'Vídeo postado' if video else 'Postado'} na {pg.get('nome', chave)}: {resumo}\n{url_post}" +
-                              ("" if comentou else "\n⚠️ O post saiu, mas o comentário com o link falhou. Coloque o link à mão."),
-                       reply_to=item.get("msg_id"))
-            self.reagir(item.get("msg_id"), "👍")
+            if self.mover_para_postados(item, pg, url_post, comentou):
+                if not comentou:
+                    self.dizer(topic, f"⚠️ O post de {resumo} saiu, mas o comentário com o link falhou. Coloque o link à mão: {url_post}")
+                elif self.c["mover"] == "copiar":
+                    self.reagir(item.get("msg_id"), "👍")
+            else:
+                self.dizer(topic, f"✅ {'Vídeo postado' if video else 'Postado'} na {pg.get('nome', chave)}: {resumo}\n{url_post}" +
+                                  ("" if comentou else "\n⚠️ O post saiu, mas o comentário com o link falhou. Coloque o link à mão."),
+                           reply_to=item.get("msg_id"))
+                self.reagir(item.get("msg_id"), "👍")
         except Exception as e:
             msg = str(e)
             item["falhas"] = item.get("falhas", 0) + 1

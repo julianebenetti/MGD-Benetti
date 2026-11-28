@@ -141,3 +141,10 @@ As hashtags saem do **nome oficial** do produto + as da Página (`hashtags` no `
 No `.env`: `BOT_JANELA=6-23`, `BOT_INTERVALO_MIN=60`, `BOT_LIMITE_DIA=17`, `BOT_MAX_FILA=80`. Cada Página posta até 1 item por hora (mais uma folga
 aleatória de 0 a `BOT_VARIACAO_MIN` minutos). 17 horas x 3 Páginas = até 51 posts por dia. Para isso funcionar, a fila precisa ter produtos: mande vários de uma vez.
 As proteções continuam: se a Meta pedir calma o robô pausa a Página, e 3 pausas seguidas param tudo até `/retomar`.
+
+## 📁 Aba "Postados" no Telegram
+Crie no grupo uma aba chamada **Postados** e mande nela `/aqui postados`. Daí em diante, cada foto/vídeo que o robô posta no Facebook é **copiado para essa aba**
+com a Página, a hora, o nome do produto, o sub-ID e o link do post, e (modo `mover`, o padrão) **some da aba da Página**, que fica só com o que ainda vai sair.
+O Telegram não tem "mover" para bots: o robô copia e apaga o original (ele precisa ser administrador com permissão de apagar mensagens).
+`BOT_MOVER_POSTADOS=copiar` mantém o original; `nao` desliga. Se a cópia falhar, o original **nunca** é apagado.
+O que já estava postado antes de criar a aba não é movido.
