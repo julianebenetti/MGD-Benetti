@@ -174,27 +174,47 @@ def agora():
 def carregar_config():
     fp.carregar_env()
     e = os.environ.get
-    ini, _, fim = e("BOT_JANELA", "8-22").partition("-")
+
+    def ni(chave, padrao):
+        """Número inteiro do .env; se estiver escrito errado (ex.: texto no lugar do número) avisa e usa o padrão em vez de derrubar o robô."""
+        bruto = (e(chave, "") or "").strip()
+        try:
+            return int(bruto) if bruto else int(padrao)
+        except ValueError:
+            print(f"⚠️ {chave}={bruto!r} não é um número; usando {padrao}.", file=sys.stderr, flush=True)
+            return int(padrao)
+
+    ini_t, _, fim_t = (e("BOT_JANELA", "8-22") or "8-22").partition("-")
+    try:
+        janela = (int(ini_t), int(fim_t))
+    except ValueError:
+        print(f"⚠️ BOT_JANELA={e('BOT_JANELA')!r} inválida (use assim: 6-23); usando 8-22.", file=sys.stderr, flush=True)
+        janela = (8, 22)
+    try:
+        pausa = float(e("BOT_PAUSA_HORAS", "6"))
+    except ValueError:
+        print("⚠️ BOT_PAUSA_HORAS inválido; usando 6.", file=sys.stderr, flush=True)
+        pausa = 6.0
     return {
         "tg_token": e("TG_BOT_TOKEN", ""),
-        "tg_chat": int(e("TG_CHAT_ID", "0") or 0),
+        "tg_chat": ni("TG_CHAT_ID", 0),
         "tg_base": e("TG_BASE", "https://api.telegram.org"),
         "usuarios": {int(x) for x in e("TG_USUARIOS", "").split(",") if x.strip().lstrip("-").isdigit()},
         "enviar": e("BOT_ENVIAR", "nao").strip().lower() in ("sim", "1", "true", "yes"),
-        "janela": (int(ini or 8), int(fim or 22)),
-        "limite_dia": int(e("BOT_LIMITE_DIA", "3")),
-        "limite_max": int(e("BOT_LIMITE_MAX", e("BOT_LIMITE_DIA", "3"))),
-        "aumento_dia": int(e("BOT_AUMENTO_DIA", "0")),
+        "janela": janela,
+        "limite_dia": ni("BOT_LIMITE_DIA", 3),
+        "limite_max": ni("BOT_LIMITE_MAX", ni("BOT_LIMITE_DIA", 3)),
+        "aumento_dia": ni("BOT_AUMENTO_DIA", 0),
         "converter": e("BOT_CONVERTER_SHOPEE", "sim").strip().lower() in ("sim", "1", "true", "yes"),
-        "intervalo_min": int(e("BOT_INTERVALO_MIN", "120")),
-        "variacao_min": int(e("BOT_VARIACAO_MIN", "10")),
+        "intervalo_min": ni("BOT_INTERVALO_MIN", 120),
+        "variacao_min": ni("BOT_VARIACAO_MIN", 10),
         "mover": e("BOT_MOVER_POSTADOS", "mover").strip().lower(),  # mover | copiar | nao
         "entrada_mover": e("BOT_ENTRADA_MOVER", "sim").strip().lower() in ("sim", "1", "true", "yes"),
-        "fonte_chat": int(e("TG_FONTE_CHAT_ID", "0") or 0),   # grupo da Shopee Vídeo (só leitura)
-        "fonte_topico": int(e("TG_FONTE_TOPICO", "0") or 0),  # aba "Envios" desse grupo (0 = qualquer aba)
-        "max_fila": int(e("BOT_MAX_FILA", "30")),
-        "max_tentativas": int(e("BOT_MAX_TENTATIVAS", "3")),
-        "pausa_horas": float(e("BOT_PAUSA_HORAS", "6")),
+        "fonte_chat": ni("TG_FONTE_CHAT_ID", 0),   # grupo da Shopee Vídeo (só leitura)
+        "fonte_topico": ni("TG_FONTE_TOPICO", 0),  # aba "Envios" desse grupo (0 = qualquer aba)
+        "max_fila": ni("BOT_MAX_FILA", 30),
+        "max_tentativas": ni("BOT_MAX_TENTATIVAS", 3),
+        "pausa_horas": pausa,
         "dados": Path(e("BOT_DADOS", str(AQUI / "dados.json"))),
         "paginas": Path(e("BOT_PAGINAS", str(AQUI / "paginas.json"))),
         "config": Path(e("BOT_CONFIG", str(AQUI / "config-bot.json"))),
