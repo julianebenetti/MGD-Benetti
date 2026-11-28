@@ -186,6 +186,7 @@ def carregar_config():
         "intervalo_min": int(e("BOT_INTERVALO_MIN", "120")),
         "variacao_min": int(e("BOT_VARIACAO_MIN", "10")),
         "mover": e("BOT_MOVER_POSTADOS", "mover").strip().lower(),  # mover | copiar | nao
+        "entrada_mover": e("BOT_ENTRADA_MOVER", "sim").strip().lower() in ("sim", "1", "true", "yes"),
         "fonte_chat": int(e("TG_FONTE_CHAT_ID", "0") or 0),   # grupo da Shopee Vídeo (só leitura)
         "fonte_topico": int(e("TG_FONTE_TOPICO", "0") or 0),  # aba "Envios" desse grupo (0 = qualquer aba)
         "max_fila": int(e("BOT_MAX_FILA", "30")),
@@ -382,9 +383,22 @@ class Bot:
         m2["chat"], m2["message_id"], m2["message_thread_id"] = {"id": self.c["tg_chat"]}, novo, entrada
         self.novo_item(entrada, m2, texto, tipo)
 
+    def anotar_grupo_desconhecido(self, m):
+        """Registra (uma vez por grupo/aba) onde o bot viu mensagens que não são do grupo do Facebook: serve para achar os números da aba Envios."""
+        ch = m.get("chat", {})
+        chave = (ch.get("id"), m.get("message_thread_id"))
+        vistos = self.__dict__.setdefault("_vistos", set())
+        if chave in vistos:
+            return
+        vistos.add(chave)
+        print(f"[grupo visto] {ch.get('title') or ch.get('username') or '(privado)'} · TG_FONTE_CHAT_ID={ch.get('id')}" +
+              (f" · TG_FONTE_TOPICO={m['message_thread_id']}" if m.get("message_thread_id") else ""), flush=True)
+
     def mensagem(self, m):
         if self.c["fonte_chat"] and m and m.get("chat", {}).get("id") == self.c["fonte_chat"]:
             return self.da_fonte(m)
+        if m and m.get("chat", {}).get("id") != self.c["tg_chat"]:
+            self.anotar_grupo_desconhecido(m)
         if not m or m.get("chat", {}).get("id") != self.c["tg_chat"]:
             return
         self._resposta_a = (m.get("reply_to_message") or {}).get("message_id")
@@ -539,6 +553,28 @@ class Bot:
     def resp(item, topic):
         return item.get("msg_id") if item.get("thread_origem") in (None, topic) else None
 
+    def copiar_para_aba(self, item, destino):
+        """Copia a foto/vídeo do item para a aba `destino` e apaga a mensagem antiga (e o aviso do bot). True se deu certo; se falhar, nada é apagado."""
+        if not item.get("msg_id"):
+            return False
+        try:
+            novo = (self.tg("copyMessage", {"chat_id": self.c["tg_chat"], "from_chat_id": self.c["tg_chat"], "message_id": item["msg_id"],
+                                            "message_thread_id": destino}).get("result") or {}).get("message_id")
+        except Exception as e:
+            print("não consegui levar o item para a aba da Página:", e, file=sys.stderr)
+            return False
+        if not novo:
+            return False
+        antigos = (item.get("msg_id"), item.get("msg_bot"))
+        item["msg_id"], item["thread_origem"], item["msg_bot"] = novo, destino, None
+        for mid in antigos:
+            if mid:
+                try:
+                    self.tg("deleteMessage", {"chat_id": self.c["tg_chat"], "message_id": mid})
+                except Exception as e:
+                    print("não consegui apagar a mensagem antiga:", e, file=sys.stderr)
+        return True
+
     def mover_para_postados(self, item, pg, url_post, comentou, quando_dt=None):
         """Copia a foto/vídeo para a aba Postados (com sub-ID e link do post) e, no modo 'mover', apaga o original e o aviso de fila."""
         destino = self.d.get("topico_postados")
@@ -632,8 +668,16 @@ class Bot:
             except Exception as e:
                 aviso = f"\n⚠️ Não consegui refazer o link com o sub-ID novo ({e}); ficou o anterior."
         item["pagina"] = arg
+        destino = (self.d["paginas"].get(arg) or {}).get("topic")
+        levou = bool(destino) and item.get("thread_origem") != destino and self.copiar_para_aba(item, destino)
         self.salvar()
-        self.dizer(thread, f"🔀 Movido para {self.nome(arg)}." + (f" Novo sub-ID: {item['subid']}" if item.get("subid") and not aviso else "") + aviso, reply_to=alvo)
+        msg = f"🔀 Movido para {self.nome(arg)}." + (f" Novo sub-ID: {item['subid']}" if item.get("subid") and not aviso else "") + aviso
+        if levou:
+            item["msg_bot"] = self.dizer(destino, msg, reply_to=item["msg_id"])
+            self.reagir(item["msg_id"], "👀")
+            self.salvar()
+        else:
+            self.dizer(thread, msg, reply_to=alvo)
 
     def ajuda(self):
         return ("🤖 Robô do Facebook\n"
@@ -725,8 +769,17 @@ class Bot:
                   f"Hoje {self.postados_hoje(chave)}/{self.limite(chave)} · próximo post ~{self.estimar(chave)}"]
         if subid:
             linhas.append(f"🔗 Link convertido · sub-ID: {subid}")
-        self.d["fila"][-1]["msg_bot"] = self.dizer(thread, "\n".join(linhas + avisos), reply_to=m["message_id"])
-        self.reagir(m["message_id"], "👀")
+        item_novo = self.d["fila"][-1]
+        texto_conf = "\n".join(linhas + avisos)
+        destino = (self.d["paginas"].get(chave) or {}).get("topic")
+        if entrada and destino and self.c["entrada_mover"] and self.copiar_para_aba(item_novo, destino):
+            item_novo["msg_bot"] = self.dizer(destino, texto_conf, reply_to=item_novo["msg_id"])
+            self.reagir(item_novo["msg_id"], "👀")
+            self.dizer(thread, f"➡️ {self.nome(chave)} [{motivo}] · {(produto or '').splitlines()[0][:40] if produto else ''}" + ("\n" + "\n".join(avisos) if avisos else ""))
+            self.salvar()
+        else:
+            item_novo["msg_bot"] = self.dizer(thread, texto_conf, reply_to=m["message_id"])
+            self.reagir(m["message_id"], "👀")
 
     # ---------- postagem ----------
     def tick(self):

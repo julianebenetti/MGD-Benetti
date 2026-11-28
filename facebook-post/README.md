@@ -172,3 +172,13 @@ Vídeo continua com o limite de 20 MB.
 Depois de criar a aba Postados (`/aqui postados`), mande **`/arquivar`** nela: o robô leva para lá, **15 por vez** (`/arquivar 30` para mais), tudo que ele já postou e ainda está na aba da Página,
 com Página, hora, sub-ID e link do post, e tira o original da aba da Página. Mande de novo até aparecer "Terminou". Se a mensagem original não existir mais, o item é marcado como
 indisponível e o original nunca é apagado. **Não** move posts feitos à mão no Facebook nem itens de teste, porque o robô não os registrou.
+
+## 🔀 Da Entrada para a aba da Página
+Depois de classificar, o robô **copia o vídeo/foto para a aba da Página escolhida** (com o "Na fila" grudado nele) e **apaga da Entrada**, onde fica só uma linha
+`➡️ Benetti Best Choice [palavra: cozinha] · produto`. O `/mudar` também leva o item para a aba da outra Página. Precisa da aba da Página ligada com `/aqui bbc` etc.
+Se a cópia falhar, o original **não** é apagado. `BOT_ENTRADA_MOVER=nao` mantém tudo na Entrada.
+
+## 🔎 Achar o ID da aba Envios da Shopee Vídeo
+O robô anota no registro cada grupo/aba novo que ele vê (uma vez). Com o bot no grupo da Shopee, mande uma mensagem na aba Envios e rode:
+`journalctl -u facebook-bot -n 30 --no-pager | grep "grupo visto"` — aparecem `TG_FONTE_CHAT_ID=` e `TG_FONTE_TOPICO=`.
+(`--descobrir-chat` não funciona com o robô ligado, porque ele já consumiu as mensagens.)
