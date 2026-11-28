@@ -148,3 +148,17 @@ com a Página, a hora, o nome do produto, o sub-ID e o link do post, e (modo `mo
 O Telegram não tem "mover" para bots: o robô copia e apaga o original (ele precisa ser administrador com permissão de apagar mensagens).
 `BOT_MOVER_POSTADOS=copiar` mantém o original; `nao` desliga. Se a cópia falhar, o original **nunca** é apagado.
 O que já estava postado antes de criar a aba não é movido.
+
+## 📥 Aba Entrada: o robô escolhe a Página
+Crie uma aba **Entrada** no grupo e mande nela `/aqui entrada`. Mande ali o vídeo (ou foto) com o link: o robô descobre o produto na Shopee, escolhe a Página
+pelo **nome oficial** (palavras do nicho; vence quem tiver mais palavras) e avisa *"→ Vem Economizar Achadinhos [palavra: macaquinho]"*. Sem nenhuma palavra de nicho,
+vai para a Página marcada como **resto** (`"resto": true` no `config-bot.json`; por padrão a VIP). O sub-ID já sai com a sigla da Página escolhida.
+- **Errou?** Responda (deslizar → responder) à foto/vídeo e mande `/mudar vea` (ou `bbc`, `vip`). O link é refeito com o sub-ID da Página nova.
+- **Ajustar as palavras:** `"palavras": [...]` por Página no `config-bot.json` (substitui a lista padrão daquela Página).
+- Se a Shopee estiver fora do ar, ele usa o nome que você digitou na legenda e avisa que o link ficou SEM rastreio.
+
+## 📡 Ler a aba Envios da Shopee Vídeo (sem postar em dois lugares)
+Coloque o bot do Facebook no grupo da Shopee Vídeo (privacidade desligada) e preencha `TG_FONTE_CHAT_ID` e `TG_FONTE_TOPICO` (aba **Envios**) no `.env`.
+Cada vídeo com link que **você** manda na Envios é copiado para a aba Entrada e segue o fluxo acima. O robô só **lê** o grupo da Shopee: não apaga, não responde.
+**Limitação do Telegram:** bot não enxerga mensagens de outro bot, então o que o robô da Shopee Vídeo posta (Editados, Agendas) não é lido; só o que você manda.
+Vídeo continua com o limite de 20 MB.

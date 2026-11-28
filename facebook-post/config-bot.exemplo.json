@@ -1,6 +1,6 @@
 {
   "bbc": {
-    "nicho": "Casa / Decoração / Utilidades (confirmar nome completo)",
+    "nicho": "Casa / Decoração / Utilidades",
     "limite_dia": 3,
     "intervalo_min": 120,
     "hashtags": [
@@ -20,13 +20,14 @@
     ]
   },
   "vip": {
-    "nicho": "Eletrônicos / Big Sazonal",
+    "nicho": "Todo o resto (eletrônicos, pet, ferramentas, brinquedos, esporte, carro...)",
     "limite_dia": 3,
     "intervalo_min": 120,
     "hashtags": [
       "eletronicos",
       "tecnologia",
       "ofertas"
-    ]
+    ],
+    "resto": true
   }
 }

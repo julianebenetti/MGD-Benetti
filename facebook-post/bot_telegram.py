@@ -48,6 +48,32 @@ COMENTARIOS_PADRAO = [
 ]
 
 
+# Classificação por nicho (palavras do nome oficial do produto). A Página marcada como "resto" fica com tudo que não casar.
+# Para ajustar, use "palavras" por Página no config-bot.json (substitui a lista padrão daquela Página).
+NICHOS_PADRAO = {
+    "bbc": ["casa", "decor", "cozinha", "organiz", "utensil", "panela", "frigideira", "fritadeira", "banheiro", "quarto", "sala", "cama", "mesa", "banho",
+            "toalha", "lencol", "edredom", "colcha", "travesseiro", "tapete", "cortina", "luminaria", "abajur", "prateleira", "armario", "movel", "aparador",
+            "estante", "rack", "sapateira", "cabideiro", "jardim", "vaso", "limpeza", "vassoura", "rodo", "balde", "espelho", "quadro", "gaveta", "pote",
+            "marmita", "garrafa", "copo", "caneca", "talher", "prato", "tigela", "assadeira", "forma", "escorredor", "lixeira", "varal", "cesto", "nicho"],
+    "vea": ["vestido", "blusa", "blusinha", "calca", "saia", "short", "conjunto", "macaquinho", "macacao", "bolsa", "mochila", "sapato", "tenis", "sandalia",
+            "chinelo", "rasteira", "biquini", "maio", "lingerie", "calcinha", "sutia", "pijama", "moda", "maquiagem", "batom", "base", "po compacto", "rimel",
+            "cilios", "sobrancelha", "cabelo", "shampoo", "condicionador", "escova", "chapinha", "secador", "skincare", "creme", "hidratante", "serum", "perfume",
+            "esmalte", "unha", "brinco", "colar", "pulseira", "anel", "relogio", "camisa", "camiseta", "jaqueta", "casaco", "cardigan", "regata", "cropped", "legging"],
+}
+
+
+def _norm(t):
+    import unicodedata
+    return re.sub(r"[^a-z0-9 ]+", " ", unicodedata.normalize("NFKD", (t or "").lower()).encode("ascii", "ignore").decode())
+
+
+def pontuar(nome, palavras):
+    """Quantas palavras da lista aparecem no nome (início de palavra), devolvendo também a primeira que casou."""
+    n = " " + _norm(nome)
+    achadas = [w for w in palavras if (" " + _norm(w)) in n]
+    return len(achadas), (achadas[0] if achadas else "")
+
+
 def prova_social(nota, vendas):
     """'\nNota 4.7 ⭐ e mais de 50 mil vendidos' só com dados reais da Shopee (nota >= 4 e vendas >= 100); senão, vazio."""
     try:
@@ -104,6 +130,8 @@ def carregar_config():
         "intervalo_min": int(e("BOT_INTERVALO_MIN", "120")),
         "variacao_min": int(e("BOT_VARIACAO_MIN", "10")),
         "mover": e("BOT_MOVER_POSTADOS", "mover").strip().lower(),  # mover | copiar | nao
+        "fonte_chat": int(e("TG_FONTE_CHAT_ID", "0") or 0),   # grupo da Shopee Vídeo (só leitura)
+        "fonte_topico": int(e("TG_FONTE_TOPICO", "0") or 0),  # aba "Envios" desse grupo (0 = qualquer aba)
         "max_fila": int(e("BOT_MAX_FILA", "30")),
         "max_tentativas": int(e("BOT_MAX_TENTATIVAS", "3")),
         "pausa_horas": float(e("BOT_PAUSA_HORAS", "6")),
@@ -225,6 +253,23 @@ class Bot:
                 return k
         return None
 
+    def classificar(self, nome):
+        """Devolve (Página, motivo). Vence quem tiver mais palavras no nome; sem nenhuma, vai para a Página 'resto'."""
+        placar = []
+        for k in self.paginas:
+            if self.extra.get(k, {}).get("resto"):
+                continue
+            ex = self.extra.get(k, {})
+            palavras = ex["palavras"] if "palavras" in ex else (NICHOS_PADRAO.get(k) or [])
+            n, palavra = pontuar(nome, palavras)
+            if n:
+                placar.append((n, -list(self.paginas).index(k), k, palavra))
+        if placar:
+            _, _, k, palavra = max(placar)
+            return k, f"palavra: {palavra}"
+        resto = next((k for k in self.paginas if self.extra.get(k, {}).get("resto")), None) or ("vip" if "vip" in self.paginas else list(self.paginas)[-1])
+        return resto, "sem nicho definido → resto"
+
     def pendentes(self, chave):
         return [i for i in self.d["fila"] if i["pagina"] == chave and i["status"] == "pendente"]
 
@@ -260,9 +305,33 @@ class Bot:
                 print("erro ao tratar mensagem:", e, file=sys.stderr)
         self.salvar()
 
+    def da_fonte(self, m):
+        """Vídeo/foto que VOCÊ mandou na aba Envios do grupo da Shopee Vídeo: copia para a aba Entrada e segue o fluxo normal."""
+        if self.c["fonte_topico"] and m.get("message_thread_id") != self.c["fonte_topico"]:
+            return
+        if self.c["usuarios"] and m.get("from", {}).get("id") not in self.c["usuarios"]:
+            return
+        entrada = self.d.get("topico_entrada")
+        doc = m.get("document") or {}
+        tipo = "foto" if m.get("photo") else ("video" if (m.get("video") or str(doc.get("mime_type", "")).startswith("video/")) else None)
+        texto = (m.get("caption") or "").strip()
+        if not tipo or not entrada or not URL_RE.search(texto):
+            return
+        try:
+            novo = (self.tg("copyMessage", {"chat_id": self.c["tg_chat"], "from_chat_id": m["chat"]["id"], "message_id": m["message_id"],
+                                            "message_thread_id": entrada}).get("result") or {}).get("message_id")
+        except Exception as e:
+            return self.dizer(entrada, f"⚠️ Não consegui copiar da Shopee Vídeo: {e}")
+        m2 = dict(m)
+        m2["chat"], m2["message_id"], m2["message_thread_id"] = {"id": self.c["tg_chat"]}, novo, entrada
+        self.novo_item(entrada, m2, texto, tipo)
+
     def mensagem(self, m):
+        if self.c["fonte_chat"] and m and m.get("chat", {}).get("id") == self.c["fonte_chat"]:
+            return self.da_fonte(m)
         if not m or m.get("chat", {}).get("id") != self.c["tg_chat"]:
             return
+        self._resposta_a = (m.get("reply_to_message") or {}).get("message_id")
         if self.c["usuarios"] and m.get("from", {}).get("id") not in self.c["usuarios"]:
             return
         thread = m.get("message_thread_id")
@@ -274,13 +343,24 @@ class Bot:
         doc = m.get("document") or {}
         if m.get("video") or str(doc.get("mime_type", "")).startswith("video/"):
             return self.novo_item(thread, m, texto, "video")
-        if self.chave_da_aba(thread) and URL_RE.search(texto):
-            self.dizer(thread, "📷 Mande a FOTO do produto com o link na legenda.")
+        if (self.chave_da_aba(thread) or thread == self.d.get("topico_entrada")) and URL_RE.search(texto):
+            self.dizer(thread, "📷 Mande a FOTO ou o VÍDEO do produto com o link na legenda.")
 
     def comando(self, thread, texto):
         cmd, _, arg = texto.partition(" ")
         cmd, arg = cmd.split("@")[0].lower(), arg.strip().lower()
         chave = self.chave_da_aba(thread)
+        if cmd == "/aqui" and arg == "entrada":
+            if not thread:
+                return self.dizer(thread, "Use /aqui entrada dentro da ABA que você criou para a entrada.")
+            self.d["topico_entrada"] = thread
+            return self.dizer(thread, "✅ Esta aba agora é a ENTRADA. Mande aqui o vídeo (ou foto) com o link e eu escolho a Página pelo tipo de produto." +
+                              ("\n📡 Também leio a aba Envios da Shopee Vídeo." if self.c["fonte_chat"] else ""))
+        if cmd == "/mudar":
+            return self.mudar(thread, arg)
+        if cmd == "/fila" and thread and thread == self.d.get("topico_entrada"):
+            linhas = ["📋 Fila por Página"] + [f"• {self.nome(k)}: {len(self.pendentes(k))} na fila · hoje {self.postados_hoje(k)}/{self.limite(k)}" for k in self.paginas]
+            return self.dizer(thread, "\n".join(linhas))
         if cmd == "/aqui" and arg == "postados":
             if not thread:
                 return self.dizer(thread, "Use /aqui postados dentro da ABA que você criou para os postados.")
@@ -385,6 +465,10 @@ class Bot:
         rodape = "\n(— = a Meta não entregou o alcance desse post; vídeos e posts muito recentes costumam demorar.)" if sem_alcance else ""
         self.dizer(thread, "📈 Desempenho dos últimos posts\n" + "\n".join(linhas) + rodape)
 
+    @staticmethod
+    def resp(item, topic):
+        return item.get("msg_id") if item.get("thread_origem") in (None, topic) else None
+
     def mover_para_postados(self, item, pg, url_post, comentou):
         """Copia a foto/vídeo para a aba Postados (com sub-ID e link do post) e, no modo 'mover', apaga o original e o aviso de fila."""
         destino = self.d.get("topico_postados")
@@ -431,6 +515,29 @@ class Bot:
                           ("" if p.get("comentario_ok", True) else "\n   ⚠️ sem o comentário"))
         return linhas
 
+    def mudar(self, thread, arg):
+        """/mudar vea — respondendo à foto/vídeo (ou ao aviso do bot): troca a Página de um item que ainda está na fila."""
+        if arg not in self.paginas:
+            return self.dizer(thread, "Use /mudar " + " | ".join(self.paginas) + " respondendo à foto/vídeo que está na fila.")
+        alvo = getattr(self, "_resposta_a", None)
+        item = next((i for i in self.d["fila"] if alvo and alvo in (i.get("msg_id"), i.get("msg_bot")) and i["status"] == "pendente"), None)
+        if not item:
+            return self.dizer(thread, "Não achei esse item na fila. Responda (deslizar → responder) à foto/vídeo ou ao aviso 'Na fila' e mande /mudar " + arg + ".")
+        if item["pagina"] == arg:
+            return self.dizer(thread, f"Esse item já está na {self.nome(arg)}.")
+        if len(self.pendentes(arg)) >= self.c["max_fila"]:
+            return self.dizer(thread, f"✋ A fila da {self.nome(arg)} está cheia.")
+        aviso = ""
+        if item.get("subid") and shopee_link.eh_shopee(item.get("link_original", "")) and shopee_link.disponivel():
+            try:
+                conv = shopee_link.converter(item["link_original"], arg, item.get("produto", ""))
+                item["link"], item["subid"] = conv["link"], conv["subid"]
+            except Exception as e:
+                aviso = f"\n⚠️ Não consegui refazer o link com o sub-ID novo ({e}); ficou o anterior."
+        item["pagina"] = arg
+        self.salvar()
+        self.dizer(thread, f"🔀 Movido para {self.nome(arg)}." + (f" Novo sub-ID: {item['subid']}" if item.get("subid") and not aviso else "") + aviso, reply_to=alvo)
+
     def ajuda(self):
         return ("🤖 Robô do Facebook\n"
                 "• Mande uma FOTO com o nome do produto e o link na legenda.\n"
@@ -443,6 +550,8 @@ class Bot:
                 "• /status — resumo de todas as Páginas\n"
                 "• /aqui " + " | ".join(self.paginas) + " — liga esta aba a uma Página\n"
                 "• /aqui postados — liga esta aba como a dos postados (o que já saiu vai pra cá)\n"
+                "• /aqui entrada — liga esta aba como a ENTRADA (eu escolho a Página pelo produto)\n"
+                "• /mudar vea — respondendo a um item da fila, troca a Página dele\n"
                 + ("" if self.c["enviar"] else "\n🧪 MODO TESTE: nada é postado de verdade."))
 
     def resumo(self):
@@ -454,18 +563,30 @@ class Bot:
         return "\n".join(linhas)
 
     def novo_item(self, thread, m, texto, tipo="foto"):
-        chave = self.chave_da_aba(thread)
-        if not chave:
+        entrada = bool(thread) and thread == self.d.get("topico_entrada")
+        chave = None if entrada else self.chave_da_aba(thread)
+        if not chave and not entrada:
             return self.dizer(thread, "Esta aba ainda não está ligada a uma Página. Use /aqui " + " | ".join(self.paginas) + ".")
         links = URL_RE.findall(texto)
         if not links:
             return self.dizer(thread, "🔗 Falta o link do produto na legenda.")
         original = links[0].rstrip(".,);")
         nome_dado = re.sub(r"\n{3,}", "\n\n", URL_RE.sub("", texto)).strip()
+        motivo = ""
+        if entrada:
+            nome_para_nicho = nome_dado
+            if shopee_link.eh_shopee(original) and shopee_link.disponivel():
+                try:
+                    ids = shopee_link.extrair_ids(shopee_link.resolver(original)) or shopee_link.extrair_ids(original)
+                    prod = shopee_link.produto(*ids) if ids else None
+                    nome_para_nicho = ((prod or {}).get("productName") or "") + " " + nome_dado
+                except Exception:
+                    pass
+            chave, motivo = self.classificar(nome_para_nicho)
         if any(i["pagina"] == chave and i["status"] in ("pendente", "postado") and i.get("link_original") == original for i in self.d["fila"]):
-            return self.dizer(thread, "⚠️ Esse link já foi enviado para esta Página. Não repeti.")
+            return self.dizer(thread, f"⚠️ Esse link já foi enviado para a {self.nome(chave)}. Não repeti.")
         if len(self.pendentes(chave)) >= self.c["max_fila"]:
-            return self.dizer(thread, f"✋ A fila desta Página já tem {self.c['max_fila']} itens. Espere sair alguns ou use /limpar sim.")
+            return self.dizer(thread, f"✋ A fila da {self.nome(chave)} já tem {self.c['max_fila']} itens. Espere sair alguns ou use /limpar sim.")
         # arquivo do Telegram (foto ou vídeo)
         if tipo == "video":
             arq = m.get("video") or m.get("document") or {}
@@ -490,7 +611,7 @@ class Bot:
                 except Exception as e:
                     avisos.append(f"⚠️ Não consegui converter o link ({e}). Ele vai como veio, SEM rastreio.")
             if item_id and any(i["pagina"] == chave and i["status"] in ("pendente", "postado") and i.get("item_id") == item_id for i in self.d["fila"]):
-                return self.dizer(thread, "⚠️ Esse produto já foi enviado para esta Página. Não repeti.")
+                return self.dizer(thread, f"⚠️ Esse produto já foi enviado para a {self.nome(chave)}. Não repeti.")
         if not produto:
             produto = "Achadinho"
             avisos.append("💡 Sem o nome do produto, a legenda sai só como \"Achadinho\". Escreva o nome antes do link.")
@@ -501,9 +622,9 @@ class Bot:
             return self.dizer(thread, f"❌ Não consegui baixar o arquivo: {e}")
         self.d["fila"].append({"id": iid, "pagina": chave, "tipo": tipo, "produto": produto, "link": link, "link_original": original,
                                "subid": subid, "item_id": item_id, "nota": nota, "vendas": vendas, "nome_oficial": nome_oficial, "imagem": caminho, "status": "pendente", "falhas": 0,
-                               "msg_id": m["message_id"], "criado": agora().isoformat(timespec="seconds")})
+                               "msg_id": m["message_id"], "thread_origem": thread, "criado": agora().isoformat(timespec="seconds")})
         self.salvar()
-        linhas = [f"📥 Na fila — {self.nome(chave)} ({'vídeo' if tipo == 'video' else 'foto'}): posição {len(self.pendentes(chave))}.",
+        linhas = [f"📥 Na fila — {self.nome(chave)}" + (f" [{motivo}]" if motivo else "") + f" ({'vídeo' if tipo == 'video' else 'foto'}): posição {len(self.pendentes(chave))}.",
                   f"Hoje {self.postados_hoje(chave)}/{self.limite(chave)} · próximo post ~{self.estimar(chave)}"]
         if subid:
             linhas.append(f"🔗 Link convertido · sub-ID: {subid}")
@@ -584,7 +705,7 @@ class Bot:
             else:
                 self.dizer(topic, f"✅ {'Vídeo postado' if video else 'Postado'} na {pg.get('nome', chave)}: {resumo}\n{url_post}" +
                                   ("" if comentou else "\n⚠️ O post saiu, mas o comentário com o link falhou. Coloque o link à mão."),
-                           reply_to=item.get("msg_id"))
+                           reply_to=self.resp(item, topic))
                 self.reagir(item.get("msg_id"), "👍")
         except Exception as e:
             msg = str(e)
@@ -600,7 +721,7 @@ class Bot:
                     self.dizer(topic, f"⏸️ A Meta pediu calma ({msg[:120]}). Pausei esta Página por {self.c['pausa_horas']:g} h.")
             elif item["falhas"] >= self.c["max_tentativas"]:
                 item["status"] = "falhou"
-                self.dizer(topic, f"❌ Desisti de: {resumo}\nMotivo: {msg[:200]}", reply_to=item.get("msg_id"))
+                self.dizer(topic, f"❌ Desisti de: {resumo}\nMotivo: {msg[:200]}", reply_to=self.resp(item, topic))
                 self.reagir(item.get("msg_id"), "👎")
             else:
                 item["proxima"] = time.time() + 1800
