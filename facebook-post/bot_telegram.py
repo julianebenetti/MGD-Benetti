@@ -364,16 +364,25 @@ class Bot:
 
     def da_fonte(self, m):
         """Vídeo/foto que VOCÊ mandou na aba Envios do grupo da Shopee Vídeo: copia para a aba Entrada e segue o fluxo normal."""
-        if self.c["fonte_topico"] and m.get("message_thread_id") != self.c["fonte_topico"]:
+        aba = m.get("message_thread_id")
+        if self.c["fonte_topico"] and aba != self.c["fonte_topico"]:
             return
         if self.c["usuarios"] and m.get("from", {}).get("id") not in self.c["usuarios"]:
+            print(f"[Envios] ignorei: quem mandou não está em TG_USUARIOS", flush=True)
             return
         entrada = self.d.get("topico_entrada")
         doc = m.get("document") or {}
         tipo = "foto" if m.get("photo") else ("video" if (m.get("video") or str(doc.get("mime_type", "")).startswith("video/")) else None)
         texto = (m.get("caption") or "").strip()
-        if not tipo or not entrada or not URL_RE.search(texto):
+        if not tipo:
+            return  # texto puro, figurinha etc.: nem anota
+        if not entrada:
+            print("[Envios] ignorei: a aba Entrada ainda não foi ligada (mande /aqui entrada nela)", flush=True)
             return
+        if not URL_RE.search(texto):
+            print("[Envios] ignorei um vídeo/foto SEM link na legenda (o link precisa estar na legenda do próprio vídeo, não numa mensagem separada)", flush=True)
+            return
+        print(f"[Envios] recebi {tipo} com link; copiando para a Entrada", flush=True)
         try:
             novo = (self.tg("copyMessage", {"chat_id": self.c["tg_chat"], "from_chat_id": m["chat"]["id"], "message_id": m["message_id"],
                                             "message_thread_id": entrada}).get("result") or {}).get("message_id")
