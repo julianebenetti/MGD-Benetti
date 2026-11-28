@@ -104,6 +104,7 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
     <button data-v="semana">📅 Pauta semanal</button>
     <button data-v="todas">🗂 Atividades</button>
     <button data-v="postados">📜 Postados</button>
+    <button data-v="ajuda">❓ Ajuda</button>
     <button data-v="contas">👤 Contas</button>
   </nav>
 </div></header>
@@ -153,6 +154,12 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
       <button class="btn sm" id="imp">Restaurar backup</button>
       <textarea id="bk" rows="6" hidden placeholder="Cole aqui o backup e toque em Restaurar backup de novo"></textarea>
     </div>
+  </div>
+  <!-- AJUDA -->
+  <div class="view" id="v-ajuda">
+    <h2>Guia do robô do Facebook</h2>
+    <p class="meta">Toque em <b>Copiar</b> para copiar o comando e colar no Telegram (ou no terminal do VPS, nos blocos “No VPS”).</p>
+    <div id="ajudaBox"></div>
   </div>
   <!-- POSTADOS -->
   <div class="view" id="v-postados">
@@ -359,6 +366,59 @@ document.addEventListener('click', e => {
   else if (t.id === 'pAtualizar') carregarPostados();
 });
 document.addEventListener('change', e => { if (e.target.id === 'ptestes') { mostrarTestes = e.target.checked; renderPostados(); } });
+// ---- aba Ajuda (o mesmo guia que o bot manda com /comandos)
+const AJUDA = [
+  { t: '📥 Como mandar um produto', nota: 'Mande uma FOTO ou um VÍDEO (até 20 MB) com a legenda: o nome/descrição do produto + o link da Shopee. O link sai com o seu sub-ID (facebook-sigla-produto). Reação na sua mensagem: 👀 na fila · 👍 postado · 👎 falhou.', i: [
+    ['Na aba da Página', 'vai para aquela Página'],
+    ['Na aba Entrada', 'o robô escolhe a Página pelo tipo de produto'],
+    ['Na aba Envios da Shopee Vídeo', 'se ligada, o robô copia sozinho para a Entrada']] },
+  { t: '⚙️ Ligar as abas (uma vez, dentro de cada aba)', i: [
+    ['/aqui bbc', 'esta aba é da Benetti Best Choice (casa, decoração, utilidades)', 1],
+    ['/aqui vea', 'esta aba é da Vem Economizar Achadinhos (moda e beleza)', 1],
+    ['/aqui vip', 'esta aba é da Vemeconomizarvip (todo o resto)', 1],
+    ['/aqui entrada', 'esta aba é a ENTRADA: o robô escolhe a Página', 1],
+    ['/aqui postados', 'esta aba guarda o que já foi postado', 1]] },
+  { t: '👀 Consultar', i: [
+    ['/fila', 'o que está esperando nesta aba (na Entrada: resumo de todas as Páginas)', 1],
+    ['/postados', 'últimos postados desta Página (no Geral: de todas). Ex.: /postados 20', 1],
+    ['/desempenho', 'alcance, reações, comentários e compartilhamentos dos últimos posts', 1],
+    ['/status', 'resumo das 3 Páginas: ativa ou pausada, fila e quantos postou hoje', 1]] },
+  { t: '🎛️ Controlar', i: [
+    ['/pausar', 'para os posts desta Página até /retomar', 1],
+    ['/retomar', 'volta a postar (também tira a pausa automática)', 1],
+    ['/limpar sim', 'cancela TUDO que está na fila desta Página (sem “sim” ele só pergunta)', 1],
+    ['/mudar vea', 'RESPONDENDO a um vídeo/foto da fila, troca a Página dele (bbc, vea ou vip)', 1]] },
+  { t: '📚 Ajuda dentro do Telegram', i: [
+    ['/comandos', 'o bot manda este guia na aba onde você pedir', 1],
+    ['/fixar', 'o bot posta o guia na aba Geral e fixa lá', 1]] },
+  { t: '🛡️ O que o robô faz sozinho', ul: [
+    'Limite de posts por Página por dia, com intervalo entre eles e só dentro do horário configurado.',
+    'Legenda e comentário variam a cada post; o link tem o seu sub-ID.',
+    'Se a Meta pedir calma, ele pausa a Página; 3 pausas seguidas param tudo até você usar /retomar.',
+    'Link repetido na mesma Página não é postado de novo.',
+    'Depois de postar, o vídeo/foto vai para a aba Postados e some da aba da Página.'] },
+  { t: '💻 No VPS (copiar e colar no terminal)', nota: 'Rode um bloco de cada vez.', i: [
+    ['curl -fsSL https://raw.githubusercontent.com/julianebenetti/MGD-Benetti/claude/eager-wozniak-yxsgfc/facebook-post/instalar.sh | bash', 'atualiza o robô (não mexe no .env)', 1],
+    ['bash /opt/facebook-post/facebook-post/configurar.sh --mostrar', 'mostra as configurações (sem segredos)', 1],
+    ['bash /opt/facebook-post/facebook-post/configurar.sh BOT_LIMITE_DIA=20 BOT_MAX_FILA=150 --reiniciar', 'exemplo: troca o limite diário e a fila e reinicia', 1],
+    ['sudo systemctl restart facebook-bot', 'reinicia o robô', 1],
+    ['journalctl -u facebook-bot -n 20 --no-pager', 'mostra as últimas linhas do registro do robô', 1]] },
+  { t: '💡 Dicas', ul: [
+    'Escreva na legenda 1 ou 2 frases suas sobre o produto: deixa cada post diferente.',
+    'Se errar a Página, responda ao item e mande /mudar.',
+    'Para ver as vendas: relatório da Shopee, filtrando o sub-ID por “facebook”.'] }
+];
+function renderAjuda() {
+  const el = document.getElementById('ajudaBox');
+  if (!el) return;
+  el.innerHTML = AJUDA.map(g => '<h2 style="font-size:18px">' + g.t + '</h2><div class="card">' +
+    (g.nota ? '<p class="meta" style="margin-top:0">' + esc(g.nota) + '</p>' : '') +
+    (g.i ? g.i.map(x => '<div class="row" style="grid-template-columns:1fr;padding:10px 0"><div>' +
+      (x[2] ? '<div class="cf" style="margin:0"><b style="word-break:break-all">' + esc(x[0]) + '</b> <button class="btn sm" data-copy="' + esc(x[0]) + '">Copiar</button></div>'
+            : '<div class="ti" style="font-size:15px">' + esc(x[0]) + '</div>') +
+      '<div class="meta">' + esc(x[1]) + '</div></div></div>').join('') : '') +
+    (g.ul ? '<ul style="margin:0;padding-left:20px;line-height:1.5">' + g.ul.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>' : '') + '</div>').join('');
+}
 INSIGHTS['TikTok'] = {
   titulo: 'Canal em pausa',
   itens: [
@@ -477,6 +537,7 @@ function doDia(d){
 function render(){
   renderContas();
   renderPostados();
+  renderAjuda();
   const dt=parse(dia);
   $('#dia').value=dia;
   $('#heroDate').textContent=dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
