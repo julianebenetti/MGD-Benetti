@@ -66,7 +66,7 @@ certa (foto + link na legenda + link no 1º comentário) e avisa na própria aba
 8. **Valendo:** quando estiver satisfeita, `BOT_ENVIAR=sim` no `.env` e `sudo systemctl restart facebook-bot`.
 
 ## Comandos (em qualquer aba)
-`/comandos` · `/fixar` · `/fila` · `/postados` · `/desempenho` · `/pausar` · `/retomar` · `/limpar sim` · `/status` · `/ajuda` · `/aqui bbc|vea|vip`
+`/comandos` · `/fixar` · `/arquivar` · `/fila` · `/postados` · `/desempenho` · `/pausar` · `/retomar` · `/limpar sim` · `/status` · `/ajuda` · `/aqui bbc|vea|vip`
 
 ## Por Página (opcional)
 Copie `config-bot.exemplo.json` para `config-bot.json` e ajuste `limite_dia`, `intervalo_min` e, se quiser, `legenda`/`comentario`
@@ -167,3 +167,8 @@ Vídeo continua com o limite de 20 MB.
 - **`/comandos`** (ou `/ajuda`): o bot manda o guia completo (2 mensagens) na aba onde você pedir.
 - **`/fixar`**: posta o guia na aba **Geral** e **fixa** lá (o bot precisa da permissão "Fixar mensagens").
 - Ao digitar **`/`** o Telegram mostra o menu de comandos com a explicação de cada um (o robô cadastra o menu ao ligar).
+
+## 📁 Arquivar o que já foi postado (/arquivar)
+Depois de criar a aba Postados (`/aqui postados`), mande **`/arquivar`** nela: o robô leva para lá, **15 por vez** (`/arquivar 30` para mais), tudo que ele já postou e ainda está na aba da Página,
+com Página, hora, sub-ID e link do post, e tira o original da aba da Página. Mande de novo até aparecer "Terminou". Se a mensagem original não existir mais, o item é marcado como
+indisponível e o original nunca é apagado. **Não** move posts feitos à mão no Facebook nem itens de teste, porque o robô não os registrou.

@@ -92,6 +92,9 @@ O link sai com o seu sub-ID (facebook-sigla-produto). Reação na sua mensagem: 
 /limpar sim — cancela TUDO que está na fila desta Página (sem a palavra "sim" ele só pergunta)
 /mudar vea — RESPONDENDO a um vídeo/foto da fila, troca a Página dele (use bbc, vea ou vip)
 
+📁 ARQUIVAR O QUE JÁ FOI POSTADO
+/arquivar — leva para a aba Postados (e tira da aba da Página) o que o robô já postou antes da aba existir. Faz 15 por vez: mande de novo até terminar.
+
 📚 AJUDA
 /comandos ou /ajuda — mostra este guia aqui
 /fixar — posta este guia na aba Geral e fixa lá
@@ -111,7 +114,7 @@ O link sai com o seu sub-ID (facebook-sigla-produto). Reação na sua mensagem: 
 
 MENU = [("comandos", "Mostra o guia de comandos"), ("fila", "O que está esperando nesta aba"), ("postados", "Últimos postados"),
         ("desempenho", "Alcance e reações dos últimos posts"), ("status", "Resumo de todas as Páginas"), ("pausar", "Pausa esta Página"),
-        ("retomar", "Volta a postar"), ("limpar", "Esvazia a fila desta Página (use: /limpar sim)"), ("mudar", "Troca a Página de um item (responda a ele)"),
+        ("retomar", "Volta a postar"), ("limpar", "Esvazia a fila desta Página (use: /limpar sim)"), ("mudar", "Troca a Página de um item (responda a ele)"), ("arquivar", "Leva o que já foi postado para a aba Postados"),
         ("aqui", "Liga esta aba: bbc, vea, vip, entrada ou postados"), ("fixar", "Posta o guia no Geral e fixa")]
 
 
@@ -411,6 +414,8 @@ class Bot:
                               ("\n📡 Também leio a aba Envios da Shopee Vídeo." if self.c["fonte_chat"] else ""))
         if cmd == "/mudar":
             return self.mudar(thread, arg)
+        if cmd == "/arquivar":
+            return self.arquivar(thread, arg)
         if cmd == "/fila" and thread and thread == self.d.get("topico_entrada"):
             linhas = ["📋 Fila por Página"] + [f"• {self.nome(k)}: {len(self.pendentes(k))} na fila · hoje {self.postados_hoje(k)}/{self.limite(k)}" for k in self.paginas]
             return self.dizer(thread, "\n".join(linhas))
@@ -534,13 +539,13 @@ class Bot:
     def resp(item, topic):
         return item.get("msg_id") if item.get("thread_origem") in (None, topic) else None
 
-    def mover_para_postados(self, item, pg, url_post, comentou):
+    def mover_para_postados(self, item, pg, url_post, comentou, quando_dt=None):
         """Copia a foto/vídeo para a aba Postados (com sub-ID e link do post) e, no modo 'mover', apaga o original e o aviso de fila."""
         destino = self.d.get("topico_postados")
         modo = self.c["mover"]
         if not destino or modo == "nao" or not item.get("msg_id"):
             return False
-        quando = agora().strftime("%d/%m %H:%M")
+        quando = (quando_dt or agora()).astimezone(BR).strftime("%d/%m %H:%M")
         legenda = f"✅ {pg.get('nome', '')} · {quando}\n{(item.get('produto') or '').splitlines()[0][:150] if item.get('produto') else ''}"
         if item.get("subid"):
             legenda += f"\nsub-ID: {item['subid']}"
@@ -554,6 +559,7 @@ class Bot:
         except Exception as e:
             print("não consegui copiar para a aba Postados:", e, file=sys.stderr)
             return False
+        item["arquivado"] = True
         if modo == "mover":
             for mid in (item.get("msg_id"), item.get("msg_bot")):
                 if mid:
@@ -579,6 +585,32 @@ class Bot:
             linhas.append(f"✅ {base}" + (f" · sub-ID {it['subid']}" if it.get("subid") else "") + (f"\n   {url}" if url else "") +
                           ("" if p.get("comentario_ok", True) else "\n   ⚠️ sem o comentário"))
         return linhas
+
+    def arquivar(self, thread, arg):
+        """/arquivar [n]: leva para a aba Postados (e tira da aba da Página) o que o robô já postou antes dessa aba existir."""
+        if not self.d.get("topico_postados"):
+            return self.dizer(thread, "Primeiro crie a aba Postados e mande /aqui postados nela.")
+        if self.c["mover"] == "nao":
+            return self.dizer(thread, "A aba Postados está desligada (BOT_MOVER_POSTADOS=nao).")
+        por_id = {i["id"]: i for i in self.d["fila"]}
+        todos = [(p, por_id[p["id"]]) for p in sorted(self.d["postados"], key=lambda x: x["quando"])
+                 if p["id"] in por_id and not p.get("simulado") and p.get("post_id") and not por_id[p["id"]].get("arquivado")]
+        lote = todos[:max(1, min(int(arg) if arg.isdigit() else 15, 30))]
+        if not lote:
+            return self.dizer(thread, "✅ Nada para arquivar: tudo que o robô postou já está na aba Postados.")
+        feitos = falhos = 0
+        for p, item in lote:
+            pg = self.paginas.get(p["pagina"], {})
+            if self.mover_para_postados(item, pg, p.get("url", ""), p.get("comentario_ok", True), datetime.fromisoformat(p["quando"])):
+                feitos += 1
+            else:
+                item["arquivado"] = "indisponivel"  # a mensagem original não existe mais: não tenta de novo
+                falhos += 1
+            time.sleep(float(os.environ.get("BOT_PAUSA_ARQUIVAR", "3")))  # o Telegram limita mensagens por minuto num grupo
+        self.salvar()
+        restam = len(todos) - len(lote)
+        self.dizer(thread, f"📁 Arquivados: {feitos}" + (f" · não encontrados: {falhos}" if falhos else "") +
+                   (f"\nAinda faltam {restam}. Mande /arquivar de novo para continuar." if restam else "\n✅ Terminou."))
 
     def mudar(self, thread, arg):
         """/mudar vea — respondendo à foto/vídeo (ou ao aviso do bot): troca a Página de um item que ainda está na fila."""
