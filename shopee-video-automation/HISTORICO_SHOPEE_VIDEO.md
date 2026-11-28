@@ -140,6 +140,23 @@ próximos levantamentos com o período anterior (15–21/11: 558 cliques, 11 ped
 - **Leitura:** o volume subiu muito (352 vídeos/mês) e as vendas caíram: 95% dos vídeos não vendem nada. Mais
   vídeos não trouxeram mais vendas (igual ao estudo de 05/11). Público igual: 45+ = 51%.
 
+## Levantamento de 28/11/2026 (Insights, conta pedrita.bambam.store)
+
+- **Últimos 7 dias (21–27/11):** **1 vídeo com receita** (−80%) · **2,8 mil visualizações (−95%)** · tempo médio 10 s
+  (−64%) · 444 cliques (−21%) · 7 pedidos · R$ 377,70 · **comissão R$ 57,40** (−20%). Vendas por dia: 21–22/11
+  ~R$ 55, 23–24/11 zero, **25/11 ~R$ 160, 26/11 ~R$ 110**, 27/11 zero (banida desde 25/11 21:43). Conversão
+  7/444 = **1,6% dos cliques** (semana anterior 1,1%; antes do teste 2,0%).
+- **Mês (01–27/11):** 11 vídeos com receita · 53,9 mil visualizações · tempo médio 1 min 03 s · 1,7 mil cliques ·
+  31 pedidos · R$ 1,7 mil · **comissão R$ 183,10**.
+- **O que vendeu:** os 7 pedidos da semana vieram **todos do vestido midi floral** (vídeo vermelho de 24/08).
+  No mês: vestido 17 itens, R$ 870,40, **R$ 132,30 (72% da comissão)** · árvore MDF 3 itens, R$ 0,60 (paga ~R$ 0,20
+  por item) · escova rotativa 2 itens, R$ 465,90 e só R$ 8,90 (~2%).
+- **Público (30 dias):** 45+ = 52,1%, 35–44 = 22,9%, 25–34 = 17,7%, 18–24 = 5,1%.
+- **Leitura:** a entrega não voltou (2,8 mil/semana); a punição de 25/11 (até 28/11 21:43) segurou a semana. O teste
+  sem CTA continua sem dar para medir: a única venda veio de um vídeo antigo, não dos vídeos novos. **Atenção:** o
+  campeão é o vídeo do vestido **vermelho** ligado ao anúncio cuja foto principal é o vestido **verde**, a mesma
+  combinação que deu a punição de 25/11.
+
 ## Próximos levantamentos
 
 A cada 14 dias o robô manda o levantamento em 📊 Relatório (o próximo por volta de **20/11/2026**). Junto, mandar
