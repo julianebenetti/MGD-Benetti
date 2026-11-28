@@ -1,9 +1,9 @@
 {
-  "updated_at": 1795899086,
-  "updated_at_br": "28/11/2026 17:46",
+  "updated_at": 1795903826,
+  "updated_at_br": "28/11/2026 19:04",
   "period_days": 90,
-  "total_orders": 6456,
-  "total_conversions": 6168,
+  "total_orders": 6453,
+  "total_conversions": 6165,
   "orders": [
     {
       "ID do pedido": "261128FGR5B7PV",
@@ -11807,7 +11807,7 @@
     },
     {
       "ID do pedido": "261127C9K8BCS8",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 20:03:46",
       "Sub_id1": "",
       "Valor de Compra(R$)": "79.95",
@@ -11819,7 +11819,7 @@
       "Comissao total do pedido(R$)": "3.59775",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 2 Pijamas Masculino Curto Short CAmiseta Verão  Conforto Malha Adulto",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "54207433182",
       "ID da loja": "344487473",
       "Nome da loja": "Modas Betina",
@@ -11827,7 +11827,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249422626833164",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -17207,7 +17207,7 @@
     },
     {
       "ID do pedido": "261126BGV277K1",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 12:41:18",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "39.9",
@@ -17219,7 +17219,7 @@
       "Comissao total do pedido(R$)": "1.7955",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 2 ou 3 Blusas Plus Size Trançada no Pescoço Canelada Com Elasticidade Tamanho Grande 44 a 50",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "54619349421",
       "ID da loja": "315658368",
       "Nome da loja": "uniloja_atacado",
@@ -17227,7 +17227,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249396078841749",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -19957,7 +19957,7 @@
     },
     {
       "ID do pedido": "261126B27CRVCC",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 08:19:12",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "30.99",
@@ -19969,7 +19969,7 @@
       "Comissao total do pedido(R$)": "0.9297",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Camiseta Feminina Algodao Plus Size G1 G2  T-Shirt Básica Lisa Várias Cores Moda Maior Elegante Fresquinha Confortavel",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58219395748",
       "ID da loja": "1932430084",
       "Nome da loja": "Dacapo",
@@ -19977,7 +19977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249380352880036",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -27132,7 +27132,7 @@
     },
     {
       "ID do pedido": "2611258UV29CN2",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-25 11:20:10",
       "Sub_id1": "",
       "Valor de Compra(R$)": "29.9",
@@ -27144,7 +27144,7 @@
       "Comissao total do pedido(R$)": "0.897",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vaso para decoração e plantas - polietileno diamante P 29x25",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23598110404",
       "ID da loja": "1074728909",
       "Nome da loja": "Jr.Art's",
@@ -27152,7 +27152,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249304810866718",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-25"
     },
     {
@@ -31407,7 +31407,7 @@
     },
     {
       "ID do pedido": "2611246KHQRPXX",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-24 13:45:54",
       "Sub_id1": "",
       "Valor de Compra(R$)": "16.71",
@@ -31419,7 +31419,7 @@
       "Comissao total do pedido(R$)": "0.5013",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 5/10 Unidades Cola Pega Pragas Adesiva Alta Aderência Forte",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "56116305041",
       "ID da loja": "1564303012",
       "Nome da loja": "Net_presentes",
@@ -31427,7 +31427,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249227154877583",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-24"
     },
     {
@@ -34982,7 +34982,7 @@
     },
     {
       "ID do pedido": "2611234AFK7EVM",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-23 15:58:19",
       "Sub_id1": "SacolinhaVEAconjuntoassimetrico",
       "Valor de Compra(R$)": "37.99",
@@ -34994,7 +34994,7 @@
       "Comissao total do pedido(R$)": "1.1397",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "short feminino em alfaiataria premium renda elegante moderno chik super em tendência",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58270009593",
       "ID da loja": "1933897017",
       "Nome da loja": "AE ARONI MODAS",
@@ -35002,12 +35002,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249148699858061",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-23"
     },
     {
       "ID do pedido": "2611234AFK7EVK",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-23 15:58:19",
       "Sub_id1": "SacolinhaVEAconjuntoassimetrico",
       "Valor de Compra(R$)": "49.99",
@@ -35019,7 +35019,7 @@
       "Comissao total do pedido(R$)": "3.44931",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Blusa Feminina Manga  Morcego Em Viscolaycra",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58269484089",
       "ID da loja": "1867989518",
       "Nome da loja": "Useang",
@@ -35027,7 +35027,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249148699858061",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-23"
     },
     {
@@ -43107,7 +43107,7 @@
     },
     {
       "ID do pedido": "261121V3QYN7SF",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-21 13:14:59",
       "Sub_id1": "28Out26VEAtapetehigienicoV5",
       "Valor de Compra(R$)": "56.9",
@@ -43119,7 +43119,7 @@
       "Comissao total do pedido(R$)": "18.777",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "50 unid - Tapete Higiênico PetCharm Slim -Tamanho 50cm x 60cm Para Cachorros",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18899838992",
       "ID da loja": "908280603",
       "Nome da loja": "Pet Charm",
@@ -43127,7 +43127,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "248966098851394",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-21"
     },
     {
@@ -46357,7 +46357,7 @@
     },
     {
       "ID do pedido": "261121T35D0F0N",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-20 17:59:15",
       "Sub_id1": "",
       "Valor de Compra(R$)": "34.36",
@@ -46369,7 +46369,7 @@
       "Comissao total do pedido(R$)": "1.44312",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Óculos de Sol Unissex Desenho Com Bico de Pato e Hastes de Sapo Planta Vem Nariz Removível",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "49355388730",
       "ID da loja": "1295890416",
       "Nome da loja": "Oliveira Lima Variedades ",
@@ -46377,7 +46377,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248896755846760",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-20"
     },
     {
@@ -47432,7 +47432,7 @@
     },
     {
       "ID do pedido": "261120SKPBJC8V",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-20 13:22:24",
       "Sub_id1": "",
       "Valor de Compra(R$)": "29.75",
@@ -47444,7 +47444,7 @@
       "Comissao total do pedido(R$)": "0.8925",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Capa de Porta em tecido tema Natal Premium Sublimado Retangular Veste Porta C/Elástico",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "55371457815",
       "ID da loja": "1490751830",
       "Nome da loja": "LA_MOTA_MODAS",
@@ -47452,7 +47452,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248880144881188",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-20"
     },
     {
@@ -47807,7 +47807,7 @@
     },
     {
       "ID do pedido": "261120SC39AVS1",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-20 11:06:28",
       "Sub_id1": "19Nov26VEAconjuntoassimetrico",
       "Valor de Compra(R$)": "31.39",
@@ -47819,7 +47819,7 @@
       "Comissao total do pedido(R$)": "0.9417",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 3 top faixa bustie  malha tomara que caia tam: G, GG , XG E XGG",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "16787696047",
       "ID da loja": "846089824",
       "Nome da loja": "Detalys",
@@ -47827,7 +47827,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248871988814168",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-20"
     },
     {
@@ -48757,7 +48757,7 @@
     },
     {
       "ID do pedido": "261120R5BB19M0",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-19 23:33:03",
       "Sub_id1": "19Nov26VEAtricicloeletricoV2",
       "Valor de Compra(R$)": "88.17",
@@ -48769,7 +48769,7 @@
       "Comissao total do pedido(R$)": "2.6451",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "veludo cristal 1 metro de comprimento por 1,5 de largura",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58266632103",
       "ID da loja": "1631595798",
       "Nome da loja": "MEDINATEXX",
@@ -48777,7 +48777,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248830383101397",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-19"
     },
     {
@@ -48857,7 +48857,7 @@
     },
     {
       "ID do pedido": "261120R3WJ68SW",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-19 23:07:27",
       "Sub_id1": "",
       "Valor de Compra(R$)": "50.96",
@@ -48869,7 +48869,7 @@
       "Comissao total do pedido(R$)": "1.5288",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 4 Vasos Quadrados 18L Grandes para Horta, Jardim, Flores, Plantas e Ervas – Plástico Reforçado",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23494055173",
       "ID da loja": "1550818547",
       "Nome da loja": "PE_Decor",
@@ -48877,12 +48877,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248828847103359",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-19"
     },
     {
       "ID do pedido": "261120R3WJ68SV",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-19 23:07:27",
       "Sub_id1": "",
       "Valor de Compra(R$)": "36",
@@ -48894,7 +48894,7 @@
       "Comissao total do pedido(R$)": "3.594",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 10 Vasos Quadrados 5,5 Litros Preto - Resistente e Funcional",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "21998150119",
       "ID da loja": "851981675",
       "Nome da loja": "MCB PLAST",
@@ -48902,12 +48902,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248828847103359",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-19"
     },
     {
       "ID do pedido": "261120R3WJ68SV",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-19 23:07:27",
       "Sub_id1": "",
       "Valor de Compra(R$)": "23.9",
@@ -48919,7 +48919,7 @@
       "Comissao total do pedido(R$)": "3.594",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 2 Floreira/Jardineira 7 Litros – Ideal para Flores, Hortas e Decoração",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "20098318258",
       "ID da loja": "851981675",
       "Nome da loja": "MCB PLAST",
@@ -48927,7 +48927,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248828847103359",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-19"
     },
     {
@@ -55332,7 +55332,7 @@
     },
     {
       "ID do pedido": "261118KXDY4P8V",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-18 07:18:37",
       "Sub_id1": "",
       "Valor de Compra(R$)": "49.99",
@@ -55344,7 +55344,7 @@
       "Comissao total do pedido(R$)": "2.24955",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Calça Feminina Pantacourt Cintura Alta em Viscolycra Social Casual Confortável M ao GG",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58253033514",
       "ID da loja": "324602851",
       "Nome da loja": "Giselle Modas",
@@ -55352,7 +55352,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248685516159081",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-18"
     },
     {
@@ -56607,7 +56607,7 @@
     },
     {
       "ID do pedido": "261118JQTATFTJ",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-17 19:47:36",
       "Sub_id1": "",
       "Valor de Compra(R$)": "113.9",
@@ -56619,7 +56619,7 @@
       "Comissao total do pedido(R$)": "6.834",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit Atacado 4 Alicates Mundial 777 Inox Profissional Orioginal",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "21240384724",
       "ID da loja": "380549665",
       "Nome da loja": "infinityparts",
@@ -56627,7 +56627,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248644055128237",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-17"
     },
     {
@@ -75932,7 +75932,7 @@
     },
     {
       "ID do pedido": "261110UM7KJHGV",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-09 18:50:43",
       "Sub_id1": "09Nov26VEAportapaobambu",
       "Valor de Compra(R$)": "54.35",
@@ -75944,7 +75944,7 @@
       "Comissao total do pedido(R$)": "1.6305",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 3 Tigelas Caneladas com Tampa Kit Cozinha",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58269908973",
       "ID da loja": "1023618042",
       "Nome da loja": "Rome Store 23",
@@ -75952,7 +75952,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "247949443188998",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-09"
     },
     {
@@ -161327,81 +161327,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "241827132144651",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-08-30"
-    },
-    {
-      "ID do pedido": "260831R1TN7DGR",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-08-30 22:03:23",
-      "Sub_id1": "26Ago26VIPsapatilhacrocoverniz",
-      "Valor de Compra(R$)": "18.99",
-      "Comissao liquida do afiliado(R$)": "0.72162",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "0.7596",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "0.7596",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Bastão de cera capilar profissional portátil/Sem fragrância/adequado para qualquer tipo de cabelo",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "58262313893",
-      "ID da loja": "1530427988",
-      "Nome da loja": "NANA MAKE UP",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "241826602141632",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-08-30"
-    },
-    {
-      "ID do pedido": "260831R1B4CJCP",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-08-30 21:54:41",
-      "Sub_id1": "26Ago26VEAtopajustavel",
-      "Valor de Compra(R$)": "34.02",
-      "Comissao liquida do afiliado(R$)": "2.06842",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "2.40%",
-      "Comissao Shopee(R$)": "1.3608",
-      "Comissao do vendedor(R$)": "0.81648",
-      "Comissao total do pedido(R$)": "2.17728",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Acidificante Máscara de  Equilibrio do PH 250g Amend Cosmetics",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "23097898010",
-      "ID da loja": "1262603742",
-      "Nome da loja": "Cosmeticos São Paulo",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "241826081163069",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-08-30"
-    },
-    {
-      "ID do pedido": "260831QXW2QX30",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-08-30 21:11:03",
-      "Sub_id1": "26Ago26VIPtopajustavel",
-      "Valor de Compra(R$)": "19.9",
-      "Comissao liquida do afiliado(R$)": "0.7562",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "0.796",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "0.796",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Capa Painel Redondo de Festa Veste Fácil Sublimados Tema 15 Anos Decoração Exclusiva.",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "23799187144",
-      "ID da loja": "261407191",
-      "Nome da loja": "Laletra",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "241823462193961",
       "conversionStatus": "COMPLETED",
       "data": "2026-08-30"
     }
