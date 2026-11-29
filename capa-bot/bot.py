@@ -197,7 +197,10 @@ def main():
                     log.exception("erro no álbum")
                     pending.pop(chat, None)
                     say(chat, "Deu erro ao processar as fotos 😕 Tente de novo.")
-        except requests.RequestException:
+        except requests.RequestException as e:
+            r = getattr(e, "response", None)   # não imprime a URL (ela contém o token do bot)
+            log.warning("erro com o Telegram: %s %s", type(e).__name__,
+                        f"{r.status_code} {r.text[:300]}" if r is not None else "")
             time.sleep(5)
 
 
