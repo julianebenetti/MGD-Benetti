@@ -155,6 +155,8 @@ def handle(u):
     if not m:
         return
     chat = m["chat"]["id"]
+    log.info("recebido: chat=%s tópico=%s é_tópico=%s tipo=%s", chat, m.get("message_thread_id"),
+             m.get("is_topic_message"), "vídeo" if m.get("video") else "foto" if m.get("photo") else "texto" if m.get("text") else "outro")
     if (m.get("text") or "").split("@")[0].strip().lower() == "/id":     # descobrir ids: sempre responde
         return on_text(m)
     if ALLOWED and chat not in ALLOWED:
