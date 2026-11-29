@@ -1,6 +1,6 @@
 {
-  "updated_at": 1795923328,
-  "updated_at_br": "29/11/2026 00:30",
+  "updated_at": 1795941233,
+  "updated_at_br": "29/11/2026 05:28",
   "period_days": 90,
   "total_orders": 6423,
   "total_conversions": 6136,
@@ -14157,7 +14157,7 @@
     },
     {
       "ID do pedido": "261127BVTQCACB",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 16:15:18",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "45.99",
@@ -14169,7 +14169,7 @@
       "Comissao total do pedido(R$)": "1.3797",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Short Saia Plus Size Alfaiataria Feminino Elegante Acessórios Conjunto Com Cinto e Bolso Tamanhos 44 -52",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22394410118",
       "ID da loja": "1600689202",
       "Nome da loja": "MODAS CELSO",
@@ -14177,7 +14177,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249408918826391",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -16607,7 +16607,7 @@
     },
     {
       "ID do pedido": "261126BJ7CU4V1",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 13:05:32",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "37.91",
@@ -16619,7 +16619,7 @@
       "Comissao total do pedido(R$)": "1.1373",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Fruteira de Vidro Diazão com Pé Centro de Mesa Decorativa Cristal Lapidado Premium Luxo 30cm",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58265517505",
       "ID da loja": "1883301606",
       "Nome da loja": "_tudo.e.mais",
@@ -16627,7 +16627,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249397532823690",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -20357,7 +20357,7 @@
     },
     {
       "ID do pedido": "261126AJP5KMB4",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 03:41:09",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "18.99",
@@ -20369,7 +20369,7 @@
       "Comissao total do pedido(R$)": "0.5697",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "jogo lencol casal 3 pecas com elastico cores variadas",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23494924926",
       "ID da loja": "1785571968",
       "Nome da loja": "casa migue",
@@ -20377,7 +20377,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249363668821562",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -40657,7 +40657,7 @@
     },
     {
       "ID do pedido": "2611220CX283PS",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-22 02:31:33",
       "Sub_id1": "",
       "Valor de Compra(R$)": "19.99",
@@ -40669,7 +40669,7 @@
       "Comissao total do pedido(R$)": "0.5997",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Chinelo Unissex Massageador Antiderrapante Confortável Leve para Praia Piscina Casa e Banho",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58263804371",
       "ID da loja": "1767732155",
       "Nome da loja": "MinhaLojaTem",
@@ -40677,7 +40677,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249013893898438",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-22"
     },
     {
@@ -51332,7 +51332,7 @@
     },
     {
       "ID do pedido": "261119PQBNPSAM",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-19 09:50:03",
       "Sub_id1": "28Out26VEAtapetehigienicoV5",
       "Valor de Compra(R$)": "37.99",
@@ -51344,7 +51344,7 @@
       "Comissao total do pedido(R$)": "12.5367",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "50 unid - Tapete Higiênico PetCharm Slim -Tamanho 50cm x 60cm Para Cachorros",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18899838992",
       "ID da loja": "908280603",
       "Nome da loja": "Pet Charm",
@@ -51352,7 +51352,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "248781002173196",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-19"
     },
     {
