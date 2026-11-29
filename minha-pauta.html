@@ -90,8 +90,8 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
 .pill.amanha{background:#f6a23b;color:#fff}
 .pill.ok{background:#d9f0e2;color:#1d6b43}
 .lote .act2{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.conta{padding:12px 0;border-bottom:1px solid var(--line)}
-.conta:last-child{border:0}
+.conta{padding:12px 14px;margin-bottom:10px;border-radius:14px;border-left:6px solid transparent}
+.conta:last-child{margin-bottom:0}
 .cf{margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .view{display:none}.view.on{display:block}
 </style>
@@ -291,15 +291,21 @@ const CONTAS = [
     { nome: 'creatorlucabenetti03', sub: 'a criar', campos: [['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Usuário e nicho a definir.' }
   ]}
 ];
+// cores dos cartões de conta: [fundo, faixa lateral]. BBC/VEA/VIP usam as mesmas cores das Páginas na aba Postados.
+const COR_CONTA = [['#dff1e6','#4caf78'],['#d6f0f7','#2aa3c4'],['#ffe0cc','#f08a4b'],['#eadcf7','#9a63d1'],['#efe4d3','#a07c4a'],
+  ['#e5f0c8','#8bb028'],['#d9e2ec','#6c7f95'],['#d3f2ea','#2f9e8f'],['#e8e0f0','#7a6a9a'],['#fbe7c6','#c98f2b']];
+const COR_PG_CONTA = { BBC: ['#fdf0a8','#d4b100'], VEA: ['#f7d3df','#e07aa0'], VIP: ['#d6dcfa','#6f82d8'] };
 function renderContas() {
   const el = document.getElementById('contas');
   if (!el) return;
-  el.innerHTML = CONTAS.map(g => '<h2>' + g.titulo + '</h2><div class="card">' + g.itens.map(c =>
-    '<div class="conta"><div class="ti">' + esc(c.nome) + (c.sub ? ' <span class="meta">· ' + esc(c.sub) + '</span>' : '') + '</div>' +
+  let n = 0;
+  el.innerHTML = CONTAS.map(g => '<h2>' + g.titulo + '</h2><div class="card">' + g.itens.map(c => {
+    const par = COR_PG_CONTA[c.nome] || COR_CONTA[n++ % COR_CONTA.length];
+    return '<div class="conta" style="background:' + par[0] + ';border-left-color:' + par[1] + '"><div class="ti">' + esc(c.nome) + (c.sub ? ' <span class="meta">· ' + esc(c.sub) + '</span>' : '') + '</div>' +
     c.campos.map(f => '<div class="cf"><span class="meta">' + esc(f[0]) + '</span> <b>' + esc(f[1]) + '</b>' +
       (f[2] ? ' <button class="btn sm" data-copy="' + esc(f[1]) + '">Copiar</button>' : '') + '</div>').join('') +
     (c.link ? '<div class="cf"><a href="' + esc(c.link) + '" target="_blank" rel="noopener">Abrir perfil ↗</a></div>' : '') +
-    (c.nota ? '<div class="meta" style="margin-top:6px">' + esc(c.nota) + '</div>' : '') + '</div>').join('') + '</div>').join('');
+    (c.nota ? '<div class="meta" style="margin-top:6px;color:#4a4044">' + esc(c.nota) + '</div>' : '') + '</div>'; }).join('') + '</div>').join('');
 }
 // ---- aba Postados: lê o histórico que o robô do Facebook grava no VPS (mesmo endereço da agenda)
 const URL_POSTADOS = '/facebook/postados.json';
