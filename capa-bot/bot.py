@@ -9,7 +9,7 @@ Qualquer outra mensagem de texto vira correção sobre o produto e gera novas su
 Funciona em conversa privada OU em grupo com tópicos (fórum): responde sempre no mesmo tópico em que a
 mensagem chegou. Se CAPA_THREAD_ID estiver definido, só atua nesse tópico (ignora os demais).
 """
-import logging, os, tempfile, time
+import logging, os, subprocess, sys, tempfile, time
 from pathlib import Path
 import requests
 from PIL import Image
@@ -19,6 +19,7 @@ TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 API = f"https://api.telegram.org/bot{TOKEN}"
 ALLOWED = {int(x) for x in os.environ.get("ALLOWED_CHAT_IDS", "").split(",") if x.strip()}
 ONLY_THREAD = int(os.environ["CAPA_THREAD_ID"]) if os.environ.get("CAPA_THREAD_ID", "").strip() else None
+COVER_SCRIPT = os.environ.get("CAPA_COVER_SCRIPT", "/opt/central-post/scripts/make_cover.py")  # gerador oficial da Central Post
 log = logging.getLogger("capa-bot")
 sessions: dict[int, dict] = {}   # (chat, tópico) -> {bg, frames, context, options, caption, work}
 pending: dict[int, dict] = {}    # (chat, tópico) -> álbum de fotos sendo recebido
@@ -58,7 +59,14 @@ def keyboard(s, with_frame):
 
 def offer(chat, with_frame, correcao=""):
     s = sessions[chat]
-    data = headlines.suggest(s["images_for_ai"], s.get("caption", ""), correcao)
+    try:
+        data = headlines.suggest(s["images_for_ai"], s.get("caption", ""), correcao)
+    except Exception as e:
+        log.warning("sugestão automática falhou: %s", type(e).__name__)
+        s["options"] = []
+        extra = {"reply_markup": {"inline_keyboard": [[{"text": "🖼 Outro frame", "callback_data": "frame"}]]}} if with_frame else {}
+        return say(chat, "Não consegui sugerir o texto automaticamente. Mande 3 linhas com o seu texto:\n"
+                         "1ª faixa (nome do produto)\n2ª gancho\n3ª complemento", **extra)
     s["options"] = data["opcoes"]
     if data.get("inconsistente"):
         say(chat, f"⚠️ As imagens não parecem ser do mesmo produto: {data.get('aviso', '')}\n"
@@ -108,9 +116,20 @@ def make_cover(chat, o):
     s = sessions.get(chat)
     if not s:
         return say(chat, "Me mande um vídeo ou as fotos do produto primeiro 🙂")
-    img = cover.compose(Image.open(s["bg"]), o["badge"], o["linha3"], o["linha4"])
     out = s["work"] / "capa.png"
-    img.save(out)
+    done = False
+    if os.path.exists(COVER_SCRIPT):
+        try:
+            bg = s["work"] / "fundo.jpg"
+            cover.cover_fit(Image.open(s["bg"])).save(bg, quality=95)
+            subprocess.run([sys.executable, COVER_SCRIPT, "--bg", str(bg), "--badge", o["badge"],
+                            "--line3", o["linha3"], "--line4", o["linha4"], "--out", str(out)],
+                           check=True, capture_output=True, timeout=60)
+            done = out.exists()
+        except Exception as e:
+            log.warning("gerador oficial falhou (%s), usando o interno", type(e).__name__)
+    if not done:
+        cover.compose(Image.open(s["bg"]), o["badge"], o["linha3"], o["linha4"]).save(out)
     with open(out, "rb") as f:
         data = {"chat_id": chat[0], "caption": f"{o['badge']} · {o['linha3']} · {o['linha4']}"}
         if chat[1]:
@@ -132,6 +151,8 @@ def on_callback(cb):
         s["bg"] = s["frames"][s["frame_i"]]
         return say(chat, f"Fundo trocado para o frame {s['frame_i'] + 1}/{len(s['frames'])}. "
                          "Escolha o texto de novo para gerar.", reply_markup=keyboard(s, True))
+    if not s.get("options"):
+        return say(chat, "Mande as 3 linhas com o seu texto (faixa / gancho / complemento).")
     make_cover(chat, s["options"][int(d[1:])])
 
 
