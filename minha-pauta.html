@@ -92,6 +92,7 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
 .lote .act2{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .conta{padding:12px 14px;margin-bottom:10px;border-radius:14px;border-left:6px solid transparent}
 .conta:last-child{margin-bottom:0}
+.bio{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.5;user-select:all}
 .cf{margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .view{display:none}.view.on{display:block}
 </style>
@@ -289,12 +290,17 @@ const CONTAS = [
     { nome: 'creatorlucabenetti01', sub: 'a criar', campos: [['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Usuário e nicho a definir.' },
     { nome: 'creatorlucabenetti', sub: 'conta criada (antes: creatorlucabenetti02)', campos: [['Usuário', 'creatorlucabenetti', true], ['E-mail', 'creatorlucabenetti02@gmail.com', true], ['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Nicho a definir. Sem senha aqui.' },
     { nome: 'creatorlucabenetti03', sub: 'a criar', campos: [['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Usuário e nicho a definir.' }
+  ]},
+  { titulo: '📝 Bio do perfil (Shopee Vídeo)', itens: [
+    { nome: 'Bio padrão', sub: 'perfil Achados Relâmpagos', campos: [], copiarTexto: true,
+      texto: '⚡ Ofertas que somem num piscar de olhos! 👀\n🏠 Itens pra sua casa e família\n🛒 Adicione no carrinho e garanta já seu achado!!!\n👇 APROVEITE AGORA 👇',
+      nota: 'Bio atual do perfil (print de 29/11/2026). Toque em Copiar e cole em Editar Perfil > Bio.' }
   ]}
 ];
 // cores dos cartões de conta: [fundo, faixa lateral]. BBC/VEA/VIP usam as mesmas cores das Páginas na aba Postados.
 const COR_CONTA = [['#dff1e6','#4caf78'],['#d6f0f7','#2aa3c4'],['#ffe0cc','#f08a4b'],['#eadcf7','#9a63d1'],['#efe4d3','#a07c4a'],
   ['#e5f0c8','#8bb028'],['#d9e2ec','#6c7f95'],['#d3f2ea','#2f9e8f'],['#e8e0f0','#7a6a9a'],['#fbe7c6','#c98f2b']];
-const COR_PG_CONTA = { BBC: ['#fdf0a8','#d4b100'], VEA: ['#f7d3df','#e07aa0'], VIP: ['#d6dcfa','#6f82d8'] };
+const COR_PG_CONTA = { BBC: ['#fdf0a8','#d4b100'], VEA: ['#f7d3df','#e07aa0'], VIP: ['#d6dcfa','#6f82d8'], 'Bio padrão': ['#f1efec','#9a948a'] };
 function renderContas() {
   const el = document.getElementById('contas');
   if (!el) return;
@@ -304,6 +310,7 @@ function renderContas() {
     return '<div class="conta" style="background:' + par[0] + ';border-left-color:' + par[1] + '"><div class="ti">' + esc(c.nome) + (c.sub ? ' <span class="meta">· ' + esc(c.sub) + '</span>' : '') + '</div>' +
     c.campos.map(f => '<div class="cf"><span class="meta">' + esc(f[0]) + '</span> <b>' + esc(f[1]) + '</b>' +
       (f[2] ? ' <button class="btn sm" data-copy="' + esc(f[1]) + '">Copiar</button>' : '') + '</div>').join('') +
+    (c.texto ? '<div class="bio">' + esc(c.texto) + '</div><div class="cf"><button class="btn sm" data-copy="' + esc(c.texto) + '">Copiar bio</button></div>' : '') +
     (c.link ? '<div class="cf"><a href="' + esc(c.link) + '" target="_blank" rel="noopener">Abrir perfil ↗</a></div>' : '') +
     (c.nota ? '<div class="meta" style="margin-top:6px;color:#4a4044">' + esc(c.nota) + '</div>' : '') + '</div>'; }).join('') + '</div>').join('');
 }
@@ -718,7 +725,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   const v=e.target.dataset&&e.target.dataset.copy;
   if(v===undefined)return;
-  const ok=()=>toast('Copiado: '+v);
+  const ok=()=>toast('Copiado: '+(v.length>40?v.slice(0,40).replace(/\n/g,' ')+'…':v));
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,()=>toast('Não consegui copiar'));
   else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(x){toast('Não consegui copiar')}t.remove()}
 });
