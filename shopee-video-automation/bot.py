@@ -80,6 +80,9 @@ PACK_CHECK = os.getenv('PACK_CONFERIR', 'nao').strip().lower() in ('sim', '1', '
 PACK_ALTERNATIVES = os.getenv('PACK_OUTRAS_LOJAS', 'sim').strip().lower() not in ('nao', 'não', '0', 'false')
 PACK_CHOICE_SECONDS = int(os.getenv('PACK_ESPERA_ESCOLHA', '600'))   # espera a escolha da loja até 10 min
 PACK_MAX_OPTIONS = 6   # sem nada novo por tanto tempo: o pack está completo
+PACK_MAX_BYTES = 20 * 1024 * 1024   # o Telegram só deixa o robô baixar até 20 MB
+PACK_HISTORY = 40   # packs guardados no registro (/packs)
+PACK_LOST_SECONDS = 2 * 3600   # vídeo montado sem notícia (nem Editados, nem erro, nem fila) há 2 h: sumiu
 IDEAS_TIME = os.getenv('IDEIAS_HORA', '07:30')    # lista diária de ideias em 💡 Ideias
 WINNERS_TIME = os.getenv('VENCEDORES_HORA', '07:45')   # 🏆 vencedores do dia em 📊 Relatório
 STUDY_DAYS = int(os.getenv('ESTUDO_DIAS', '3'))         # 📈 levantamento do Shopee Vídeo: a cada 3 dias, vs. 3 antes
@@ -197,6 +200,7 @@ class Bot:
                        # de Editados (capa, legenda, headline, print) não esperam atrás deles
                        'approve': queue.Queue(), 'tidy': queue.Queue()}
         self.approving: set = set()
+        self.pack_lock = threading.Lock()   # registro dos packs (packs_hist): fila de vídeo e loop principal
         self.running: Dict[int, tuple] = {}
         self.flash_prints: List[Dict] = []   # prints da Oferta Relâmpago esperando o álbum terminar
         self.flash_albums: set = set()   # trabalho em andamento em cada fila: (tipo, início)   # posts com agendamento na fila ou em andamento
@@ -344,6 +348,191 @@ class Bot:
         except ValueError:
             return {}
 
+    # registro dos packs: cada pack recebido, o produto, e o que aconteceu com cada vídeo (fila → Editados ou erro)
+
+    def pack_history(self) -> List[Dict]:
+        try:
+            return json.loads(self.db.get_meta('packs_hist') or '[]')
+        except ValueError:
+            return []
+
+    def pack_update(self, pack_id: int, video_msg: Optional[int] = None, **changes):
+        """Atualiza um pack do registro (ou só um vídeo dele, com `video_msg`) e grava."""
+        with self.pack_lock:
+            hist = self.pack_history()
+            for rec in hist:
+                if rec['id'] == pack_id:
+                    if video_msg is None:
+                        rec.update(changes)
+                    else:
+                        for v in rec.get('videos', []):
+                            if v['msg'] == video_msg:
+                                v.update(changes)
+                    break
+            self.db.set_meta('packs_hist', json.dumps(hist[-PACK_HISTORY:]))
+
+    def pack_add(self, rec: Dict):
+        with self.pack_lock:
+            hist = [r for r in self.pack_history() if r['id'] != rec['id']] + [rec]
+            self.db.set_meta('packs_hist', json.dumps(hist[-PACK_HISTORY:]))
+
+    def pack_of_video(self, video_msg: int) -> Optional[int]:
+        for rec in reversed(self.pack_history()):
+            if any(v['msg'] == video_msg for v in rec.get('videos', [])):
+                return rec['id']
+        return None
+
+    def pack_video_status(self, video_msg: int, status: str, erro: str = '', post: Optional[int] = None):
+        pack_id = self.pack_of_video(video_msg)
+        if pack_id is not None:
+            changes = {'status': status, 'erro': erro, 'at': time.time()}
+            if post:
+                changes['post'] = post
+            self.pack_update(pack_id, video_msg, **changes)
+
+    POST_LABEL = {'editado': '✅ em Editados', 'agendando': '📅 agendando', 'agendado': '📅 na Agenda',
+                  'enviando': '🤖 indo para a LiA', 'na_lia': '🤖 na LiA', 'avisado': '📅 na Agenda',
+                  'postado': '📤 postado', 'descartado': '🗑️ descartado'}
+
+    def pack_video_line(self, rec: Dict, v: Dict, queued: set) -> tuple:
+        """(linha, faltou?) de um vídeo do pack: onde ele está agora."""
+        if v.get('post'):
+            post = self.db.get_post(v['post'])
+            return f"vídeo {v['n']}: {self.POST_LABEL.get(post['status'], post['status']) if post else '✅ criado'}", False
+        if v.get('status') == 'erro':
+            return f"vídeo {v['n']}: ⚠️ {html.escape((v.get('erro') or 'erro')[:90])}", True
+        if v['msg'] in queued or time.time() - float(v.get('at') or rec.get('at') or 0) < PACK_LOST_SECONDS:
+            return f"vídeo {v['n']}: ⏳ sendo preparado", False
+        return f"vídeo {v['n']}: ❓ <b>não chegou em Editados</b>", True
+
+    def packs_text(self, days: int = 15) -> tuple:
+        """
+        /packs: cada pack dos últimos dias, com o produto e onde está cada vídeo. Os packs anteriores ao registro
+        (antes desta versão) são conferidos pelos vídeos montados na pasta downloads e pelos posts criados deles.
+        Devolve (texto, há algo para refazer?).
+        """
+        e = html.escape
+        since = time.time() - days * 86400
+        queued = {j['msg_id'] for j in self.db.video_jobs()}
+        hist = [r for r in self.pack_history() if float(r.get('at') or 0) > since]
+        lines, missing, total_ok = [f"📦 <b>Packs dos últimos {days} dias</b>"], 0, 0
+        for rec in reversed(hist):
+            when = datetime.fromtimestamp(rec['at'], scheduler.now().tzinfo).strftime('%d/%m %H:%M')
+            name = e((rec.get('produto') or rec['link'])[:70])
+            head = f"\n<b>{when} · {name}</b>\n{rec['recebidos']} vídeo(s) recebido(s)"
+            if rec.get('grandes'):
+                head += f" · {rec['grandes']} acima de 20 MB (não entraram)"
+                missing += rec['grandes']
+            lines.append(head)
+            if rec.get('status') == 'erro':
+                lines.append(f"⚠️ <b>o pack não foi montado</b>: {e((rec.get('erro') or '')[:100])}")
+                missing += rec['recebidos']
+                continue
+            if rec.get('status') in ('na fila', 'montando') and not any(v.get('path') for v in rec['videos']) \
+                    and time.time() - float(rec.get('at') or 0) > PACK_LOST_SECONDS:
+                lines.append("❓ <b>o pack não foi montado</b> (o robô parou no meio)")
+                missing += rec['recebidos']
+                continue
+            for v in rec.get('videos', []):
+                text, lost = self.pack_video_line(rec, v, queued)
+                lines.append('• ' + text)
+                missing += lost
+                total_ok += bool(v.get('post'))
+        # packs de antes do registro: pelas pastas downloads/pack_<id>/montados
+        known = {r['id'] for r in self.pack_history()}
+        old = []
+        for folder in sorted((BASE / 'downloads').glob('pack_*'), key=lambda p: p.stat().st_mtime, reverse=True):
+            pid = folder.name[5:]
+            if not pid.isdigit() or int(pid) in known or folder.stat().st_mtime < since:
+                continue
+            built = sorted((folder / 'montados').glob(f'pack_{pid}_*.mp4'),
+                           key=lambda p: int(p.stem.rsplit('_', 1)[-1]) if p.stem.rsplit('_', 1)[-1].isdigit() else 0)
+            received = len([p for p in folder.iterdir() if p.is_file()])   # vídeos + vinhetas baixados
+            when = datetime.fromtimestamp(folder.stat().st_mtime, scheduler.now().tzinfo).strftime('%d/%m %H:%M')
+            if not built:
+                old.append(f"\n<b>{when} · pack {pid}</b>\n❓ <b>baixei {received} arquivo(s) mas não montei</b>")
+                missing += 1
+                continue
+            name, rows = '', []
+            for path in built:
+                n = path.stem.rsplit('_', 1)[-1]
+                posts = self.db.posts_from_video(f"pack_{pid}_{n}.mp4")
+                fails = self.db.failures_from_file(f"pack_{pid}_{n}.mp4")
+                if posts:
+                    name = name or posts[0].get('product_name') or ''
+                    rows.append(f"• vídeo {n}: {self.POST_LABEL.get(posts[-1]['status'], posts[-1]['status'])}")
+                    total_ok += 1
+                elif fails:
+                    rows.append(f"• vídeo {n}: ⚠️ {e((fails[-1].get('reason') or 'erro')[:90])}")
+                    missing += 1
+                else:
+                    rows.append(f"• vídeo {n}: ❓ <b>não chegou em Editados</b>")
+                    missing += 1
+            old.append(f"\n<b>{when} · {e(name[:70]) or 'pack ' + pid}</b> (antes do registro)\n" + '\n'.join(rows))
+        lines += old
+        if len(lines) == 1:
+            return f"📦 Nenhum pack recebido nos últimos {days} dias.", False
+        lines.append(f"\n<b>Resumo:</b> {total_ok} vídeo(s) criado(s)" +
+                     (f" · <b>{missing} ficaram sem criar</b> (⚠️/❓ acima)" if missing else " · nada ficou para trás ✅"))
+        if missing:
+            lines.append("⚠️ recusado na conferência: /refazer pack gera sem conferir. ⚠️ não baixou ou acima de "
+                         "20 MB: encaminhe o vídeo de novo (como vídeo, não arquivo). ❓ sumiu no caminho: toque em 🔁 "
+                         "para eu montar de novo (dos packs antigos, encaminhe os vídeos de novo).")
+        return '\n'.join(lines), bool(missing)
+
+    def redo_lost_packs(self) -> int:
+        """Põe de novo na fila o que sumiu: packs que não montaram e vídeos montados que não chegaram em Editados."""
+        queued = {j['msg_id'] for j in self.db.video_jobs()}
+        count = 0
+        for rec in self.pack_history():
+            stale = time.time() - float(rec.get('at') or 0) > PACK_LOST_SECONDS
+            built = any(v.get('path') for v in rec.get('videos', []))
+            if rec.get('status') == 'erro' or (rec.get('status') in ('na fila', 'montando') and stale and not built):
+                self.pack_update(rec['id'], status='na fila', at=time.time())
+                self.submit(('pack', rec['estado']))
+                count += rec['recebidos']
+                continue
+            for v in rec.get('videos', []):
+                _, lost = self.pack_video_line(rec, v, queued)
+                path = v.get('path')
+                if lost and v.get('status') != 'erro' and path and Path(path).exists():
+                    self.pack_update(rec['id'], v['msg'], status='conferindo', at=time.time())
+                    self.enqueue_video(v['msg'], 'local:' + path, rec['estado']['link'], 'pack', not PACK_CHECK)
+                    count += 1
+        return count
+
+    def on_packs_command(self, thread: Optional[int]):
+        text, redo = self.packs_text()
+        self.tg.send_text(thread or PACK, text,
+                          markup=keyboard([('🔁 Montar de novo o que sumiu', 'pm:faltam')]) if redo else None)
+
+    def on_pack_redo(self, cb: Dict, raw: str):
+        if raw == 'faltam':
+            n = self.redo_lost_packs()
+            self.tg.answer_callback(cb['id'], f"{n} vídeo(s) de volta na fila" if n else "Nada para montar de novo")
+            if n:
+                self.tg.send_text(PACK, f"🔁 {n} vídeo(s) do pack voltaram para a fila. Os recusados (⚠️) só voltam "
+                                        "com /refazer pack.")
+            return
+        rec = next((r for r in self.pack_history() if str(r['id']) == raw), None)
+        if not rec or rec.get('status') != 'erro':
+            self.tg.answer_callback(cb['id'], 'Esse pack já foi montado ou não está mais no registro')
+            return
+        self.pack_update(rec['id'], status='na fila', at=time.time())
+        self.submit(('pack', rec['estado']))
+        self.tg.answer_callback(cb['id'], 'Montando de novo')
+        msg = (cb.get('message') or {}).get('message_id')
+        if msg:
+            self.tg.edit_markup(msg, keyboard())
+
+    def pack_product_name(self, link: str) -> str:
+        try:
+            found = self.pipeline.shopee.find_candidates(link)
+            return found[0]['productName'] if found else ''
+        except Exception as e:
+            logger.warning(f"Pack: não achei o nome do produto ({e})")
+            return ''
+
     def on_pack(self, msg: Dict):
         """
         📦 Pack: um link de produto e, depois, os vídeos dele (encaminhados do grupo do pack, em qualquer ordem).
@@ -373,6 +562,15 @@ class Bot:
             return
         if not video:
             return   # imagens e textos ("Vídeos 👇", "Vinhetas 👇"): nada a fazer
+        if int(video.get('file_size') or 0) > PACK_MAX_BYTES:   # o robô não consegue baixar: avisa já, não some
+            self.tg.react(msg['message_id'], '🤔')
+            self.tg.send_text(PACK, f"⚠️ Este vídeo tem {int(video['file_size']) / 1024 / 1024:.0f} MB e o Telegram só "
+                                    "deixa o robô baixar até 20 MB, então ele <b>não vai entrar no pack</b>. Mande de "
+                                    "novo como <b>vídeo</b> (não como arquivo), que o Telegram comprime, ou uma versão "
+                                    "menor.", reply_to=msg['message_id'])
+            state.setdefault('grandes', []).append(msg['message_id'])
+            self.db.set_meta('pack_atual', json.dumps(state))
+            return
         if links:
             state = {**state, 'link': links[0], 'link_msg': msg['message_id']}
         duration = float(video.get('duration') or 0)
@@ -400,6 +598,10 @@ class Bot:
                 return
             ref = found[0]
             ref['commissionValue'] = commission_value(ref)
+            state = self.pack_state()
+            if state.get('link_msg') == link_msg:   # o nome do produto vai nas mensagens e no registro (/packs)
+                state['produto'] = ref.get('productName', '')
+                self.db.set_meta('pack_atual', json.dumps(state))
             alts = [p for p in shopee.other_sellers(ref, min_rating=4.6) if p['commissionValue'] > 0][:12]
         except Exception as e:
             logger.warning(f"Pack: busca de outras lojas falhou: {e}")
@@ -481,26 +683,75 @@ class Bot:
             self.tg.send_text(PACK, f"⚠️ Recebi {len(state.get('principais', []))} vídeo(s) do pack, mas nenhum link. "
                                     "Mande o link do produto e encaminhe os vídeos de novo (o link primeiro).")
             return
-        self.tg.send_text(PACK, f"🎬 Pack recebido: {len(state['principais'])} vídeo(s) e "
-                                f"{len(state.get('vinhetas', []))} vinheta(s). Montando as combinações…")
+        produto = state.get('produto') or ''
+        self.pack_add({'id': state['link_msg'], 'at': time.time(), 'link': state['link'], 'produto': produto,
+                       'recebidos': len(state['principais']), 'vinhetas': len(state.get('vinhetas', [])),
+                       'grandes': len(state.get('grandes', [])), 'status': 'na fila', 'estado': state,
+                       'videos': [{'msg': m, 'n': i + 1, 'status': 'na fila'}
+                                  for i, (m, _, _) in enumerate(state['principais'])]})
+        self.tg.send_text(PACK, f"🎬 Pack recebido{': <b>' + html.escape(produto[:80]) + '</b>' if produto else ''}\n"
+                                f"{len(state['principais'])} vídeo(s) e {len(state.get('vinhetas', []))} vinheta(s). "
+                                "Montando as combinações…")
         self.submit(('pack', state))
 
     def job_pack(self, state: Dict):
+        """Monta o pack; se der erro, avisa no 📦 Pack com o produto e um botão para tentar de novo (nada some calado)."""
+        pack_id = state['link_msg']
+        try:
+            self._job_pack(state)
+        except Exception as e:
+            logger.exception("Falha ao montar o pack")
+            rec = next((r for r in self.pack_history() if r['id'] == pack_id), {})
+            self.pack_update(pack_id, status='erro', erro=str(e)[:200])
+            name = rec.get('produto') or state.get('produto') or state['link']
+            self.tg.send_text(PACK, f"⚠️ <b>Não consegui montar o pack de {html.escape(name[:80])}</b>\n"
+                                    f"{html.escape(str(e)[:200])}", reply_to=pack_id,
+                              markup=keyboard([('🔁 Tentar de novo', f"pm:{pack_id}")]))
+
+    def _job_pack(self, state: Dict):
         """Baixa, junta cada vídeo com a vinheta de outro (sorteio) e põe cada um na fila normal (validação, capa…)."""
-        folder = BASE / 'downloads' / f"pack_{state['link_msg']}"
-        mains = [str(self.tg.download(f, folder)) for _, f, _ in state['principais']]
-        extras = [str(self.tg.download(f, folder)) for _, f, _ in state.get('vinhetas', [])]
-        built = pack_editor.build(mains, extras, folder / 'montados', int(state['link_msg']))
+        pack_id = state['link_msg']
+        produto = state.get('produto') or self.pack_product_name(state['link'])
+        self.pack_update(pack_id, produto=produto, status='montando')
+        folder = BASE / 'downloads' / f"pack_{pack_id}"
+        mains, main_msgs, skipped = [], [], []
+        for n, (msg_id, f, _) in enumerate(state['principais'], 1):   # um vídeo que não baixa não derruba o pack
+            try:
+                mains.append(str(self.tg.download(f, folder)))
+                main_msgs.append(msg_id)
+            except Exception as e:
+                skipped.append(f"• vídeo {n}: não consegui baixar ({html.escape(str(e)[:100])})")
+                self.pack_update(pack_id, msg_id, status='erro', erro=f"não baixou: {str(e)[:120]}")
+        extras = []
+        for _, f, _ in state.get('vinhetas', []):
+            try:
+                extras.append(str(self.tg.download(f, folder)))
+            except Exception as e:
+                logger.warning(f"Pack {pack_id}: vinheta não baixou ({e})")
+        if not mains:
+            raise RuntimeError("nenhum vídeo do pack baixou do Telegram")
+        built = pack_editor.build(mains, extras, folder / 'montados', int(pack_id))
         lines = []
-        for item, (msg_id, _, _) in zip(built, state['principais']):
-            what = (f"vídeo {item['main']} + vinheta {item['extra']} ({'antes' if item['before'] else 'depois'})"
-                    if item['extra'] else f"vídeo {item['main']} (sem vinheta)")
+        for item, msg_id in zip(built, main_msgs):
+            n = next(i for i, (m, _, _) in enumerate(state['principais'], 1) if m == msg_id)
+            what = (f"vídeo {n} + vinheta {item['extra']} ({'antes' if item['before'] else 'depois'})"
+                    if item['extra'] else f"vídeo {n} (sem vinheta)")
             lines.append(f"• {what}")
+            self.pack_update(pack_id, msg_id, status='conferindo', path=item['path'], at=time.time())
             self.db.add_video_job(msg_id, 'local:' + item['path'], state['link'], 'pack', not PACK_CHECK)
             self.submit(('video', msg_id, 'local:' + item['path'], state['link'], 'pack', not PACK_CHECK))
-        self.tg.send_text(PACK, f"✅ Montei {len(built)} vídeo(s), cada um diferente:\n" + '\n'.join(lines)
-                          + "\n\nEles seguem o caminho normal: conferência com o anúncio e capa, e chegam em "
-                            "✅ Editados.")
+        self.pack_update(pack_id, status='montado', montados=len(built))
+        e = html.escape
+        total = len(state['principais'])
+        head = f"✅ <b>Montei {len(built)} de {total} vídeo(s)</b>" + (f" de\n📦 <b>{e(produto[:90])}</b>" if produto else '')
+        extra = ''
+        if skipped:
+            extra += "\n\n⚠️ <b>Ficaram de fora:</b>\n" + '\n'.join(skipped)
+        if state.get('grandes'):
+            extra += f"\n\n⚠️ {len(state['grandes'])} vídeo(s) acima de 20 MB não entraram (avisei em cada um)."
+        self.tg.send_text(PACK, head + f"\n{e(state['link'])}\n\n" + '\n'.join(lines) + extra
+                          + "\n\nEles seguem para a conferência e a capa e chegam em ✅ Editados. Para conferir se "
+                            "todos chegaram: /packs", reply_to=pack_id)
 
     def enqueue_video(self, msg_id: int, file_id: str, link: str, text: str, trust_link: bool = False):
         self.tg.react(msg_id, '👌')
@@ -552,10 +803,14 @@ class Bot:
             err_id = self.tg.send_text(PACK if PACK and file_id.startswith("local:") else ENVIOS,   # do pack: avisa no Pack
                                        f"⚠️ {html.escape(reason)}", reply_to=msg_id, markup=markup)
             self.db.add_failure(msg_id, err_id, file_id, text, link, reason)
+            if file_id.startswith('local:'):
+                self.pack_video_status(msg_id, 'erro', reason[:160])
             return False
         if file_id.startswith('local:'):   # veio do 📦 Pack: a validação antes da Agenda só avisa
             result['metadata'] = {**result.get('metadata', {}), 'origem': 'pack'}
         post_id = self.db.create_post(source_msg_id=msg_id, **result)
+        if file_id.startswith('local:'):
+            self.pack_video_status(msg_id, 'editados', post=post_id)
         self.db.add_headline(result['product_key'], result['metadata']['cover_title'])
         self.deliver_to_editados(post_id)
         self.tg.react(msg_id, '👍')
@@ -1391,6 +1646,9 @@ class Bot:
         logger.info(f"Botão {cb.get('data', '')}")
         if action == 'vk' and raw_id.isdigit():
             self.on_variation_ok(cb, int(raw_id))
+            return
+        if action == 'pm':   # 📦 Pack: montar de novo (pack com erro ou o que sumiu no /packs)
+            self.on_pack_redo(cb, raw_id)
             return
         if action == 'pk':   # 📦 Pack: loja escolhida para divulgar
             self.on_pack_choice(cb, raw_id)
@@ -3042,6 +3300,9 @@ class Bot:
             self.tg.send_text(thread or RELATORIO, "📊 Montando o painel do Shopee Vídeo…")
             self.submit(('panel', thread or RELATORIO))
             return
+        if command.lower().startswith('/packs'):
+            self.on_packs_command(thread)
+            return
         if command.lower().startswith('/fila'):
             self.tg.send_text(thread or RELATORIO, self.queue_text())
             return
@@ -3202,6 +3463,7 @@ class Bot:
             ('estudo', 'Levantamento do Shopee Vídeo agora (o automático vem a cada 3 dias)'),
             ('montar', '📦 Pack: monta agora os vídeos recebidos (senão monta sozinho em 90 s)'),
             ('fila', 'Mostra o que o robô está fazendo e o que está na fila'),
+            ('packs', 'Packs dos últimos 15 dias: produto e onde está cada vídeo (o que ficou sem criar)'),
             ('posteitudo', 'Marca de uma vez como postados os vídeos da Agenda (pede confirmação)'),
             ('contas', 'Contas do Shopee Vídeo e em qual celular cada uma usa a LiA'),
             ('conta', 'Guarda/atualiza uma conta: /conta usuario | aparelho | observação'),
@@ -3235,6 +3497,9 @@ class Bot:
         jobs = self.db.video_jobs()
         for j in jobs:
             self.submit(('video', j['msg_id'], j['file_id'], j['link'], j['text'], bool(j['trust'])))
+        for rec in self.pack_history():   # pack que estava na fila (ou montando) quando o robô reiniciou
+            if rec.get('status') in ('na fila', 'montando') and not any(v.get('path') for v in rec.get('videos', [])):
+                self.submit(('pack', rec['estado']))
         stuck = self.db.with_status('agendando')
         for post in stuck:
             self.submit(('approve', post['id']))
@@ -3247,7 +3512,7 @@ class Bot:
             self.refresh_ideas_help()
         except Exception as e:
             logger.warning(f"Não fixei os comandos em Ideias: {e}")
-        if PACK and self.db.get_meta('pack_ajuda') != '2':
+        if PACK and self.db.get_meta('pack_ajuda') != '3':
             try:
                 self.tg.pin(self.tg.send_text(PACK, (
                     "📦 <b>Pack de vídeos</b>\n\n1. Encaminhe para cá o <b>link do produto</b> do pack. Eu procuro o "
@@ -3258,8 +3523,10 @@ class Bot:
                     "<b>outro</b> vídeo (sorteio), alternando a vinheta antes e depois, para os seus ficarem "
                     "diferentes dos de quem comprou o mesmo pack.\n4. Cada vídeo montado passa pela conferência com "
                     "o anúncio e chega em ✅ Editados, como os do 📥 Envios.\n\nMonto sozinho 90 s depois do último "
-                    "vídeo, ou na hora com /montar. Um produto por vez: mande o próximo link depois.")))
-                self.db.set_meta('pack_ajuda', '2')
+                    "vídeo, ou na hora com /montar. Um produto por vez: mande o próximo link depois.\n\n"
+                    "Na mensagem \"Montei X vídeo(s)\" vai o nome do produto. Para conferir se todos os vídeos "
+                    "dos packs chegaram em Editados (e montar de novo o que sumiu): /packs")))
+                self.db.set_meta('pack_ajuda', '3')
             except Exception as e:
                 logger.warning(f"Não fixei a ajuda do Pack: {e}")
         self.resume_after_restart()

@@ -73,6 +73,10 @@ lembram de olhar o ranking **Em destaque** dos vídeos do produto antes de grava
 vinhetas (~4 s); o robô junta cada vídeo com a vinheta de outro (sorteio, vinheta antes/depois alternando) para não
 ficar igual ao de quem comprou o mesmo pack, e cada um segue o caminho do 📥 Envios (conferência com o anúncio, capa,
 ✅ Editados). Monta 90 s depois do último vídeo (`PACK_ESPERA`) ou com **`/montar`**. Imagens são ignoradas.
+A mensagem "Montei X de Y vídeo(s)" traz o nome do produto e o que ficou de fora. **`/packs`** mostra os packs dos
+últimos 15 dias e onde está cada vídeo (Editados, Agenda, postado, recusado ou ❓ sumiu), inclusive os packs antigos
+(pelas pastas `downloads/pack_*`), com um botão para montar de novo o que sumiu. Vídeo acima de 20 MB é avisado na
+hora (o Telegram não deixa o robô baixar); erro na montagem é avisado com botão 🔁 (antes sumia calado).
 
 **⚡ Oferta Relâmpago** — o robô nunca abre a Shopee. Duas entradas: (1) a extensão do Chrome (`/extensao`, versão 1.1)
 copia a lista que a página de Oferta Relâmpago já carregou quando você a abre; (2) prints da tela de Oferta Relâmpago

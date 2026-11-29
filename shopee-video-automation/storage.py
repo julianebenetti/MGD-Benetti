@@ -142,6 +142,19 @@ class Storage:
                 statuses).fetchall()
         return [self._row(r) for r in rows]
 
+    def posts_from_video(self, fragment: str) -> List[Dict]:
+        """Posts feitos a partir de um vídeo cujo nome contém `fragment` (ex.: 'pack_123_2', para o /packs)."""
+        with self.lock:
+            rows = self.conn.execute("SELECT * FROM posts WHERE video_path LIKE ? ORDER BY id",
+                                     (f"%{fragment}%",)).fetchall()
+        return [self._row(r) for r in rows]
+
+    def failures_from_file(self, fragment: str) -> List[Dict]:
+        with self.lock:
+            rows = self.conn.execute("SELECT * FROM failures WHERE file_id LIKE ? ORDER BY at",
+                                     (f"%{fragment}%",)).fetchall()
+        return [dict(r) for r in rows]
+
     def recent_failures(self, max_age: float) -> List[Dict]:
         with self.lock:
             rows = self.conn.execute("SELECT * FROM failures WHERE at > ? ORDER BY at",
