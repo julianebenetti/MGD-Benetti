@@ -76,6 +76,7 @@ class Pipeline:
         self.variations_blocked = False
         self.workers = ThreadPoolExecutor(max_workers=6)
         self.is_sold_out = lambda key: False   # o robô liga no banco (anúncios marcados como esgotados)
+        self.reviews_for = lambda item_id: []   # o robô liga nas avaliações mandadas pela extensão
 
     def _check_all(self, video_path: str, candidates: List[Dict], strict: bool = False) -> List[Tuple[Dict, str, str]]:
         """Conferência de vários produtos ao mesmo tempo (cada uma é uma chamada à IA), na ordem recebida."""
@@ -139,7 +140,7 @@ class Pipeline:
         main['commissionValue'] = commission_value(main)
         key = product_key(main)
 
-        writing = self.workers.submit(self.content.generate, product_info(main), used_headlines(key))
+        writing = self.workers.submit(self._write, main, video_file, used_headlines(key))
         candidates = [p for p in self.shopee.other_sellers(main) if not self.is_sold_out(product_key(p))]
         others, _, _ = self._confirmed(video_file, candidates, wanted=MAX_BETTER + TOTAL_LINKS,
                                        max_checks=MAX_EXTRA_CHECKS)
@@ -304,8 +305,47 @@ class Pipeline:
             raise PipelineError("Falha ao gerar a capa.")
         return out
 
+    def content_media(self, product: Dict, video_file: str) -> List[Dict]:
+        """Foto do anúncio + 2 quadros do vídeo para a IA da capa/legenda (sem eles ela só via o nome do produto)."""
+        from prompts import _photo_b64
+        from product_matcher import _video_frames, _jpeg_b64, _image_block
+        blocks = []
+        try:
+            if product.get('imageUrl'):
+                blocks.append(_image_block(_photo_b64(product['imageUrl'])))
+        except Exception as e:
+            logger.warning(f"Capa/legenda: foto do anúncio não baixou ({e})")
+        try:
+            blocks += [_image_block(_jpeg_b64(f)) for f in _video_frames(video_file, 2)]
+        except Exception as e:
+            logger.warning(f"Capa/legenda: quadros do vídeo falharam ({e})")
+        return blocks
+
+    def _write(self, product: Dict, video_file: str, avoid: List[str]) -> Dict:
+        return self.content.generate(product_info(product), avoid, self.content_media(product, video_file),
+                                     self.reviews_for(product.get('itemId')))
+
+    def _post_media(self, post: Dict) -> tuple:
+        main = post['products'][0]
+        clean = Path(post['video_path']).with_name(Path(post['video_path']).name.replace('watermarked_', '', 1))
+        video = str(clean) if clean.exists() else post['video_path']
+        return product_info(main), self.content_media(main, video), self.reviews_for(main.get('itemId'))
+
     def new_caption(self, post: Dict, avoid: List[str]) -> Dict:
-        return self.content.new_caption(product_info(post['products'][0]), avoid)
+        """Primeiro a outra legenda que já veio na geração; depois, uma nova da IA (vendo foto e vídeo)."""
+        used = set(avoid)
+        for c in post['metadata'].get('legendas_opcoes', []):
+            if c['description'] not in used:
+                return c
+        info, media, revs = self._post_media(post)
+        return self.content.new_caption(info, avoid, media, revs)
 
     def new_headline(self, post: Dict, avoid: List[str]) -> str:
-        return self.content.new_headline(product_info(post['products'][0]), avoid)
+        """Primeiro as outras 4 headlines (outros ângulos) que vieram na geração; depois, novas da IA."""
+        from content_generator import com_emoji, plain_headline, cliches_in
+        used = {plain_headline(a) for a in avoid}
+        for h in post['metadata'].get('headlines_opcoes', []):
+            if plain_headline(h['texto']) not in used and not cliches_in(h['texto']):
+                return com_emoji(h['texto'], h['angulo'])
+        info, media, revs = self._post_media(post)
+        return self.content.new_headline(info, avoid, media, revs)

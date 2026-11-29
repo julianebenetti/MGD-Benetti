@@ -193,6 +193,7 @@ class Bot:
         self.tg.on_sent = lambda thread, ids: self.db.log_sent(thread, ids) if thread == AGENDA else None
         self.pipeline = Pipeline(BASE / os.getenv('VIDEOS_OUTPUT_DIR', 'processed_videos'))
         self.pipeline.is_sold_out = self.db.is_sold_out
+        self.pipeline.reviews_for = lambda item_id: reviews.stored(self.db, item_id, 15)   # para capa e legenda
         # vídeos novos numa fila; botões e respostas em outra (não esperam os vídeos); LiA na sua
         self.queues = {'video': queue.Queue(), 'ui': queue.Queue(), 'lia': queue.Queue(), 'report': queue.Queue(),
                        'ideas': queue.Queue(),   # ideias numa fila só delas: nada trava a lista do dia
