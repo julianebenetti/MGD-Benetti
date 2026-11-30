@@ -1,9 +1,9 @@
 {
-  "updated_at": 1796011404,
-  "updated_at_br": "30/11/2026 00:57",
+  "updated_at": 1796031778,
+  "updated_at_br": "30/11/2026 06:37",
   "period_days": 90,
-  "total_orders": 6511,
-  "total_conversions": 6219,
+  "total_orders": 6510,
+  "total_conversions": 6218,
   "orders": [
     {
       "ID do pedido": "261129HYNEVD9E",
@@ -6207,7 +6207,7 @@
     },
     {
       "ID do pedido": "261128F3AF9K9V",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-27 22:49:28",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "39.9",
@@ -6219,7 +6219,7 @@
       "Comissao total do pedido(R$)": "3.7107",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Conjunto Infantil Masculino De Verão - Camiseta + Bermuda Veste De 2 Ao 12 Anos",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "21598330491",
       "ID da loja": "1396316927",
       "Nome da loja": "KJ Company",
@@ -6227,7 +6227,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249518968884525",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-27"
     },
     {
@@ -15007,7 +15007,7 @@
     },
     {
       "ID do pedido": "261127CG6AA2U6",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 22:01:48",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "32.48",
@@ -15019,7 +15019,7 @@
       "Comissao total do pedido(R$)": "0.9744",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Festão Aramado de Natal Verde 2,70m Flexível Guirlanda Decorativa para Portas Escadas Árvores e Enfeites Natalinos",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "42535584292",
       "ID da loja": "613029793",
       "Nome da loja": "Nolasco Baby",
@@ -15027,7 +15027,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249429708872541",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -23082,7 +23082,7 @@
     },
     {
       "ID do pedido": "261126BCRMH71H",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 11:27:48",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "17.59",
@@ -23094,7 +23094,7 @@
       "Comissao total do pedido(R$)": "0.5277",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Bastão Pau de selfie Tripé Retrátil Com Luz LED Controle Bluetooth Celular SEL-6823",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18698050446",
       "ID da loja": "1457230584",
       "Nome da loja": "Cuco Variedades",
@@ -23102,7 +23102,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249391668865796",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -37707,7 +37707,7 @@
     },
     {
       "ID do pedido": "26112456UQKEWY",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-24 00:26:11",
       "Sub_id1": "19Nov26VEAcoletesensorialV2",
       "Valor de Compra(R$)": "15.76",
@@ -37719,7 +37719,7 @@
       "Comissao total do pedido(R$)": "0.9456",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": ". Cortina de Fitilhos Metalizada 2x1m Decoração Festa Painel Fotográfico Brilho Premium",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58257421590",
       "ID da loja": "1696392283",
       "Nome da loja": "BuyStormStore",
@@ -37727,7 +37727,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249179171860107",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-24"
     },
     {
@@ -48057,27 +48057,27 @@
     },
     {
       "ID do pedido": "261121V1BEJFD0",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-11-21 12:32:10",
       "Sub_id1": "19Nov26VEAkitshortsaia",
-      "Valor de Compra(R$)": "58.9",
-      "Comissao liquida do afiliado(R$)": "1.67865",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "3.00%",
       "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "1.767",
+      "Comissao Shopee(R$)": "0",
       "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "1.767",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Short Saia Feminino Plus Size Tecido Sensorial com Bolsos, e Elástico nas costa da moda casual verão",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "58251052771",
       "ID da loja": "1650991634",
       "Nome da loja": "Cristal confecçoes",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248963530804988",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "CANCELLED",
       "data": "2026-11-21"
     },
     {
@@ -64857,7 +64857,7 @@
     },
     {
       "ID do pedido": "261116E9W2X4HJ",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-16 01:27:56",
       "Sub_id1": "",
       "Valor de Compra(R$)": "44.5",
@@ -64869,7 +64869,7 @@
       "Comissao total do pedido(R$)": "7.12",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Vestido Midi Romântico com Caimento Perfeito  com Elastex nas Costas e Detalhe frontal  e tem Bojo",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23399678469",
       "ID da loja": "443562640",
       "Nome da loja": "GRL Store",
@@ -64877,7 +64877,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "248491676172210",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-16"
     },
     {
@@ -65357,7 +65357,7 @@
     },
     {
       "ID do pedido": "261116DP4MY984",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-15 19:34:15",
       "Sub_id1": "11Nov26VEAaparadorrubi09Nov26",
       "Valor de Compra(R$)": "16.1",
@@ -65369,7 +65369,7 @@
       "Comissao total do pedido(R$)": "0.483",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Cobre jarra em pedraria",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18271194478",
       "ID da loja": "886980250",
       "Nome da loja": "bordaaados",
@@ -65377,7 +65377,7 @@
       "buyerType": "NEW",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248470455137229",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-15"
     },
     {
@@ -162753,31 +162753,6 @@
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "241955174116190",
       "conversionStatus": "COMPLETED",
-      "data": "2026-09-01"
-    },
-    {
-      "ID do pedido": "260901U9T8NES0",
-      "Status do Pedido": "CANCELLED",
-      "Horario do pedido": "2026-09-01 05:04:18",
-      "Sub_id1": "31Jul26VEAcalcinhaalgodao",
-      "Valor de Compra(R$)": "0",
-      "Comissao liquida do afiliado(R$)": "0",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "0",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "0",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Óleo de Rosa Mosqueta Puro 100% – Clareia Manchas, Cicatrizes, Estrias e Rejuvenesce a Pele",
-      "Status do item do afiliado": "CANCELLED",
-      "ID do item": "22399354795",
-      "ID da loja": "1242737064",
-      "Nome da loja": "Essentia-Herbarium",
-      "Quantidade": "0",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "241938258112288",
-      "conversionStatus": "CANCELLED",
       "data": "2026-09-01"
     }
   ]
