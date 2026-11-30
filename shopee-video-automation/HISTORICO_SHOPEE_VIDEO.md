@@ -11,8 +11,8 @@ marco, e o **levantamento automático a cada 14 dias** (`/estudo` para pedir na 
 
 | Data | O que aconteceu |
 |---|---|
-| 31/01/2026 | Primeiro post da conta Achados Relâmpagos: caderno Snoopy (Tilibra, personagens licenciados). |
-| antes de out | Primeiro vídeo viral: ~394,7 mil visualizações; depois removido por violar as diretrizes. |
+| 31/01/2025 | Primeiro post da conta Achados Relâmpagos: caderno Snoopy (Tilibra, personagens licenciados). |
+| 2025 | Primeiro vídeo viral: ~394,7 mil visualizações; depois removido por violar as diretrizes. |
 | 07/09/2026 | Primeira venda pelo Shopee Vídeo. |
 | início de out | Robô de vídeos (Telegram) + LiA postando no Shopee Vídeo. |
 | 06–17/10 | Fase boa: 6 a 9 pedidos/dia, quase tudo do vídeo da **Escova Rotativa Elétrica 2 em 1**. |
