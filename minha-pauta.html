@@ -94,6 +94,14 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
 .conta:last-child{margin-bottom:0}
 .bio{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.5;user-select:all}
 .cf{margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.est{border-radius:var(--r);padding:14px 16px;margin-bottom:12px;border-left:6px solid transparent}
+.est .big{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.est .lin{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px;border-bottom:1px dashed rgba(0,0,0,.12)}
+.est .lin:last-child{border:0}
+.est .lin b{text-align:right}
+.est.ok{border-left-color:#2f8f5b}.est.atencao{border-left-color:#e0a21b}.est.urgente{border-left-color:#e04848}.est.parado{border-left-color:#9a948a}
+.estcfg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.estcfg label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
 .view{display:none}.view.on{display:block}
 </style>
 </head>
@@ -104,6 +112,7 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
     <button data-v="hoje" class="on">🕒 Hoje</button>
     <button data-v="semana">📅 Pauta semanal</button>
     <button data-v="todas">🗂 Atividades</button>
+    <button data-v="estoque">🎞️ Estoque</button>
     <button data-v="postados">📜 Postados</button>
     <button data-v="ajuda">❓ Ajuda</button>
     <button data-v="contas">👤 Contas</button>
@@ -126,6 +135,7 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
 
   <!-- HOJE -->
   <div class="view on" id="v-hoje">
+    <div id="alertaEstoque"></div>
     <div id="alerta"></div>
     <div id="lotesBox"></div>
     <div id="insights"></div>
@@ -161,6 +171,12 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
     <h2>Guia do robô do Facebook</h2>
     <p class="meta">Toque em <b>Copiar</b> para copiar o comando e colar no Telegram (ou no terminal do VPS, nos blocos “No VPS”).</p>
     <div id="ajudaBox"></div>
+  </div>
+  <!-- ESTOQUE -->
+  <div class="view" id="v-estoque">
+    <h2>Estoque de vídeos</h2>
+    <p class="meta">Até quando os vídeos da fila de cada Página duram e quando montar mais. Os números vêm do robô do Facebook (abra a agenda pelo endereço do VPS).</p>
+    <div id="estoqueBox"></div>
   </div>
   <!-- POSTADOS -->
   <div class="view" id="v-postados">
@@ -330,7 +346,7 @@ async function carregarPostados() {
     postErro = String((e && e.message) || e);
     try { POST = POST || JSON.parse(localStorage.getItem('minhaPauta.postados')); } catch (x) {}
   }
-  renderPostados();
+  render();
 }
 function fmtQuando(q) {
   if (!q) return '—';
@@ -438,6 +454,70 @@ function renderAjuda() {
       '<div class="meta">' + esc(x[1]) + '</div></div></div>').join('') : '') +
     (g.ul ? '<ul style="margin:0;padding-left:20px;line-height:1.5">' + g.ul.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>' : '') + '</div>').join('');
 }
+// ---- aba Estoque: quanto dura a fila de cada Página e quando montar mais vídeos
+const PG_COR_EST = { bbc: ['#fdf0a8','#d4b100'], vea: ['#f7d3df','#e07aa0'], vip: ['#d6dcfa','#6f82d8'] };
+function cfgEstoque() {
+  const c = (S && S.cfgEst) || {};
+  return { horizonte: +c.horizonte || 7, antecedencia: c.antecedencia === 0 ? 0 : (+c.antecedencia || 2), producao: c.producao === 0 ? 0 : (+c.producao || 40) };
+}
+function fmtDM(d) { return d.slice(8) + '/' + d.slice(5, 7); }
+function estoquePorPagina() {
+  if (!POST || !POST.ritmo) return null;
+  const cfg = cfgEstoque(), hoje = iso(new Date());
+  return Object.keys(POST.ritmo).map(k => {
+    const r = POST.ritmo[k], nome = (POST.paginas && POST.paginas[k] && POST.paginas[k].nome) || k;
+    const cap = r.capacidade_dia || 0, p = r.pendentes || 0;
+    const dias = cap > 0 ? Math.ceil(p / cap) : null;               // dias de fila contando a partir de hoje
+    const fim = dias === null ? null : addDays(hoje, Math.max(0, dias - 1));
+    const montarAte = fim ? addDays(fim, -cfg.antecedencia) : null;
+    const faltam = Math.max(0, cap * cfg.horizonte - p);             // para cobrir os próximos N dias
+    const nivel = !r.ligada || r.pausada ? 'parado' : (dias === null ? 'parado' : dias <= 2 ? 'urgente' : dias <= 5 ? 'atencao' : 'ok');
+    return { k, nome, cap, p, dias, fim, montarAte, faltam, nivel, r, atrasado: montarAte !== null && montarAte < hoje };
+  });
+}
+function renderEstoque() {
+  const el = document.getElementById('estoqueBox'), al = document.getElementById('alertaEstoque');
+  const lista = estoquePorPagina(), cfg = cfgEstoque(), hoje = iso(new Date());
+  if (al) {
+    const urg = (lista || []).filter(x => x.nivel === 'urgente' && x.r.ligada);
+    al.innerHTML = urg.length ? '<div class="alerta">🎞️ Pouco vídeo na fila: ' + urg.map(x => esc(x.nome) + ' (' + (x.p === 0 ? 'acabou' : x.dias + (x.dias === 1 ? ' dia' : ' dias')) + ')').join(' · ') + '. Veja a aba Estoque e monte mais vídeos.</div>' : '';
+  }
+  if (!el) return;
+  if (!lista) { el.innerHTML = '<div class="card"><div class="empty">' + (postErro ? 'Não consegui carregar os dados do robô (' + esc(postErro) + '). Abra a agenda pelo endereço do VPS.' : 'Carregando… Se demorar, atualize o robô do Facebook no VPS: os números do estoque vêm dele.') + '</div></div>'; return; }
+  const cons = lista.filter(x => x.r.ligada).reduce((a, x) => a + x.cap, 0);
+  const falta = lista.filter(x => x.r.ligada).reduce((a, x) => a + x.faltam, 0);
+  let h = '<div class="estcfg">' +
+    '<div><label for="eH">Cobrir (dias)</label><input type="number" id="eH" min="1" value="' + cfg.horizonte + '"></div>' +
+    '<div><label for="eA">Montar com (dias antes)</label><input type="number" id="eA" min="0" value="' + cfg.antecedencia + '"></div>' +
+    '<div><label for="eP">Produção LIA/dia</label><input type="number" id="eP" min="0" value="' + cfg.producao + '"></div></div>';
+  h += lista.map(x => {
+    const cor = PG_COR_EST[x.k] || ['#eee', '#999'];
+    const status = !x.r.ligada ? 'aba da Página não ligada' : x.r.pausada ? 'Página PAUSADA' : x.p === 0 ? 'FILA VAZIA' : x.nivel === 'urgente' ? 'urgente' : x.nivel === 'atencao' ? 'atenção' : 'tudo certo';
+    return '<div class="est ' + x.nivel + '" style="background:' + cor[0] + '"><div class="big">' + esc(x.nome) + ' <span class="meta" style="font-size:13px;font-weight:600">· ' + status + '</span></div>' +
+      '<div class="lin"><span>Vídeos na fila</span><b>' + x.p + '</b></div>' +
+      '<div class="lin"><span>Ritmo (por dia)</span><b>' + x.cap + ' · limite ' + x.r.limite_dia + ', 1 a cada ' + x.r.intervalo_min + ' min, ' + x.r.janela[0] + 'h–' + x.r.janela[1] + 'h</b></div>' +
+      '<div class="lin"><span>Postando hoje</span><b>' + (x.r.postados_hoje || 0) + ' de ' + x.r.limite_dia + '</b></div>' +
+      '<div class="lin"><span>Fila dura até (aprox.)</span><b>' + (x.fim ? (x.p === 0 ? 'acabou' : fmtDM(x.fim) + ' (' + x.dias + (x.dias === 1 ? ' dia' : ' dias') + ')') : '—') + '</b></div>' +
+      '<div class="lin"><span>Montar mais até</span><b>' + (x.montarAte ? (x.atrasado ? 'AGORA (já passou de ' + fmtDM(x.montarAte) + ')' : fmtDM(x.montarAte)) : '—') + '</b></div>' +
+      '<div class="lin"><span>Faltam p/ cobrir ' + cfg.horizonte + ' dias</span><b>' + (x.faltam > 0 ? x.faltam + ' vídeos' : 'nenhum, está coberto') + '</b></div></div>';
+  }).join('');
+  h += '<h2 style="font-size:18px">📅 Programação para montar vídeos</h2><div class="card">';
+  const prog = lista.filter(x => x.r.ligada && x.faltam > 0).sort((a, b) => (a.montarAte || '').localeCompare(b.montarAte || ''));
+  h += prog.length ? prog.map(x => '<div class="row" style="grid-template-columns:1fr;padding:10px 0"><div><div class="ti" style="font-size:15px">Montar ' + x.faltam + ' vídeos para ' + esc(x.nome) + '</div>' +
+    '<div class="meta">' + (x.montarAte && x.montarAte <= hoje ? '<b style="color:#b3261e">fazer agora</b>' : 'até ' + (x.montarAte ? fmtDM(x.montarAte) : '—')) + ' · para ter ' + cfg.horizonte + ' dias de fila</div></div></div>').join('')
+    : '<div class="empty">Tudo coberto pelos próximos ' + cfg.horizonte + ' dias.</div>';
+  h += '</div><div class="card" style="margin-top:12px"><b>Resumo</b><div class="lin" style="display:flex;justify-content:space-between;padding:6px 0"><span>As Páginas ligadas consomem</span><b>' + cons + ' vídeos/dia</b></div>' +
+    '<div class="lin" style="display:flex;justify-content:space-between;padding:6px 0"><span>Você produz na LIA</span><b>' + cfg.producao + ' vídeos/dia</b></div>' +
+    '<div style="padding:6px 0">' + (cfg.producao >= cons ? '✅ A produção cobre o ritmo das Páginas (sobram ' + (cfg.producao - cons) + ' por dia).' : '⚠️ A produção não cobre o ritmo: faltam ' + (cons - cfg.producao) + ' vídeos por dia. A fila vai esvaziando, e as Páginas postam só o que tiver.') + '</div>' +
+    '<div style="padding:6px 0">Total a montar para cobrir ' + cfg.horizonte + ' dias: <b>' + falta + ' vídeos</b></div></div>' +
+    '<p class="meta">Conta aproximada: o ritmo é o máximo que o robô consegue postar por dia dentro do horário configurado. Se a Meta pedir calma e o robô pausar a Página, a fila dura mais.</p>';
+  el.innerHTML = h;
+}
+document.addEventListener('change', e => {
+  if (!['eH', 'eA', 'eP'].includes(e.target.id)) return;
+  S.cfgEst = { horizonte: Math.max(1, +document.getElementById('eH').value || 7), antecedencia: Math.max(0, +document.getElementById('eA').value || 0), producao: Math.max(0, +document.getElementById('eP').value || 0) };
+  save(); renderEstoque();
+});
 INSIGHTS['TikTok'] = {
   titulo: 'Canal em pausa',
   itens: [
@@ -556,6 +636,7 @@ function doDia(d){
 function render(){
   renderContas();
   renderPostados();
+  renderEstoque();
   renderAjuda();
   const dt=parse(dia);
   $('#dia').value=dia;
@@ -676,7 +757,7 @@ function saveModal(){
 // ---- eventos
 document.addEventListener('click',e=>{
   const t=e.target;
-  if(t.dataset.v){view=t.dataset.v;render();if(view==='postados')carregarPostados()}
+  if(t.dataset.v){view=t.dataset.v;render();if(view==='postados'||view==='estoque')carregarPostados()}
   else if(t.dataset.c){filtro=t.dataset.c;render()}
   else if(t.dataset.edit)openModal(t.dataset.edit);
   else if(t.hasAttribute('data-add'))openModal();
@@ -752,6 +833,7 @@ $('#imp').onclick=()=>{
   try{const j=JSON.parse(t.value);if(!j.acts)throw 0;j.lotes=j.lotes||[];S=j;save();render();t.hidden=true;t.value='';toast('Backup restaurado')}catch(x){toast('Backup inválido')}
 };
 render();
+carregarPostados();
 </script>
 </body>
 </html>

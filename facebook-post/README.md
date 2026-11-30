@@ -187,3 +187,11 @@ O robô anota no registro cada grupo/aba novo que ele vê (uma vez). Com o bot n
 Com o bot no grupo da Shopee Vídeo, mande **`/fonte` dentro da aba Envios**: o robô guarda o grupo e a aba (sem mexer no `.env`) e passa a copiar para a Entrada os vídeos/fotos com link
 que **você** mandar ali. Responde uma vez na própria aba, e depois só lê. `/fonte desligar` para. Vale depois de reiniciar. Os `TG_FONTE_*` do `.env` continuam valendo se não houver `/fonte`.
 Se o robô da Shopee reagir ao comando `/fonte` (por exemplo, "comando desconhecido"), apague a mensagem; não afeta nada.
+
+## 🎞️ Estoque de vídeos (aba Estoque da agenda)
+O robô grava em `publico/postados.json` o ritmo e a fila de cada Página (`ritmo`: pendentes, capacidade por dia, limite, intervalo, janela, pausada). A agenda (no VPS) calcula:
+- **Fila dura até** = hoje + ceil(vídeos na fila ÷ capacidade por dia) - 1. A capacidade por dia é `min(BOT_LIMITE_DIA, janela em minutos ÷ (intervalo + folga média))`.
+- **Montar mais até** = fim da fila - dias de antecedência (padrão 2).
+- **Faltam** = capacidade × dias a cobrir (padrão 7) - vídeos na fila.
+- Um aviso vermelho aparece na tela **Hoje** quando uma Página tem 2 dias de fila ou menos.
+É uma conta aproximada (o máximo que o robô consegue postar). Se a Página pausar, a fila dura mais.

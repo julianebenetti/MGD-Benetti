@@ -257,8 +257,19 @@ class Bot:
                     "comentario_ok": p.get("comentario_ok", True), "simulado": bool(p.get("simulado")),
                     "desempenho": {k: v for k, v in (p.get("desempenho") or {}).items() if k in ("alcance", "reacoes", "comentarios", "compartilhamentos", "medido")}})
             itens.sort(key=lambda x: x["quando"] or "", reverse=True)
+            # ritmo e fila de cada Página (a fila é contada na lista inteira, não nos 300 itens exportados) para a agenda calcular o estoque de vídeos
+            ini, fim = self.c["janela"]
+            ritmo = {}
+            for k in self.paginas:
+                reg = self.d["paginas"].get(k) or {}
+                folga = (self.intervalo(k) + self.c["variacao_min"] / 2) or 1
+                ritmo[k] = {"limite_dia": self.limite(k), "capacidade_dia": max(0, min(self.limite(k), int((fim - ini) * 60 // folga))),
+                            "intervalo_min": self.intervalo(k), "janela": [ini, fim], "pendentes": len(self.pendentes(k)),
+                            "postados_hoje": self.postados_hoje(k), "ligada": bool(reg.get("topic")),
+                            "pausada": bool(reg.get("pausado")) or reg.get("pausa_ate", 0) > time.time()}
             dados = {"atualizado": agora().isoformat(timespec="seconds"),
                      "paginas": {k: {"nome": v.get("nome", k), "nicho": self.extra.get(k, {}).get("nicho", "")} for k, v in self.paginas.items()},
+                     "ritmo": ritmo,
                      "itens": itens[:300]}
             tmp = pasta / "postados.json.tmp"
             tmp.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
