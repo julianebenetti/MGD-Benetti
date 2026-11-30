@@ -107,7 +107,7 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><div class="logo"><i></i></div>Minha Pauta.</div>
+  <div class="brand"><div class="logo"><i></i></div>Minha Pauta. <span id="syncSt" class="meta" style="font-size:12px;font-weight:600;margin-left:auto"></span></div>
   <nav id="nav">
     <button data-v="hoje" class="on">🕒 Hoje</button>
     <button data-v="semana">📅 Pauta semanal</button>
@@ -483,7 +483,7 @@ function renderEstoque() {
     al.innerHTML = urg.length ? '<div class="alerta">🎞️ Pouco vídeo na fila: ' + urg.map(x => esc(x.nome) + ' (' + (x.p === 0 ? 'acabou' : x.dias + (x.dias === 1 ? ' dia' : ' dias')) + ')').join(' · ') + '. Veja a aba Estoque e monte mais vídeos.</div>' : '';
   }
   if (!el) return;
-  if (!lista) { el.innerHTML = '<div class="card"><div class="empty">' + (postErro ? 'Não consegui carregar os dados do robô (' + esc(postErro) + '). Abra a agenda pelo endereço do VPS.' : 'Carregando… Se demorar, atualize o robô do Facebook no VPS: os números do estoque vêm dele.') + '</div></div>'; return; }
+  if (!lista) { el.innerHTML = '<div class="card"><div class="empty">' + (postErro ? 'Não consegui carregar os dados do robô (' + esc(postErro) + '). Abra a agenda pelo endereço do VPS.' : (POST ? '<b>O robô do Facebook ainda não envia os números do estoque.</b> No VPS, atualize o robô e reinicie: <code>sudo systemctl restart facebook-bot</code>. Depois toque em Estoque de novo.' : 'Carregando…')) + '</div></div>'; return; }
   const cons = lista.filter(x => x.r.ligada).reduce((a, x) => a + x.cap, 0);
   const falta = lista.filter(x => x.r.ligada).reduce((a, x) => a + x.faltam, 0);
   let h = '<div class="estcfg">' +
@@ -515,7 +515,7 @@ function renderEstoque() {
 }
 document.addEventListener('change', e => {
   if (!['eH', 'eA', 'eP'].includes(e.target.id)) return;
-  S.cfgEst = { horizonte: Math.max(1, +document.getElementById('eH').value || 7), antecedencia: Math.max(0, +document.getElementById('eA').value || 0), producao: Math.max(0, +document.getElementById('eP').value || 0) };
+  S.cfgEst = { horizonte: Math.max(1, +document.getElementById('eH').value || 7), antecedencia: Math.max(0, +document.getElementById('eA').value || 0), producao: Math.max(0, +document.getElementById('eP').value || 0), m: Date.now() };
   save(); renderEstoque();
 });
 INSIGHTS['TikTok'] = {
@@ -574,15 +574,17 @@ function ensureSeed(st){
   }
   return st;
 }
+var SYNC = { ativo: true, versao: 0, sujo: false, enviando: false, t: null, ultima: '' };
+try { SYNC.versao = +localStorage.getItem('minhaPauta.syncVersao') || 0; SYNC.sujo = localStorage.getItem('minhaPauta.sujo') === '1'; } catch (e) {}
 let S = load();
-save();
+saveLocal();
 let view = 'hoje', filtro = 'Todos', editId = null;
 let dia = iso(new Date());
 
 function uid(){return Math.random().toString(36).slice(2,10)}
 function iso(d){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
 function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
-function mkLote(d){return {id:uid(),gerado:d,expira:addDays(d,5),qtd:40,baixado:false,enviado:false,obs:'',auto:true}}
+function mkLote(d){return {id:'L'+d,gerado:d,expira:addDays(d,5),qtd:40,baixado:false,enviado:false,obs:'',auto:true}}
 // A LIA gera 1 lote por dia, na madrugada: cria o lote de cada dia sozinho.
 function ensureLotes(st){
   st.lotes=st.lotes||[];
@@ -601,7 +603,8 @@ function load(){
   try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.acts)return ensureSeed(ensureLotes(r))}catch(e){}
   return ensureSeed(ensureLotes({acts:SEED.map(a=>({...a,id:uid()})),done:{},lotes:[]}));
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar neste navegador')}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar neste navegador')}}
+function save(){saveLocal();syncAgendar()}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
 const $=s=>document.querySelector(s);
 
@@ -750,6 +753,7 @@ function saveModal(){
   if(type==='monthly')rec.dom=Math.min(31,Math.max(1,+$('#fDom').value||1));
   if(type==='once')rec.date=dia;
   const a={title,canal:$('#fCanal').value,time:$('#fHora').value,rec,obs:$('#fObs').value.trim()};
+  a.m=Date.now();
   if(editId){Object.assign(S.acts.find(x=>x.id===editId),a)}else S.acts.push({id:uid(),...a});
   save();closeModal();render();toast('Salvo');
 }
@@ -786,10 +790,11 @@ $('#lSave').onclick=()=>{
   const expira=$('#lExpira').value;
   if(!expira){toast('Informe quando o lote expira');return}
   const d={gerado:$('#lGerado').value,expira,qtd:+$('#lQtd').value||40,obs:$('#lObs').value.trim()};
+  d.m=Date.now();
   if(editL)Object.assign(S.lotes.find(x=>x.id===editL),d);else S.lotes.push({id:uid(),baixado:false,enviado:false,...d});
   save();closeL();render();toast('Lote salvo');
 };
-$('#lDel').onclick=e=>confirmar(e.target,'Excluir',()=>{S.lotes=S.lotes.filter(x=>x.id!==editL);save();closeL();render()});
+$('#lDel').onclick=e=>confirmar(e.target,'Excluir',()=>{(S.apagados=S.apagados||{})[editL]=Date.now();S.lotes=S.lotes.filter(x=>x.id!==editL);save();closeL();render()});
 document.addEventListener('click',e=>{
   const t=e.target;
   if(t.id==='lAdd')openL();
@@ -801,6 +806,7 @@ document.addEventListener('change',e=>{
   if(!l)return;
   if(t.dataset.lb)l.baixado=t.checked;
   if(t.dataset.le)l.enviado=t.checked;
+  l.m=Date.now();
   save();render();
 });
 document.addEventListener('click',e=>{
@@ -820,7 +826,7 @@ function confirmar(btn,rotulo,acao){
   btn.dataset.sure='1';btn.textContent='Toque de novo para excluir';
   btn._t=setTimeout(()=>{delete btn.dataset.sure;btn.textContent=rotulo},4000);
 }
-$('#fDel').onclick=e=>confirmar(e.target,'Excluir',()=>{S.acts=S.acts.filter(a=>a.id!==editId);save();closeModal();render()});
+$('#fDel').onclick=e=>confirmar(e.target,'Excluir',()=>{(S.apagados=S.apagados||{})[editId]=Date.now();S.acts=S.acts.filter(a=>a.id!==editId);save();closeModal();render()});
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 $('#exp').onclick=()=>{
   const txt=JSON.stringify(S);
@@ -832,8 +838,114 @@ $('#imp').onclick=()=>{
   if(t.hidden||!t.value.trim()){t.hidden=false;t.value='';t.focus();toast('Cole o backup na caixa e toque em Restaurar de novo');return}
   try{const j=JSON.parse(t.value);if(!j.acts)throw 0;j.lotes=j.lotes||[];S=j;save();render();t.hidden=true;t.value='';toast('Backup restaurado')}catch(x){toast('Backup inválido')}
 };
+// ---------------- sincronização entre aparelhos (servidor da agenda no VPS) ----------------
+const API_ESTADO = 'api/estado';
+function syncMostrar(estado) {
+  const el = document.getElementById('syncSt');
+  if (!el) return;
+  const hh = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  if (estado === 'ok') { SYNC.ultima = hh(); el.textContent = '☁️ sincronizado ' + SYNC.ultima; el.style.color = ''; }
+  else if (estado === 'enviando') { el.textContent = '☁️ salvando…'; el.style.color = ''; }
+  else if (estado === 'erro') { el.textContent = '⚠️ sem conexão: salvo só neste aparelho'; el.style.color = '#b3261e'; }
+  else el.textContent = '';
+}
+function syncMarcar(sujo) { SYNC.sujo = sujo; try { localStorage.setItem('minhaPauta.sujo', sujo ? '1' : '0'); } catch (e) {} }
+function syncVersao(v) { SYNC.versao = v; try { localStorage.setItem('minhaPauta.syncVersao', String(v)); } catch (e) {} }
+function syncAgendar() {
+  if (!SYNC.ativo) return;
+  syncMarcar(true);
+  clearTimeout(SYNC.t);
+  SYNC.t = setTimeout(syncEnviar, 800);
+}
+// junta o estado deste aparelho (l) com o do servidor (s) quando os dois mudaram ao mesmo tempo
+const lk = x => x.auto ? 'g' + x.gerado : x.id;
+function mergeEstado(l, s) {
+  const out = { ...s };
+  const apag = { ...(s.apagados || {}), ...(l.apagados || {}) };
+  out.apagados = apag;
+  const mapa = new Map();
+  for (const a of [...(s.acts || []), ...(l.acts || [])]) {
+    if (apag[a.id]) continue;
+    const e = mapa.get(a.id);
+    if (!e || (a.m || 0) >= (e.m || 0)) mapa.set(a.id, e && !(a.m) ? e : a);
+  }
+  out.acts = [...mapa.values()];
+  out.done = {};
+  for (const d of new Set([...Object.keys(s.done || {}), ...Object.keys(l.done || {})])) {
+    out.done[d] = { ...((s.done || {})[d] || {}), ...((l.done || {})[d] || {}) };
+  }
+  const lm = new Map();
+  for (const x of [...(s.lotes || []), ...(l.lotes || [])]) {
+    if (apag[x.id]) continue;
+    const e = lm.get(lk(x));
+    if (!e) { lm.set(lk(x), { ...x }); continue; }
+    const novo = (x.m || 0) > (e.m || 0) ? { ...e, ...x } : { ...x, ...e };
+    novo.baixado = !!(e.baixado || x.baixado); novo.enviado = !!(e.enviado || x.enviado);
+    lm.set(lk(x), novo);
+  }
+  out.lotes = [...lm.values()];
+  out.cfgEst = ((l.cfgEst || {}).m || 0) > ((s.cfgEst || {}).m || 0) ? l.cfgEst : (s.cfgEst || l.cfgEst);
+  out.seedsAplicadas = [...new Set([...(s.seedsAplicadas || []), ...(l.seedsAplicadas || [])])];
+  out.lotesInit = s.lotesInit || l.lotesInit;
+  return out;
+}
+function syncAdotar(estado, versao) {
+  S = ensureSeed(ensureLotes(estado));
+  syncVersao(versao);
+  saveLocal();
+  render();
+}
+async function syncEnviar() {
+  if (!SYNC.ativo) return;
+  if (SYNC.enviando) { SYNC.t = setTimeout(syncEnviar, 800); return; }
+  SYNC.enviando = true; syncMostrar('enviando');
+  try {
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      const r = await fetch(API_ESTADO, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({ versao_base: SYNC.versao, estado: S }) });
+      if (r.ok) { const j = await r.json(); syncVersao(j.versao); syncMarcar(false); syncMostrar('ok'); return; }
+      if (r.status === 409) {                       // outro aparelho gravou antes: junta e tenta de novo
+        const j = await r.json();
+        S = ensureSeed(ensureLotes(mergeEstado(S, j.estado || S)));
+        syncVersao(j.versao); saveLocal(); render();
+        continue;
+      }
+      throw new Error('HTTP ' + r.status);
+    }
+    throw new Error('conflito repetido');
+  } catch (e) { syncMostrar('erro'); }
+  finally { SYNC.enviando = false; }
+}
+async function syncCarregar() {
+  if (!SYNC.ativo || SYNC.enviando) return;
+  let j;
+  try {
+    const r = await fetch(API_ESTADO, { cache: 'no-store' });
+    if (r.status === 404 || r.status === 401 || r.status === 403) { SYNC.ativo = false; syncMostrar(''); return; }  // sem servidor de sincronização neste endereço
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    j = await r.json();
+  } catch (e) { if (SYNC.ativo && (SYNC.sujo || SYNC.versao)) syncMostrar('erro'); return; }
+  if (!j || typeof j.versao !== 'number') return;
+  let primeira = false;
+  try { primeira = localStorage.getItem('minhaPauta.sync1') !== '1'; } catch (e) {}
+  if (j.versao === 0 || !j.estado) { syncMarcar(true); try { localStorage.setItem('minhaPauta.sync1', '1'); } catch (e) {} syncVersao(0); return syncEnviar(); }
+  if (primeira) {                                   // primeiro contato deste aparelho: adota o que está no servidor (guarda cópia do que havia aqui)
+    try { localStorage.setItem('minhaPauta.antesDeSync', JSON.stringify(S)); localStorage.setItem('minhaPauta.sync1', '1'); } catch (e) {}
+    syncAdotar(j.estado, j.versao); syncMarcar(false); syncMostrar('ok'); return;
+  }
+  if (j.versao > SYNC.versao) {
+    if (SYNC.sujo) { S = ensureSeed(ensureLotes(mergeEstado(S, j.estado))); syncVersao(j.versao); saveLocal(); render(); return syncEnviar(); }
+    syncAdotar(j.estado, j.versao); syncMostrar('ok'); return;
+  }
+  if (SYNC.sujo) return syncEnviar();
+  syncMostrar('ok');
+}
+setInterval(() => { if (!document.hidden) syncCarregar(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncCarregar(); });
+
 render();
 carregarPostados();
+syncCarregar();
 </script>
 </body>
 </html>
