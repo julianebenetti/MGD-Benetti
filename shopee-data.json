@@ -1,6 +1,6 @@
 {
-  "updated_at": 1796103810,
-  "updated_at_br": "01/12/2026 02:38",
+  "updated_at": 1796110516,
+  "updated_at_br": "01/12/2026 04:29",
   "period_days": 90,
   "total_orders": 6520,
   "total_conversions": 6239,
@@ -15832,7 +15832,7 @@
     },
     {
       "ID do pedido": "261127CPWTA343",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-27 00:02:20",
       "Sub_id1": "",
       "Valor de Compra(R$)": "61.35",
@@ -15844,7 +15844,7 @@
       "Comissao total do pedido(R$)": "1.8405",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 3 Complexo B AlwaysFit  | Metilfolato + Metilcobalamina + Vitaminas do Complexo B | 180 Cápsulas",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58217911639",
       "ID da loja": "1543591764",
       "Nome da loja": "Always Fit Suplementos",
@@ -15852,7 +15852,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249436939855746",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-27"
     },
     {
@@ -43957,7 +43957,7 @@
     },
     {
       "ID do pedido": "2611232SFNG6E9",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-23 01:21:28",
       "Sub_id1": "",
       "Valor de Compra(R$)": "38",
@@ -43969,7 +43969,7 @@
       "Comissao total do pedido(R$)": "1.14",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "KIT com 3 Calcinhas de Algodão Antialérgica com Pala Dupla Reforçada Fio 40",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "8631404339",
       "ID da loja": "379081486",
       "Nome da loja": "nicolleintima",
@@ -43977,7 +43977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249096088882744",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-23"
     },
     {
