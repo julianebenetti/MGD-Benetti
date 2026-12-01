@@ -842,6 +842,17 @@ function entrega(e){
   if (!ok && !err && !pend) return '';
   return `<br><small title="confirmação do WhatsApp">${ok ? '<span style="color:#16a34a">✓' + ok + '</span> ' : ''}${pend ? '<span class="muted">⏳' + pend + '</span> ' : ''}${err ? '<span style="color:#dc2626">✗' + err + '</span>' : ''}</small>`;
 }
+function corNichoCss(k, a){ const h = COR_NICHO[k]; return h === undefined ? `hsla(0,0%,55%,${a})` : `hsla(${h},65%,50%,${a})`; }
+function graficoNichos(cont, total){
+  const it = Object.entries(cont).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...it.map(x => x[1]));
+  const pct = v => Math.round(v / Math.max(1, total) * 100);
+  return `<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px">${it.map(([k, v]) =>
+      `<span title="${esc(k)}: ${v} (${pct(v)}%)" style="width:${v / total * 100}%;background:${corNichoCss(k, .85)}"></span>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:3px 18px;font-weight:400;font-size:12.5px">${it.map(([k, v]) =>
+      `<div style="display:flex;align-items:center;gap:6px"><span style="width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(k)}</span>
+       <span style="flex:1;background:var(--bg);border-radius:4px;height:10px"><span style="display:block;height:10px;border-radius:4px;width:${v / max * 100}%;background:${corNichoCss(k, .85)}"></span></span>
+       <b style="width:62px;text-align:right">${v} <span class="muted" style="font-weight:400">${pct(v)}%</span></b></div>`).join('')}</div>`;
+}
 function desenharPosts(){
   const fn = $('#hNicho').value, ps = HIST.posts.filter(p => !fn || p.nicho === fn);
   const rs = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
@@ -857,8 +868,7 @@ function desenharPosts(){
     lista.forEach(p => cont[p.nicho] = (cont[p.nicho] || 0) + 1);
     const vd = lista.reduce((s, p) => s + (p.vendas || 0), 0), cm = lista.reduce((s, p) => s + (p.comissao || 0), 0);
     t += `<tr class="dia"><td colspan="7">📅 ${fdata(d)} · ${DS[new Date(d + 'T12:00').getDay()]} · ${lista.length} post(s)
-      <span class="muted" style="font-weight:400"> — ${Object.entries(cont).sort((a, b) => b[1] - a[1]).map(([k, v]) => esc(k) + ' ' + v).join(' · ')}</span>
-      <span style="float:right">${(HIST.membros_por_dia || {})[d] ? `<span title="pessoas que entraram/saíram dos grupos nesse dia">👥 <span style="color:#16a34a">+${HIST.membros_por_dia[d][0]}</span> <span style="color:#dc2626">−${HIST.membros_por_dia[d][1]}</span></span> · ` : ''}🛒 ${vd} · 💰 ${rs(cm)}</span></td></tr>`;
+      <span style="float:right">${(HIST.membros_por_dia || {})[d] ? `<span title="pessoas que entraram/saíram dos grupos nesse dia">👥 <span style="color:#16a34a">+${HIST.membros_por_dia[d][0]}</span> <span style="color:#dc2626">−${HIST.membros_por_dia[d][1]}</span></span> · ` : ''}🛒 ${vd} · 💰 ${rs(cm)}</span>${graficoNichos(cont, lista.length)}</td></tr>`;
     t += lista.map(p => `<tr class="post" style="${tom(p.nicho, p.focos)}" onclick="verPost(this, ${p.id})"><td>${esc(fdata(p.quando, true).slice(-5))}</td><td>#${p.id}</td>
       <td>${p.nicho === '📢 Aviso' ? '<span class="tag">📢 Aviso</span>' : etiquetas(p.nicho, p.focos)}</td><td>${esc(p.produto)}</td>
       <td class="n">${p.grupos}${entrega(p.entrega)}</td><td class="n">${p.vendas || '·'}</td><td class="n">${p.comissao ? rs(p.comissao) : '·'}</td></tr>`).join('');
