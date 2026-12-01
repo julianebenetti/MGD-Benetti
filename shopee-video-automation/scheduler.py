@@ -1,7 +1,8 @@
 """
-Agenda em lotes: 30 vídeos por dia, 10 de manhã, 10 à tarde e 10 à noite, em lotes de 5 vídeos no mesmo horário
-(a LiA publica um atrás do outro). Cada lote tem um horário quebrado (ex.: 9:13, nunca 9:00), o mesmo para os 5
-vídeos dele; o mesmo produto até 3 vezes no dia, em lotes separados.
+Agenda em lotes pelo horário da audiência (Relatório de Vendas do Shopee Vídeo, 01–30/11: a maior parte assiste das
+21h à meia-noite; depois 15–18h, 12–15h e 18–21h; madrugada quase nada). 20 vídeos por dia, mais lotes e maiores à
+noite. Cada lote tem um horário quebrado (ex.: 20:13, nunca 20:00), o mesmo para os vídeos dele; o mesmo produto até
+3 vezes no dia, nunca no mesmo lote nem em lotes vizinhos.
 """
 
 import os
@@ -11,12 +12,27 @@ from typing import Iterable, List, Optional
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo(os.getenv('AGENDA_TIMEZONE', 'America/Sao_Paulo'))
-# Horas dos lotes (2 de manhã, 2 à tarde, 2 à noite); o minuto é sorteado por dia, sempre quebrado. Pelo estudo de
-# 05/11 (compras pelo Shopee Vídeo, que acontecem na hora em que a pessoa assiste): picos às 13–15h, 18h e 20–21h, e
-# 10h de manhã; os lotes entram logo antes deles.
-BATCH_HOURS = [int(h) for h in (os.getenv('AGENDA_LOTES') or '9,11,13,17,19,20').split(',') if h.strip()]
-BATCH_SIZE = int(os.getenv('AGENDA_POR_LOTE', '5'))
-POSTS_PER_DAY = int(os.getenv('AGENDA_POSTS_POR_DIA', str(len(BATCH_HOURS) * BATCH_SIZE)))
+# Lotes "hora:quantidade". Entram um pouco antes dos picos de audiência (o vídeo novo é distribuído na primeira hora):
+# 11h (pico 12–15h), 14h (15–18h, o 2º maior), 17h (18–21h) e três lotes à noite (21h–meia-noite, o maior pico).
+# AGENDA_HORARIOS no .env muda (ex.: "11:2,14:4,17:3,20:4,21:4,22:3"). Os antigos AGENDA_LOTES/AGENDA_POR_LOTE/
+# AGENDA_POSTS_POR_DIA (lotes iguais) não valem mais: eram 30/dia, 9h–20h, sem lote depois das 21h.
+DEFAULT_SLOTS = '11:2,14:4,17:3,20:4,21:4,22:3'
+
+
+def _slots(raw: str) -> List[tuple]:
+    out = []
+    for part in raw.split(','):
+        hour, _, size = part.strip().partition(':')
+        if hour.strip().isdigit() and 0 <= int(hour) <= 23:
+            out.append((int(hour), int(size) if size.strip().isdigit() and int(size) > 0 else 5))
+    return sorted(out) or _slots(DEFAULT_SLOTS)
+
+
+SLOTS = _slots(os.getenv('AGENDA_HORARIOS') or DEFAULT_SLOTS)
+BATCH_HOURS = [h for h, _ in SLOTS]
+BATCH_SIZES = dict(SLOTS)
+BATCH_SIZE = max(BATCH_SIZES.values())   # maior lote (para textos)
+POSTS_PER_DAY = sum(BATCH_SIZES.values())
 START_HOUR = min(BATCH_HOURS)
 END_HOUR = max(BATCH_HOURS) + 1
 PERIODS = {'manhã': range(0, 12), 'tarde': range(12, 18), 'noite': range(18, 24)}
@@ -49,7 +65,7 @@ def next_slot(product_key: str, scheduled: Iterable[dict], current: Optional[dat
               rng: Optional[random.Random] = None, last_posted: Optional[datetime] = None,
               posted: Iterable[dict] = ()) -> datetime:
     """
-    O próximo lote com vaga: ainda não passou, tem menos de BATCH_SIZE vídeos, o dia tem menos de POSTS_PER_DAY e
+    O próximo lote com vaga: ainda não passou, tem menos vídeos que o tamanho do lote, o dia tem menos de POSTS_PER_DAY e
     o produto ainda não entrou SAME_PRODUCT_PER_DAY vezes no dia (nem neste lote ou nos vizinhos). `scheduled`: posts agendados ('scheduled_at', 'product_key'); `posted`: já postados
     ('posted_at', 'product_key'), que contam no limite do dia e na regra do mesmo produto.
     (`rng` e `last_posted` ficam por compatibilidade: os horários dos lotes já vêm da data.)
@@ -70,7 +86,7 @@ def next_slot(product_key: str, scheduled: Iterable[dict], current: Optional[dat
             if slot < current + MIN_LEAD:
                 continue
             in_batch = sum(1 for w, _, s in day_items if s and w.replace(second=0, microsecond=0) == slot)
-            if in_batch >= BATCH_SIZE:
+            if in_batch >= BATCH_SIZES.get(slot.hour, BATCH_SIZE):
                 continue
             # mesmo produto: nunca no mesmo lote; até 3 por dia, também não nos lotes vizinhos
             near = {b.replace(second=0, microsecond=0) for b in

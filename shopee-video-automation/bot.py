@@ -1392,7 +1392,7 @@ class Bot:
     def job_replan(self, thread: Optional[int]):
         """
         Refaz os horários de todos os posts agendados (depois de uma pausa, ou com /reorganizar): em ordem, nos
-        próximos lotes livres (5 por lote, 30 por dia). Os que já estão com a LiA ou esperando você não mudam.
+        próximos lotes livres (horários da audiência, 20 por dia). Os que já estão com a LiA ou esperando você não mudam.
         """
         now = scheduler.now()
         since = (now - timedelta(days=2)).isoformat()
@@ -1421,8 +1421,8 @@ class Bot:
             names = [html.escape(p['product_name'][:30]) for p, s in plan if s == slot]
             lines.append(f"<b>{fmt_when(slot.isoformat())}</b> ({scheduler.period(slot)}, {len(names)}): "
                          + ' · '.join(names))
-        text = (f"🗓️ <b>Agenda reorganizada</b>: {len(plan)} vídeo(s) em lotes de até {scheduler.BATCH_SIZE}, "
-                f"{scheduler.POSTS_PER_DAY} por dia (manhã, tarde e noite); {moved} mudaram de horário.\n\n"
+        text = (f"🗓️ <b>Agenda reorganizada</b>: {len(plan)} vídeo(s), {scheduler.POSTS_PER_DAY} por dia nos horários da "
+                f"audiência ({', '.join(f'{h}h:{n}' for h, n in scheduler.SLOTS)}); {moved} mudaram de horário.\n\n"
                 + '\n'.join(lines)) if plan else "🗓️ Nenhum vídeo agendado para reorganizar."
         self.tg.send_text(thread, text[:4000])
         self.agenda_last = ''
@@ -3532,8 +3532,8 @@ class Bot:
                 logger.warning(f"Não fixei a ajuda do Pack: {e}")
         self.resume_after_restart()
         self.submit(('resubid_agenda',))
-        if self.db.get_meta('agenda_lotes') != '2':   # uma vez: a agenda passa para os lotes atuais (5 por lote)
-            self.db.set_meta('agenda_lotes', '2')
+        if self.db.get_meta('agenda_lotes') != '3':   # uma vez: a agenda passa para os horários da audiência (20/dia)
+            self.db.set_meta('agenda_lotes', '3')
             self.submit(('replan', AGENDA))
         if self.lia and self.db.get_meta('lia_retro_feito') != '2':   # uma vez: acerta os vídeos antigos
             self.db.set_meta('lia_retro_feito', '2')

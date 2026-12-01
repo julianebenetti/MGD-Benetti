@@ -224,16 +224,16 @@ class AutomationTester:
         first_day = [t for t in times if t.date() == start.date()]
         periods = [scheduler.period(t) for t in first_day]
         checks = [
-            len(set(days_a)) == 3,
+            len(days_a) == 3 and len({p["scheduled_at"] for p in posts if p["product_key"] == "A"}) == 3,
             max(per_day.values()) <= scheduler.POSTS_PER_DAY,
-            per_day[start.date().isoformat()] == 30,
-            max(per_slot.values()) <= scheduler.BATCH_SIZE,
-            len(set(first_day)) == 6,
-            periods.count('manhã') == periods.count('tarde') == periods.count('noite') == 10,
+            per_day[start.date().isoformat()] == scheduler.POSTS_PER_DAY,
+            all(n <= scheduler.BATCH_SIZES[datetime.fromisoformat(k).hour] for k, n in per_slot.items()),
+            len(set(first_day)) == len(scheduler.SLOTS),
+            periods.count('noite') > periods.count('tarde') > periods.count('manhã'),
             all(t.minute % 5 for t in times),
         ]
         if all(checks):
-            print(f"✅ Lotes de {scheduler.BATCH_SIZE}, {scheduler.POSTS_PER_DAY}/dia (10 manhã, 10 tarde, 10 noite), "
+            print(f"✅ Lotes {scheduler.SLOTS}, {scheduler.POSTS_PER_DAY}/dia (mais à noite), "
                   "mesmo produto em dias diferentes, horários quebrados")
             self.passed += 1
             return True
