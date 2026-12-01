@@ -1,9 +1,9 @@
 {
-  "updated_at": 1796115217,
-  "updated_at_br": "01/12/2026 05:48",
+  "updated_at": 1796118653,
+  "updated_at_br": "01/12/2026 06:45",
   "period_days": 90,
-  "total_orders": 6520,
-  "total_conversions": 6239,
+  "total_orders": 6519,
+  "total_conversions": 6238,
   "orders": [
     {
       "ID do pedido": "261130MHQY7F0F",
@@ -27057,7 +27057,7 @@
     },
     {
       "ID do pedido": "261126B477H5PV",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 08:54:54",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "52.59",
@@ -27069,7 +27069,7 @@
       "Comissao total do pedido(R$)": "3.1554",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Jogo de Toalhas Felpudas Teka Dry 2 Peças (1 toalha Banho + 1 toalha rosto)",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18799194816",
       "ID da loja": "949004641",
       "Nome da loja": "Multi Lar Enxovais",
@@ -27077,7 +27077,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249382494873745",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
@@ -162977,31 +162977,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "242042515192130",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-02"
-    },
-    {
-      "ID do pedido": "26090213NB18SD",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-02 08:51:37",
-      "Sub_id1": "31Jul26VEAcalcinhaalgodao",
-      "Valor de Compra(R$)": "32.97",
-      "Comissao liquida do afiliado(R$)": "6.57752",
-      "Taxa de comissao Shopee do item": "8.00%",
-      "Taxa de comissao do vendedor do item": "13.00%",
-      "Comissao Shopee(R$)": "2.6376",
-      "Comissao do vendedor(R$)": "4.2861",
-      "Comissao total do pedido(R$)": "6.9237",
-      "Tipo de atribuicao": "Pedido na mesma loja",
-      "Nome do Item": "Kit 5 ou 3 Calcinhas Cos Algodão Calcinha Lisa Conforto",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "58201540229",
-      "ID da loja": "653366546",
-      "Nome da loja": "Atacado Rylú",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_SAME_SHOP",
-      "conversionId": "242038297188712",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-02"
     }
