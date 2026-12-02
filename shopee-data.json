@@ -1,6 +1,6 @@
 {
-  "updated_at": 1796192277,
-  "updated_at_br": "02/12/2026 03:12",
+  "updated_at": 1796199851,
+  "updated_at_br": "02/12/2026 05:18",
   "period_days": 90,
   "total_orders": 6542,
   "total_conversions": 6257,
@@ -49307,7 +49307,7 @@
     },
     {
       "ID do pedido": "2611232069H8ET",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-22 17:48:50",
       "Sub_id1": "",
       "Valor de Compra(R$)": "38.99",
@@ -49319,7 +49319,7 @@
       "Comissao total do pedido(R$)": "1.1697",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Camiseta Adulto e Infantil Neymar  Brasil 100% Algodão Personalizado",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58211010122",
       "ID da loja": "1721806120",
       "Nome da loja": "DVC MODAS",
@@ -49327,12 +49327,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249068930809785",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-22"
     },
     {
       "ID do pedido": "2611232069H8ES",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-22 17:48:50",
       "Sub_id1": "",
       "Valor de Compra(R$)": "39.15",
@@ -49344,7 +49344,7 @@
       "Comissao total do pedido(R$)": "1.99665",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Conjunto Infantil Menino Verão Dry Fit Short + Camisa 2 a 12 anos Leve e Confortável",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22194728749",
       "ID da loja": "742648195",
       "Nome da loja": "For Kids Moda",
@@ -49352,7 +49352,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249068930809785",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-22"
     },
     {
