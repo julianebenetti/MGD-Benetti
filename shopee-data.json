@@ -1,6 +1,6 @@
 {
-  "updated_at": 1796272600,
-  "updated_at_br": "03/12/2026 01:31",
+  "updated_at": 1796287780,
+  "updated_at_br": "03/12/2026 05:44",
   "period_days": 90,
   "total_orders": 6553,
   "total_conversions": 6271,
@@ -14657,7 +14657,7 @@
     },
     {
       "ID do pedido": "261128F323A71S",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-27 22:44:48",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "39.56",
@@ -14669,7 +14669,7 @@
       "Comissao total do pedido(R$)": "3.20436",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "kit 5 calcinha algodão conforto básica, uso ou revenda, roupa feminina, adulto, direto da fábrica",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23497969594",
       "ID da loja": "510699421",
       "Nome da loja": "Rio Sexy Lingerie",
@@ -14677,7 +14677,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249518687894990",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-27"
     },
     {
@@ -14882,7 +14882,7 @@
     },
     {
       "ID do pedido": "261128F2CA55EN",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-27 22:32:36",
       "Sub_id1": "",
       "Valor de Compra(R$)": "28.29",
@@ -14894,7 +14894,7 @@
       "Comissao total do pedido(R$)": "1.6974",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Camiseta Estampada Masculina Blusa Dragon Ball Z Goku Malha Penteada 30.1 Premium 100% Algodão",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "48963958520",
       "ID da loja": "500640921",
       "Nome da loja": "Estilo_essencial26",
@@ -14902,7 +14902,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249517956864005",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-27"
     },
     {
@@ -20932,7 +20932,7 @@
     },
     {
       "ID do pedido": "261127CVEXYFJF",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-27 01:41:23",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "20.9",
@@ -20944,7 +20944,7 @@
       "Comissao total do pedido(R$)": "0.627",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Removedor de Esmalte Ideal com Acetona 500ml",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "21298311375",
       "ID da loja": "1396326227",
       "Nome da loja": "Net Beauty",
@@ -20952,7 +20952,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249442883882875",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-27"
     },
     {
@@ -25682,27 +25682,27 @@
     },
     {
       "ID do pedido": "261127C4QCN3SC",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-11-26 18:36:36",
       "Sub_id1": "19Nov26VEAconjuntoassimetricoV2",
-      "Valor de Compra(R$)": "63.76",
-      "Comissao liquida do afiliado(R$)": "3.08918",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "3.00%",
       "Taxa de comissao do vendedor do item": "2.10%",
-      "Comissao Shopee(R$)": "1.9128",
-      "Comissao do vendedor(R$)": "1.33896",
-      "Comissao total do pedido(R$)": "3.25176",
+      "Comissao Shopee(R$)": "0",
+      "Comissao do vendedor(R$)": "0",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "TENIS MASCULINO E FEMININO ACADEMIA CAMINHADA TREINO ADAPTION KIEV COM RELÓGIO DIGITAL E MEIA DO 34 AO 45",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "40771440846",
       "ID da loja": "323761608",
       "Nome da loja": "Unity Store Shoes",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249417396851269",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "CANCELLED",
       "data": "2026-11-26"
     },
     {
@@ -35407,7 +35407,7 @@
     },
     {
       "ID do pedido": "261126A7H2QJAM",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-26 00:21:25",
       "Sub_id1": "SacolinhaVEAcoletesensorial",
       "Valor de Compra(R$)": "29.9",
@@ -35419,7 +35419,7 @@
       "Comissao total do pedido(R$)": "2.2425",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Óleo Essencial De Melaleuca 100% Puro 30ml Contra Micose Acne",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58203925589",
       "ID da loja": "644980753",
       "Nome da loja": "Encanto de Beleza",
@@ -35427,7 +35427,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249351686879266",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-26"
     },
     {
