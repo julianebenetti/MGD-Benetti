@@ -60,7 +60,7 @@ def _clean(payload) -> tuple:
 def save_flash(db, items: list) -> int:
     """Guarda os produtos da Oferta Relâmpago que a extensão mandou; o robô monta a lista em 💡 Ideias."""
     clean = []
-    for it in items[:300]:
+    for it in items[:3000]:
         try:
             clean.append({'shopId': int(it.get('shopid')), 'itemId': int(it.get('itemid')),
                           'nome': str(it.get('nome') or '')[:200], 'fim': int(it.get('fim') or 0)})
@@ -68,7 +68,7 @@ def save_flash(db, items: list) -> int:
             continue
     if clean:
         old = json.loads(db.get_meta('relampago_fila', '[]') or '[]')
-        db.set_meta('relampago_fila', json.dumps((old + clean)[-500:], ensure_ascii=False))
+        db.set_meta('relampago_fila', json.dumps((old + clean)[-5000:], ensure_ascii=False))
         db.set_meta('relampago_recebido', str(time.time()))
     return len(clean)
 
@@ -92,7 +92,7 @@ def serve(db, key: str, port: int = PORT) -> ThreadingHTTPServer:
                 self._reply(403, {'ok': False})
                 return
             size = int(self.headers.get('Content-Length') or 0)
-            if size <= 0 or size > 1_000_000:
+            if size <= 0 or size > 5_000_000:
                 self._reply(413, {'ok': False})
                 return
             try:

@@ -2831,19 +2831,26 @@ class Bot:
         """Confere os produtos da Oferta Relâmpago pela API e manda a lista ⚡ em 💡 Ideias, com os links da LiA."""
         target = thread or IDEIAS
         products = []
+        today = scheduler.now().date()
+        saved = json.loads(self.db.get_meta('relampago_enviados', '{}') or '{}')
+        sent_today = set(saved.get('keys', [])) if saved.get('dia') == today.isoformat() else set()
+        repeated = 0
         try:
             if file_ids:
                 seen = set()
                 for fid in ([file_ids] if isinstance(file_ids, str) else file_ids):
                     for p in self.flash_from_print(fid):
-                        if f"{p['shopId']}:{p['itemId']}" not in seen:
+                        if f"{p['shopId']}:{p['itemId']}" in sent_today:
+                            repeated += 1
+                        elif f"{p['shopId']}:{p['itemId']}" not in seen:
                             seen.add(f"{p['shopId']}:{p['itemId']}")
                             products.append(p)
             else:
-                seen = set()
+                seen = set(sent_today)   # já mandados hoje: nem consulta de novo
                 for it in items:
                     key = f"{it['shopId']}:{it['itemId']}"
                     if key in seen:
+                        repeated += key in sent_today
                         continue
                     seen.add(key)
                     try:
@@ -2855,8 +2862,6 @@ class Bot:
                         fim = int(it.get('fim') or 0)
                         products.append({**p, 'horario': datetime.fromtimestamp(fim, scheduler.TZ).strftime('até %H:%M')
                                          if fim > 1e9 else ''})
-                    if len(products) >= 60:
-                        break
         except Exception as e:
             logger.exception("Oferta Relâmpago falhou")
             self.tg.send_text(target, f"⚠️ Não consegui montar a Oferta Relâmpago ({html.escape(str(e)[:150])}).")
@@ -2866,15 +2871,21 @@ class Bot:
               and not ideas.BLOCKED.search(p.get('productName', ''))
               and not ideas.FORBIDDEN.search(p.get('productName', ''))]
         ok.sort(key=lambda p: commission_value(p) * (1 + (ideas.month_sales(p) or 0) / 1000), reverse=True)
-        ok = ok[:20]
+        # sem limite de quantidade (antes: 20 por lista); os já mandados hoje não voltam
         for p in ok:
             p['tema'] = 'Oferta Relâmpago' + (f" · {p['horario']}" if p.get('horario') else '')
+        rep = f" ({repeated} já tinham saído hoje e não repeti)" if repeated else ''
         if not ok:
-            self.tg.send_text(target, f"⚡ Recebi {len(products)} produto(s) da Oferta Relâmpago ({source}), mas nenhum "
-                                      f"passou nas regras (comissão ≥ {ideas._brl(ideas.IDEAS_MIN_COMMISSION)}, nota ≥ {ideas.MIN_RATING}, "
-                                      "sem suplementos).")
+            self.tg.send_text(target, f"⚡ Recebi {len(products)} produto(s) novo(s) da Oferta Relâmpago ({source}){rep}, mas "
+                                      f"nenhum passou nas regras (comissão ≥ {ideas._brl(ideas.IDEAS_MIN_COMMISSION)}, nota ≥ {ideas.MIN_RATING}, "
+                                      "sem suplementos)." if products else
+                              f"⚡ Os {repeated} produto(s) da Oferta Relâmpago ({source}) que chegaram já tinham saído "
+                              "hoje: não repeti.")
             return
-        today = scheduler.now().date()
+        sent_today |= {f"{p['shopId']}:{p['itemId']}" for p in ok}
+        self.db.set_meta('relampago_enviados', json.dumps({'dia': today.isoformat(), 'keys': sorted(sent_today)}))
+        if repeated:
+            self.tg.send_text(target, f"⚡ {len(ok)} produto(s) novo(s) da Oferta Relâmpago{rep}.")
         sections = [('relampago', f"⚡ Oferta Relâmpago agora ({source})", ok)]
         for message in ideas.render_sections(sections, today, heading='⚡ Oferta Relâmpago'):
             self.tg.send_text(target, message)
