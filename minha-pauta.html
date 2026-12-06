@@ -294,18 +294,20 @@ const CONTAS = [
       campos: [['Página do Facebook', 'Vemeconomizarvip'], ['ID da Página', '1136231269570276', true], ['ID do Instagram (Graph API)', '17841425866919787', true]] }
   ]},
   { titulo: '🛍️ Shopee Vídeo · contas da LiA', itens: [
-    { nome: 'achadosrelampagos1', campos: [['Nome', 'Achados Relâmpagos 1'], ['Usuário', 'achadosrelampagos1', true], ['ID de afiliado', '18339221403', true], ['Tipo de conta', 'Individual'], ['E-mail', 'não informado'], ['Telefone (início e final)', '+55 (19) 9****-7793 (Luca)']],
+    { nome: 'achadosrelampagos1', cor: 0, campos: [['Nome', 'Achados Relâmpagos 1'], ['Usuário', 'achadosrelampagos1', true], ['ID de afiliado', '18339221403', true], ['Tipo de conta', 'Individual'], ['E-mail', 'não informado'], ['Telefone (início e final)', '+55 (19) 9****-7793 (Luca)']],
       nota: 'Nome e usuário ajustados em 29/11/2026 (antes: zg0n_jckn2, padrão da Shopee). Data de nascimento, ocupação e nicho de categoria: conferir se já foram preenchidos. Telefone completo só no aparelho. Sem senha aqui.' },
-    { nome: 'achadosrelampagos2', sub: 'perfil: cenira', campos: [['Nome', 'Achados Relâmpagos 2'], ['Usuário', 'achadosrelampagos2', true], ['ID de afiliado', '18361131385', true], ['Aparelho da LiA', 'Celular da Valentina'], ['Telefone (início e final)', '(19) 9****-9783 (Cenira)'], ['E-mail (parcial)', 'cen*****@hotmail.com (Cenira)']],
+    { nome: 'achadosrelampagos2', cor: 1, sub: 'perfil: cenira', campos: [['Nome', 'Achados Relâmpagos 2'], ['Usuário', 'achadosrelampagos2', true], ['ID de afiliado', '18361131385', true], ['Aparelho da LiA', 'Celular da Valentina'], ['Telefone (início e final)', '(19) 9****-9783 (Cenira)'], ['E-mail (parcial)', 'cen*****@hotmail.com (Cenira)']],
       nota: 'Chave de segurança não configurada (14/11/2026). Configurações da Conta em 29/11/2026: tipo Individual, ocupação Dona de Casa, nicho de categoria Todas as Categorias.' },
-    { nome: 'benetti_shop_', sub: 'perfil: Benetti Shop', campos: [['ID de afiliado', '18328170891', true], ['Aparelho da LiA', 'Celular da Valentina'], ['Ocupação', 'Criador de conteúdo em tempo integral']] },
-    { nome: 'pedrita.bambam.store', campos: [['Aparelho da LiA', 'Celular da Valentina'], ['ID de afiliado', 'não informado']],
-      nota: 'Teve um vídeo removido por "Produto irrelevante" em 12/10/2026 (histórico).' }
+    { nome: 'benetti_shop_', cor: 2, sub: 'perfil: Benetti Shop', campos: [['ID de afiliado', '18328170891', true], ['Aparelho da LiA', 'Celular da Valentina'], ['Ocupação', 'Criador de conteúdo em tempo integral']] },
+    { nome: 'pedrita.bambam.store', cor: 3, campos: [['Aparelho da LiA', 'Celular da Valentina'], ['ID de afiliado', 'não informado']],
+      nota: 'Teve um vídeo removido por "Produto irrelevante" em 12/10/2026 (histórico).' },
+    { nome: 'creatorlucabenetti02', sub: 'nome: achadosrelampagos5', cor: 5,
+      campos: [['Nome', 'achadosrelampagos5'], ['Usuário', 'creatorlucabenetti02', true], ['E-mail', 'creatorlucabenetti02@gmail.com', true], ['Aparelho da LiA', 'Tablet'], ['Nome do e-mail', 'Creator Luca Benetti']],
+      nota: 'Antes cadastrada como creatorlucabenetti. Nicho a definir. Sem senha aqui.' }
   ]},
   { titulo: '🆕 Shopee Vídeo · contas em criação', itens: [
-    { nome: 'creatorlucabenetti01', sub: 'a criar', campos: [['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Usuário e nicho a definir.' },
-    { nome: 'creatorlucabenetti', sub: 'conta criada (antes: creatorlucabenetti02)', campos: [['Usuário', 'creatorlucabenetti', true], ['E-mail', 'creatorlucabenetti02@gmail.com', true], ['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Nicho a definir. Sem senha aqui.' },
-    { nome: 'creatorlucabenetti03', sub: 'a criar', campos: [['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Usuário e nicho a definir.' }
+    { nome: 'creatorlucabenetti01', cor: 4, sub: 'a criar', campos: [['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Usuário e nicho a definir.' },
+    { nome: 'creatorlucabenetti03', cor: 6, sub: 'a criar', campos: [['Nome do e-mail', 'Creator Luca Benetti']], nota: 'Usuário e nicho a definir.' }
   ]},
   { titulo: '📝 Bio do perfil (Shopee Vídeo)', itens: [
     { nome: 'Bio padrão', sub: 'perfil Achados Relâmpagos', campos: [], copiarTexto: true,
@@ -322,7 +324,7 @@ function renderContas() {
   if (!el) return;
   let n = 0;
   el.innerHTML = CONTAS.map(g => '<h2>' + g.titulo + '</h2><div class="card">' + g.itens.map(c => {
-    const par = COR_PG_CONTA[c.nome] || COR_CONTA[n++ % COR_CONTA.length];
+    const par = COR_PG_CONTA[c.nome] || COR_CONTA[(c.cor !== undefined ? c.cor : (n++ + 7)) % COR_CONTA.length];
     return '<div class="conta" style="background:' + par[0] + ';border-left-color:' + par[1] + '"><div class="ti">' + esc(c.nome) + (c.sub ? ' <span class="meta">· ' + esc(c.sub) + '</span>' : '') + '</div>' +
     c.campos.map(f => '<div class="cf"><span class="meta">' + esc(f[0]) + '</span> <b>' + esc(f[1]) + '</b>' +
       (f[2] ? ' <button class="btn sm" data-copy="' + esc(f[1]) + '">Copiar</button>' : '') + '</div>').join('') +
