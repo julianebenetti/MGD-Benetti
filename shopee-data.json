@@ -1,6 +1,6 @@
 {
-  "updated_at": 1796616419,
-  "updated_at_br": "07/12/2026 01:01",
+  "updated_at": 1796636527,
+  "updated_at_br": "07/12/2026 06:36",
   "period_days": 90,
   "total_orders": 6617,
   "total_conversions": 6344,
@@ -10957,7 +10957,7 @@
     },
     {
       "ID do pedido": "261203U1AHRS7Y",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-02 16:45:40",
       "Sub_id1": "01Dez26VEAShortPlusSize",
       "Valor de Compra(R$)": "19.96",
@@ -10969,7 +10969,7 @@
       "Comissao total do pedido(R$)": "1.1976",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Camisa Camiseta Varias Cores Cristã Gospel Evangélica Yeshua Leão Feminina Tecido Premium Algodão",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58266887925",
       "ID da loja": "1925145918",
       "Nome da loja": "jkvestuario",
@@ -10977,7 +10977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249929140868600",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-02"
     },
     {
@@ -22332,7 +22332,7 @@
     },
     {
       "ID do pedido": "261129HDJKQHFA",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-28 20:58:18",
       "Sub_id1": "",
       "Valor de Compra(R$)": "11.42",
@@ -22344,7 +22344,7 @@
       "Comissao total do pedido(R$)": "0.3426",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Lápis De Sobrancelha Líquido À Prova D'água, De Longa Duração , Definição Natural , Maquiagem Acessível",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58254975674",
       "ID da loja": "375201738",
       "Nome da loja": "LUCKY BAZAR",
@@ -22352,7 +22352,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249598698879262",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-28"
     },
     {
