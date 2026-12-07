@@ -213,6 +213,7 @@ def carregar_config():
         "fonte_chat": ni("TG_FONTE_CHAT_ID", 0),   # grupo da Shopee Vídeo (só leitura)
         "fonte_topico": ni("TG_FONTE_TOPICO", 0),  # aba "Envios" desse grupo (0 = qualquer aba)
         "max_fila": ni("BOT_MAX_FILA", 30),
+        "max_por_produto": ni("BOT_MAX_POR_PRODUTO", 5),
         "max_tentativas": ni("BOT_MAX_TENTATIVAS", 3),
         "pausa_horas": pausa,
         "dados": Path(e("BOT_DADOS", str(AQUI / "dados.json"))),
@@ -793,18 +794,23 @@ class Bot:
                 except Exception:
                     pass
             chave, motivo = self.classificar(nome_para_nicho)
-        if any(i["pagina"] == chave and i["status"] in ("pendente", "postado") and i.get("link_original") == original for i in self.d["fila"]):
+        # arquivo do Telegram (foto ou vídeo) e a identidade dele: o mesmo arquivo reenviado é repetição; outro vídeo do mesmo produto não é
+        arq = (m.get("video") or m.get("document") or {}) if tipo == "video" else (m["photo"][-1] if m.get("photo") else {})
+        arquivo_id = arq.get("file_unique_id")
+        ativos = ("pendente", "postado")
+        if arquivo_id:
+            if any(i["pagina"] == chave and i["status"] in ativos and i.get("arquivo_id") == arquivo_id for i in self.d["fila"]):
+                return self.dizer(thread, f"⚠️ Esse mesmo {'vídeo' if tipo == 'video' else 'arquivo'} já foi enviado para a {self.nome(chave)}. Não repeti.")
+        elif any(i["pagina"] == chave and i["status"] in ativos and i.get("link_original") == original for i in self.d["fila"]):
             return self.dizer(thread, f"⚠️ Esse link já foi enviado para a {self.nome(chave)}. Não repeti.")
         if len(self.pendentes(chave)) >= self.c["max_fila"]:
             return self.dizer(thread, f"✋ A fila da {self.nome(chave)} já tem {self.c['max_fila']} itens. Espere sair alguns ou use /limpar sim.")
-        # arquivo do Telegram (foto ou vídeo)
         if tipo == "video":
-            arq = m.get("video") or m.get("document") or {}
             if int(arq.get("file_size") or 0) > 20 * 1024 * 1024:
                 return self.dizer(thread, "🎬 Esse vídeo passa de 20 MB, o limite do Telegram para bots baixarem. Mande uma versão menor (ou comprimida).")
             file_id = arq.get("file_id")
         else:
-            file_id = m["photo"][-1]["file_id"]
+            file_id = arq.get("file_id")
         # conversão do link (Shopee) com sub-ID rastreável + nome do produto
         link, produto, avisos, subid, item_id = original, nome_dado, [], "", None
         nota = vendas = nome_oficial = None
@@ -820,8 +826,19 @@ class Bot:
                         produto = conv["nome"][:120]
                 except Exception as e:
                     avisos.append(f"⚠️ Não consegui converter o link ({e}). Ele vai como veio, SEM rastreio.")
-            if item_id and any(i["pagina"] == chave and i["status"] in ("pendente", "postado") and i.get("item_id") == item_id for i in self.d["fila"]):
-                return self.dizer(thread, f"⚠️ Esse produto já foi enviado para a {self.nome(chave)}. Não repeti.")
+            if item_id:
+                limite_dt = agora() - timedelta(days=7)
+
+                def recente(i):
+                    try:
+                        return datetime.fromisoformat(i.get("criado")).astimezone(BR) >= limite_dt
+                    except (TypeError, ValueError):
+                        return True
+                mesmos = [i for i in self.d["fila"] if i["pagina"] == chave and i["status"] in ativos and i.get("item_id") == item_id and recente(i)]
+                if len(mesmos) >= self.c["max_por_produto"]:
+                    return self.dizer(thread, f"✋ A {self.nome(chave)} já tem {len(mesmos)} vídeos/fotos desse produto na fila ou postados nos últimos 7 dias (limite {self.c['max_por_produto']}). Para mais, aumente BOT_MAX_POR_PRODUTO.")
+                if mesmos:
+                    avisos.append(f"🎬 Esse produto já tem {len(mesmos)} {'vídeo/foto' if len(mesmos) == 1 else 'vídeos/fotos'} nesta Página. Este é um arquivo diferente, então entra na fila com sub-ID próprio.")
         if not produto:
             produto = "Achadinho"
             avisos.append("💡 Sem o nome do produto, a legenda sai só como \"Achadinho\". Escreva o nome antes do link.")
@@ -831,7 +848,7 @@ class Bot:
         except Exception as e:
             return self.dizer(thread, f"❌ Não consegui baixar o arquivo: {e}")
         self.d["fila"].append({"id": iid, "pagina": chave, "tipo": tipo, "produto": produto, "link": link, "link_original": original,
-                               "subid": subid, "item_id": item_id, "nota": nota, "vendas": vendas, "nome_oficial": nome_oficial, "imagem": caminho, "status": "pendente", "falhas": 0,
+                               "subid": subid, "item_id": item_id, "arquivo_id": arquivo_id, "nota": nota, "vendas": vendas, "nome_oficial": nome_oficial, "imagem": caminho, "status": "pendente", "falhas": 0,
                                "msg_id": m["message_id"], "thread_origem": thread, "criado": agora().isoformat(timespec="seconds")})
         self.salvar()
         linhas = [f"📥 Na fila — {self.nome(chave)}" + (f" [{motivo}]" if motivo else "") + f" ({'vídeo' if tipo == 'video' else 'foto'}): posição {len(self.pendentes(chave))}.",

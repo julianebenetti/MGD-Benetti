@@ -32,7 +32,7 @@ if [ ${#PARES[@]} -gt 0 ]; then
     [[ "$v" =~ ^[A-Za-z0-9_.,:/+-]*$ ]] || { echo "Valor com caracteres estranhos em $k"; exit 1; }
     case "$k" in
       TG_CHAT_ID|TG_FONTE_CHAT_ID|TG_FONTE_TOPICO) [[ "$v" =~ ^-?[0-9]+$ ]] || { echo "✖ $k precisa ser um NÚMERO (ex.: -1001234567890 ou 0). Você escreveu: $v"; exit 1; } ;;
-      BOT_LIMITE_DIA|BOT_LIMITE_MAX|BOT_AUMENTO_DIA|BOT_INTERVALO_MIN|BOT_VARIACAO_MIN|BOT_MAX_FILA|BOT_MAX_TENTATIVAS|BOT_PAUSA_HORAS|FB_ESPERA_COMENTARIO_SEG|FB_ESPERA_VIDEO_SEG) [[ "$v" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "✖ $k precisa ser um número. Você escreveu: $v"; exit 1; } ;;
+      BOT_LIMITE_DIA|BOT_LIMITE_MAX|BOT_AUMENTO_DIA|BOT_INTERVALO_MIN|BOT_VARIACAO_MIN|BOT_MAX_FILA|BOT_MAX_POR_PRODUTO|BOT_MAX_TENTATIVAS|BOT_PAUSA_HORAS|FB_ESPERA_COMENTARIO_SEG|FB_ESPERA_VIDEO_SEG) [[ "$v" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "✖ $k precisa ser um número. Você escreveu: $v"; exit 1; } ;;
       BOT_JANELA) [[ "$v" =~ ^[0-9]{1,2}-[0-9]{1,2}$ ]] || { echo "✖ BOT_JANELA precisa ser assim: 6-23. Você escreveu: $v"; exit 1; } ;;
       BOT_ENVIAR|BOT_CONVERTER_SHOPEE|BOT_ENTRADA_MOVER) [[ "$v" =~ ^(sim|nao)$ ]] || { echo "✖ $k aceita só sim ou nao. Você escreveu: $v"; exit 1; } ;;
       BOT_MOVER_POSTADOS) [[ "$v" =~ ^(mover|copiar|nao)$ ]] || { echo "✖ $k aceita só mover, copiar ou nao. Você escreveu: $v"; exit 1; } ;;

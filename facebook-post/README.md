@@ -195,3 +195,11 @@ O robô grava em `publico/postados.json` o ritmo e a fila de cada Página (`ritm
 - **Faltam** = capacidade × dias a cobrir (padrão 7) - vídeos na fila.
 - Um aviso vermelho aparece na tela **Hoje** quando uma Página tem 2 dias de fila ou menos.
 É uma conta aproximada (o máximo que o robô consegue postar). Se a Página pausar, a fila dura mais.
+
+## 🎬 Vários vídeos do mesmo produto
+O robô identifica **o arquivo** (a identidade que o Telegram dá a cada vídeo/foto, igual mesmo se você reenviar ou encaminhar), e não o link. Assim:
+- **Outro vídeo do mesmo produto entra na fila**, com sub-ID próprio (`...V2`, `...V3`), o que separa as vendas de cada vídeo no relatório da Shopee. O robô avisa "arquivo diferente".
+- **O mesmo vídeo reenviado é barrado** ("Esse mesmo vídeo já foi enviado").
+- Limite por Página de **vídeos/fotos do mesmo produto** na fila + postados nos últimos 7 dias: `BOT_MAX_POR_PRODUTO` (padrão 5). Passou disso, o robô explica e não enfileira.
+- Se o arquivo não trouxer identidade (caso raro), vale a regra antiga: o mesmo link é barrado.
+- O ritmo de postagem continua valendo (1 por intervalo por Página), então os vídeos do mesmo produto não saem juntos.
