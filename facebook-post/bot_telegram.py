@@ -264,9 +264,27 @@ class Bot:
             for k in self.paginas:
                 reg = self.d["paginas"].get(k) or {}
                 folga = (self.intervalo(k) + self.c["variacao_min"] / 2) or 1
+                reais = [p for p in self.d["postados"] if p["pagina"] == k and not p.get("simulado")]
+                hoje_d = agora().date()
+
+                def dia_de(p):
+                    try:
+                        return datetime.fromisoformat(p["quando"]).astimezone(BR).date()
+                    except (KeyError, TypeError, ValueError):
+                        return None
+                serie = [sum(1 for p in reais if dia_de(p) == hoje_d - timedelta(days=d)) for d in range(6, -1, -1)]
+                tipos = {i["id"]: i.get("tipo", "foto") for i in self.d["fila"] if i["pagina"] == k}
+                medidos = [p["desempenho"] for p in reais if (p.get("desempenho") or {}).get("reacoes") is not None]
+                alcances = [x["alcance"] for x in medidos if x.get("alcance") is not None]
+                estat = {"postados_total": len(reais), "postados_7d": sum(serie), "serie_7d": serie,
+                         "videos": sum(1 for p in reais if tipos.get(p["id"]) == "video"), "fotos": sum(1 for p in reais if tipos.get(p["id"]) != "video"),
+                         "ultimo_post": max((p["quando"] for p in reais), default=None),
+                         "falhas": sum(1 for i in self.d["fila"] if i["pagina"] == k and i["status"] == "falhou"),
+                         "medidos": len(medidos), "alcance_medio": round(sum(alcances) / len(alcances)) if alcances else None,
+                         "reacoes_total": sum(x.get("reacoes") or 0 for x in medidos)}
                 ritmo[k] = {"limite_dia": self.limite(k), "capacidade_dia": max(0, min(self.limite(k), int((fim - ini) * 60 // folga))),
                             "intervalo_min": self.intervalo(k), "janela": [ini, fim], "pendentes": len(self.pendentes(k)),
-                            "postados_hoje": self.postados_hoje(k), "ligada": bool(reg.get("topic")),
+                            "postados_hoje": self.postados_hoje(k), "ligada": bool(reg.get("topic")), **estat,
                             "pausada": bool(reg.get("pausado")) or reg.get("pausa_ate", 0) > time.time()}
             dados = {"atualizado": agora().isoformat(timespec="seconds"),
                      "paginas": {k: {"nome": v.get("nome", k), "nicho": self.extra.get(k, {}).get("nicho", "")} for k, v in self.paginas.items()},

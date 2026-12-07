@@ -100,6 +100,19 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
 .est .lin:last-child{border:0}
 .est .lin b{text-align:right}
 .est.ok{border-left-color:#2f8f5b}.est.atencao{border-left-color:#e0a21b}.est.urgente{border-left-color:#e04848}.est.parado{border-left-color:#9a948a}
+.pgc{border-radius:var(--r);padding:16px;margin-bottom:14px;border-left:6px solid transparent}
+.pgc h3{margin:0;font-size:20px;letter-spacing:-.4px}
+.pgc .sub{color:#4a4044;font-size:14px;margin:2px 0 10px}
+.pgc .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.pgc .num{background:rgba(255,255,255,.7);border-radius:12px;padding:8px 6px;text-align:center}
+.pgc .num b{display:block;font-size:22px;letter-spacing:-.5px}
+.pgc .num span{font-size:12px;color:#4a4044}
+.pgc .lin{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px;border-bottom:1px dashed rgba(0,0,0,.12)}
+.pgc .lin b{text-align:right}
+.barras{display:flex;align-items:flex-end;gap:5px;height:44px;margin:8px 0 2px}
+.barras i{flex:1;background:rgba(0,0,0,.28);border-radius:4px 4px 0 0;min-height:3px}
+.barras i.hoje{background:#2f8f5b}
+.dias7{display:flex;gap:5px;font-size:10px;color:#4a4044}.dias7 span{flex:1;text-align:center}
 .estcfg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .estcfg label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
 .view{display:none}.view.on{display:block}
@@ -112,6 +125,7 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
     <button data-v="hoje" class="on">🕒 Hoje</button>
     <button data-v="semana">📅 Pauta semanal</button>
     <button data-v="todas">🗂 Atividades</button>
+    <button data-v="paginas">📘 Páginas</button>
     <button data-v="estoque">🎞️ Estoque</button>
     <button data-v="postados">📜 Postados</button>
     <button data-v="ajuda">❓ Ajuda</button>
@@ -171,6 +185,12 @@ label.check input:checked::after{content:"✓";color:#fff;font-size:17px;font-we
     <h2>Guia do robô do Facebook</h2>
     <p class="meta">Toque em <b>Copiar</b> para copiar o comando e colar no Telegram (ou no terminal do VPS, nos blocos “No VPS”).</p>
     <div id="ajudaBox"></div>
+  </div>
+  <!-- PÁGINAS -->
+  <div class="view" id="v-paginas">
+    <h2>Resumo por Página</h2>
+    <p class="meta">Os números vêm do robô do Facebook (abra a agenda pelo endereço do VPS).</p>
+    <div id="paginasBox"></div>
   </div>
   <!-- ESTOQUE -->
   <div class="view" id="v-estoque">
@@ -520,6 +540,63 @@ document.addEventListener('change', e => {
   S.cfgEst = { horizonte: Math.max(1, +document.getElementById('eH').value || 7), antecedencia: Math.max(0, +document.getElementById('eA').value || 0), producao: Math.max(0, +document.getElementById('eP').value || 0), m: Date.now() };
   save(); renderEstoque();
 });
+// ---- aba Páginas: um cartão por Página do Facebook (dados fixos + números do robô)
+const PAGINAS_INFO = {
+  bbc: { nome: 'Benetti Best Choice', id: '1247549898433750', ig: '@bbestchoice_', igId: '17841442747332973', nicho: 'Casa, decoração e utilidades' },
+  vea: { nome: 'Vem Economizar Achadinhos', id: '264864416717882', ig: '@vemeconomizarachadinhos_', igId: '17841466321062287', nicho: 'Moda e beleza' },
+  vip: { nome: 'Vemeconomizarvip', id: '1136231269570276', ig: '@vemeconomizarvip', igId: '17841425866919787', nicho: 'Todo o resto (eletrônicos, pet, ferramentas, brinquedos...)' }
+};
+function tempoAtras(q) {
+  if (!q) return 'ainda não postou';
+  const min = Math.round((Date.now() - new Date(q).getTime()) / 60000);
+  if (isNaN(min)) return '—';
+  if (min < 1) return 'agora';
+  if (min < 60) return 'há ' + min + ' min';
+  if (min < 1440) return 'há ' + Math.floor(min / 60) + ' h';
+  return 'há ' + Math.floor(min / 1440) + (Math.floor(min / 1440) === 1 ? ' dia' : ' dias');
+}
+function renderPaginas() {
+  const el = document.getElementById('paginasBox');
+  if (!el) return;
+  if (!POST || !POST.ritmo) {
+    el.innerHTML = '<div class="card"><div class="empty">' + (postErro ? 'Não consegui carregar os dados do robô (' + esc(postErro) + '). Abra a agenda pelo endereço do VPS.'
+      : (POST ? '<b>O robô do Facebook ainda não envia os números por Página.</b> No VPS, atualize e reinicie: <code>sudo systemctl restart facebook-bot</code>.' : 'Carregando…')) + '</div></div>';
+    return;
+  }
+  const est = estoquePorPagina() || [];
+  const hoje = new Date();
+  const dias = Array.from({ length: 7 }, (_, i) => { const d = new Date(hoje); d.setDate(hoje.getDate() - (6 - i)); return ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'][d.getDay()]; });
+  el.innerHTML = Object.keys(POST.ritmo).map(k => {
+    const r = POST.ritmo[k], info = PAGINAS_INFO[k] || { nome: (POST.paginas[k] || {}).nome || k, id: '', ig: '', nicho: '' };
+    const cor = PG_COR_EST[k] || ['#eee', '#999'];
+    const e = est.find(x => x.k === k) || {};
+    const serie = r.serie_7d || [0, 0, 0, 0, 0, 0, 0], max = Math.max(1, ...serie);
+    const status = !r.ligada ? 'aba da Página não ligada' : r.pausada ? 'Página PAUSADA' : 'ativa';
+    const recentes = (POST.itens || []).filter(i => i.pagina === k && i.status === 'postado' && !i.simulado).slice(0, 3);
+    return '<div class="pgc" style="background:' + cor[0] + ';border-left-color:' + cor[1] + '">' +
+      '<h3>' + esc(info.nome) + ' <span class="meta" style="font-size:13px;font-weight:600">· ' + status + '</span></h3>' +
+      '<div class="sub">' + esc(info.nicho) + (info.ig ? ' · Instagram ' + esc(info.ig) : '') + '</div>' +
+      '<div class="grade"><div class="num"><b>' + (r.postados_hoje || 0) + '</b><span>hoje (de ' + r.limite_dia + ')</span></div>' +
+      '<div class="num"><b>' + (r.postados_7d || 0) + '</b><span>7 dias</span></div><div class="num"><b>' + (r.postados_total || 0) + '</b><span>no total</span></div></div>' +
+      '<div class="barras">' + serie.map((v, i) => '<i class="' + (i === 6 ? 'hoje' : '') + '" style="height:' + Math.max(7, Math.round(v / max * 100)) + '%" title="' + v + '"></i>').join('') + '</div>' +
+      '<div class="dias7">' + dias.map(d => '<span>' + d + '</span>').join('') + '</div>' +
+      '<div class="lin" style="margin-top:8px"><span>Último post</span><b>' + tempoAtras(r.ultimo_post) + '</b></div>' +
+      '<div class="lin"><span>Vídeos · fotos postados</span><b>' + (r.videos || 0) + ' · ' + (r.fotos || 0) + '</b></div>' +
+      '<div class="lin"><span>Na fila</span><b>' + (r.pendentes || 0) + (e.fim && r.pendentes ? ' (dura até ' + fmtDM(e.fim) + ')' : '') + '</b></div>' +
+      '<div class="lin"><span>Falhas</span><b>' + (r.falhas || 0) + '</b></div>' +
+      '<div class="lin"><span>Alcance médio por post</span><b>' + (r.alcance_medio == null ? (r.medidos ? 'a Meta não informou' : 'use /desempenho') : r.alcance_medio) + '</b></div>' +
+      '<div class="lin"><span>Reações (posts medidos)</span><b>' + (r.medidos ? r.reacoes_total + ' em ' + r.medidos + ' posts' : '—') + '</b></div>' +
+      (recentes.length ? '<div class="meta" style="margin-top:8px;color:#4a4044">Últimos postados</div>' + recentes.map(i => '<div style="padding:4px 0;font-size:14px">' + (i.tipo === 'video' ? '🎬 ' : '🖼️ ') + esc(i.produto || '(sem nome)') +
+        (i.url_post ? ' · <a href="' + esc(i.url_post) + '" target="_blank" rel="noopener">abrir ↗</a>' : '') + '</div>').join('') : '') +
+      '<div class="cf" style="margin-top:10px">' + (info.id ? '<a class="btn sm" style="text-decoration:none" href="https://www.facebook.com/' + info.id + '" target="_blank" rel="noopener">Abrir Página ↗</a>' : '') +
+      '<button class="btn sm" data-verpost="' + k + '">Ver postados</button>' + (info.id ? '<button class="btn sm" data-copy="' + info.id + '">Copiar ID</button>' : '') + '</div></div>';
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const k = e.target.dataset && e.target.dataset.verpost;
+  if (!k) return;
+  pgFiltro = k; stFiltro = 'postado'; view = 'postados'; render(); carregarPostados();
+});
 INSIGHTS['TikTok'] = {
   titulo: 'Canal em pausa',
   itens: [
@@ -642,6 +719,7 @@ function render(){
   renderContas();
   renderPostados();
   renderEstoque();
+  renderPaginas();
   renderAjuda();
   const dt=parse(dia);
   $('#dia').value=dia;
@@ -763,7 +841,7 @@ function saveModal(){
 // ---- eventos
 document.addEventListener('click',e=>{
   const t=e.target;
-  if(t.dataset.v){view=t.dataset.v;render();if(view==='postados'||view==='estoque')carregarPostados()}
+  if(t.dataset.v){view=t.dataset.v;render();if(view==='postados'||view==='estoque'||view==='paginas')carregarPostados()}
   else if(t.dataset.c){filtro=t.dataset.c;render()}
   else if(t.dataset.edit)openModal(t.dataset.edit);
   else if(t.hasAttribute('data-add'))openModal();
