@@ -12,6 +12,7 @@ import logging
 from datetime import date, timedelta
 import os
 import queue
+from concurrent.futures import ThreadPoolExecutor
 import random
 import threading
 import time
@@ -37,7 +38,7 @@ import pack_editor  # noqa: E402
 import sales_trend  # noqa: E402
 from content_generator import HASHTAGS, fit_caption  # noqa: E402
 from sub_id import nome_do_sub_id, novo_sub_id, prefixo  # noqa: E402
-from shopee_affiliate import commission_value  # noqa: E402
+from shopee_affiliate import ShopeeUnavailable, commission_value  # noqa: E402
 from shopee_session import CookieError, save_cookies  # noqa: E402
 from storage import Storage  # noqa: E402
 from telegram_handler import TelegramBot, extract_shopee_links, keyboard  # noqa: E402
@@ -80,6 +81,8 @@ PACK_CHECK = os.getenv('PACK_CONFERIR', 'nao').strip().lower() in ('sim', '1', '
 PACK_ALTERNATIVES = os.getenv('PACK_OUTRAS_LOJAS', 'sim').strip().lower() not in ('nao', 'não', '0', 'false')
 PACK_CHOICE_SECONDS = int(os.getenv('PACK_ESPERA_ESCOLHA', '600'))   # espera a escolha da loja até 10 min
 PACK_MAX_OPTIONS = 6   # sem nada novo por tanto tempo: o pack está completo
+PAGE_WORKERS = int(os.getenv('PAGINAS_CONSULTAS_JUNTAS', '6'))   # consultas à API ao mesmo tempo (listas da extensão)
+PAGE_WAIT_SECONDS = int(os.getenv('PAGINAS_ESPERA', '20'))   # sem produto novo por tanto tempo: monta as listas
 PACK_MAX_BYTES = 20 * 1024 * 1024   # o Telegram só deixa o robô baixar até 20 MB
 PACK_HISTORY = 40   # packs guardados no registro (/packs)
 PACK_LOST_SECONDS = 2 * 3600   # vídeo montado sem notícia (nem Editados, nem erro, nem fila) há 2 h: sumiu
@@ -2785,7 +2788,7 @@ class Bot:
             self.db.set_meta('relampago_fila', '[]')
             self.submit(('flash', IDEIAS, items, 'extensão'))
         got = float(self.db.get_meta('paginas_recebido', '0') or 0)
-        if got and time.time() - got > 60 and self.db.get_meta('paginas_fila', '{}') not in ('', '{}'):
+        if got and time.time() - got > PAGE_WAIT_SECONDS and self.db.get_meta('paginas_fila', '{}') not in ('', '{}'):
             queue = json.loads(self.db.get_meta('paginas_fila') or '{}')   # uma lista por página visitada
             self.db.set_meta('paginas_fila', '{}')
             self.db.set_meta('paginas_recebido', '0')
@@ -2858,21 +2861,38 @@ class Bot:
                             products.append(p)
             else:
                 seen = set(sent_today)   # já mandados hoje: nem consulta de novo
+                todo = []
                 for it in items:
                     key = f"{it['shopId']}:{it['itemId']}"
                     if key in seen:
                         repeated += key in sent_today
                         continue
                     seen.add(key)
-                    try:
-                        p = self.pipeline.shopee.product_by_ids(it['shopId'], it['itemId'])
-                    except Exception as e:
-                        logger.warning(f"Relâmpago: produto {key} falhou ({e})")
-                        continue
-                    if p:
-                        fim = int(it.get('fim') or 0)
-                        products.append({**p, 'horario': datetime.fromtimestamp(fim, scheduler.TZ).strftime('até %H:%M')
-                                         if fim > 1e9 else ''})
+                    todo.append(it)
+                if len(todo) > 15:   # avisa logo: a conferência de muitos produtos leva alguns minutos
+                    self.tg.send_text(target, f"{icon} Recebi {len(todo)} produto(s) de <b>{html.escape(page)}</b>. "
+                                              "Conferindo comissão e nota… (cerca de 1 min a cada 100)")
+
+                def lookup(it):
+                    for attempt in range(3):
+                        try:
+                            return it, self.pipeline.shopee.product_by_ids(it['shopId'], it['itemId'])
+                        except ShopeeUnavailable as e:   # limite de chamadas: espera um pouco e tenta de novo
+                            time.sleep(3 * (attempt + 1))
+                            err = e
+                        except Exception as e:
+                            err = e
+                            break
+                    logger.warning(f"Página {page}: produto {it['shopId']}:{it['itemId']} falhou ({err})")
+                    return it, None
+
+                # várias consultas ao mesmo tempo (antes era uma por vez: 200 produtos levavam vários minutos)
+                with ThreadPoolExecutor(max_workers=PAGE_WORKERS) as pool:
+                    for it, p in pool.map(lookup, todo):
+                        if p:
+                            fim = int(it.get('fim') or 0)
+                            products.append({**p, 'horario': datetime.fromtimestamp(fim, scheduler.TZ).strftime(
+                                'até %H:%M') if fim > 1e9 else ''})
         except Exception as e:
             logger.exception("Oferta Relâmpago falhou")
             self.tg.send_text(target, f"⚠️ Não consegui montar a lista de {html.escape(page)} ({html.escape(str(e)[:150])}).")
@@ -2918,16 +2938,27 @@ class Bot:
         if not rows:
             return
         tag = prefixo(today).split('-', 1)[1]          # "27Out26-"
-        for r in rows:
+
+        def make_link(r):
             if r.get('link') and r.get('sub_id'):
-                continue
+                return
             r['sub_id'] = f"LIA-{tag}{re.sub(r'[^A-Za-z0-9]', '', ideas.short_name(r['produto']))[:20] or 'Produto'}"
             shop_id, item_id = r['link_produto'].rstrip('/').split('/')[-2:]
-            try:
-                r['link'] = self.pipeline.shopee.affiliate_link({'shopId': shop_id, 'itemId': item_id}, r['sub_id'])
-            except Exception as e:
-                logger.warning(f"Link de afiliado da ideia {r['n']} falhou: {e}")
-                r['link'], r['sub_id'] = r['link_produto'], ''
+            for attempt in range(3):
+                try:
+                    r['link'] = self.pipeline.shopee.affiliate_link({'shopId': shop_id, 'itemId': item_id}, r['sub_id'])
+                    return
+                except ShopeeUnavailable as e:
+                    time.sleep(3 * (attempt + 1))
+                    err = e
+                except Exception as e:
+                    err = e
+                    break
+            logger.warning(f"Link de afiliado da ideia {r['n']} falhou: {err}")
+            r['link'], r['sub_id'] = r['link_produto'], ''
+
+        with ThreadPoolExecutor(max_workers=PAGE_WORKERS) as pool:   # vários links ao mesmo tempo
+            list(pool.map(make_link, rows))
         self.db.set_meta('ideias_links', json.dumps({'dia': today.isoformat(), 'rows': rows}))
         exported = json.loads(self.db.get_meta('ideias_exportadas', '{}'))
         for r in rows:
