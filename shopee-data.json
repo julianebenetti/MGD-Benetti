@@ -1,9 +1,9 @@
 {
-  "updated_at": 1796711073,
-  "updated_at_br": "08/12/2026 03:19",
+  "updated_at": 1796713519,
+  "updated_at_br": "08/12/2026 03:59",
   "period_days": 90,
-  "total_orders": 6648,
-  "total_conversions": 6373,
+  "total_orders": 6647,
+  "total_conversions": 6372,
   "orders": [
     {
       "ID do pedido": "26120791XWC3HR",
@@ -166177,31 +166177,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "242642825174979",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-09"
-    },
-    {
-      "ID do pedido": "260909JEQTFASB",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-09 06:25:08",
-      "Sub_id1": "04Set26VEAvestidomidifloral",
-      "Valor de Compra(R$)": "11.9",
-      "Comissao liquida do afiliado(R$)": "0.81396",
-      "Taxa de comissao Shopee do item": "6.00%",
-      "Taxa de comissao do vendedor do item": "1.20%",
-      "Comissao Shopee(R$)": "0.714",
-      "Comissao do vendedor(R$)": "0.1428",
-      "Comissao total do pedido(R$)": "0.8568",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "【 925 Prata Needles 】 Fashionable Conjunto De Brincos Tridimensionais De Borboleta Fêmea Com De Pinos Pequenos E Elegantes Antia",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "19396908333",
-      "ID da loja": "323225798",
-      "Nome da loja": "A Small Ship",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "242634307197365",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-09"
     }
