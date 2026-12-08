@@ -78,7 +78,9 @@ A mensagem "Montei X de Y vídeo(s)" traz o nome do produto e o que ficou de for
 (pelas pastas `downloads/pack_*`), com um botão para montar de novo o que sumiu. Vídeo acima de 20 MB é avisado na
 hora (o Telegram não deixa o robô baixar); erro na montagem é avisado com botão 🔁 (antes sumia calado).
 
-**⚡ Oferta Relâmpago** — o robô nunca abre a Shopee. Duas entradas: (1) a extensão do Chrome (`/extensao`, versão 1.1)
+**🛍️ Produtos das páginas que você abre** (extensão 1.2, 08/12) — a extensão copia os produtos de qualquer página de lista da Shopee ou do portal de afiliados que você abrir (Ofertas Exclusivas, Oferta Relâmpago, busca, categoria, loja, página inicial), com o nome da página ou da aba escolhida. Nada é pedido à Shopee: só o que a página já carregou. Um minuto depois do último envio, o robô manda em 💡 Ideias **uma lista por página** (ex.: "🛍️ Portal de afiliados: Ofertas Exclusivas"), com os links para a LiA. Sem limite de quantidade; o que já saiu no dia não repete. Página de um produto só manda as avaliações.
+
+**⚡ Oferta Relâmpago** — o robô nunca abre a Shopee. Duas entradas: (1) a extensão do Chrome (`/extensao`, versão 1.2)
 copia a lista que a página de Oferta Relâmpago já carregou quando você a abre; (2) prints da tela de Oferta Relâmpago
 mandados em 💡 Ideias com a legenda `/relampago` (álbum vale como um pedido). O robô confere cada produto pela API
 (comissão ≥ R$ 3, nota, sem suplementos) e manda a lista ⚡ com os links da LiA.

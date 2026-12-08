@@ -2780,12 +2780,17 @@ class Bot:
         if self.flash_prints and time.time() - self.flash_prints[-1]['at'] > 15:   # prints: junta e monta uma lista
             prints, self.flash_prints = self.flash_prints, []
             self.submit(('flash', prints[0]['thread'], [], 'prints', [p['file_id'] for p in prints]))
-        got = float(self.db.get_meta('relampago_recebido', '0') or 0)
-        if got and time.time() - got > 60 and self.db.get_meta('relampago_fila', '[]') not in ('', '[]'):
+        if self.db.get_meta('relampago_fila', '[]') not in ('', '[]'):   # fila da versão antiga (antes de 08/12)
             items = json.loads(self.db.get_meta('relampago_fila') or '[]')
             self.db.set_meta('relampago_fila', '[]')
-            self.db.set_meta('relampago_recebido', '0')
             self.submit(('flash', IDEIAS, items, 'extensão'))
+        got = float(self.db.get_meta('paginas_recebido', '0') or 0)
+        if got and time.time() - got > 60 and self.db.get_meta('paginas_fila', '{}') not in ('', '{}'):
+            queue = json.loads(self.db.get_meta('paginas_fila') or '{}')   # uma lista por página visitada
+            self.db.set_meta('paginas_fila', '{}')
+            self.db.set_meta('paginas_recebido', '0')
+            for page, items in queue.items():
+                self.submit(('flash', IDEIAS, items, 'extensão', None, page))
 
     def on_flash_print(self, msg: Dict, thread: Optional[int]):
         """Prints da tela de Oferta Relâmpago com a legenda /relampago (um álbum vale como um pedido só)."""
@@ -2827,8 +2832,14 @@ class Bot:
                 out.append({**best, 'horario': p.get('horario', '')})
         return out
 
-    def job_flash(self, thread: Optional[int], items: List[Dict], source: str, file_ids=None):
-        """Confere os produtos da Oferta Relâmpago pela API e manda a lista ⚡ em 💡 Ideias, com os links da LiA."""
+    def job_flash(self, thread: Optional[int], items: List[Dict], source: str, file_ids=None,
+                  page: str = 'Oferta Relâmpago'):
+        """
+        Confere pela API os produtos de uma página (Oferta Relâmpago, Ofertas Exclusivas, busca...) e manda a lista em
+        💡 Ideias com o nome da página, com os links da LiA. Os já mandados hoje (de qualquer página) não voltam.
+        """
+        flash = page == 'Oferta Relâmpago'
+        icon = '⚡' if flash else '🛍️'
         target = thread or IDEIAS
         products = []
         today = scheduler.now().date()
@@ -2864,7 +2875,7 @@ class Bot:
                                          if fim > 1e9 else ''})
         except Exception as e:
             logger.exception("Oferta Relâmpago falhou")
-            self.tg.send_text(target, f"⚠️ Não consegui montar a Oferta Relâmpago ({html.escape(str(e)[:150])}).")
+            self.tg.send_text(target, f"⚠️ Não consegui montar a lista de {html.escape(page)} ({html.escape(str(e)[:150])}).")
             return
         ok = [p for p in products if float(p.get('ratingStar') or 0) >= ideas.MIN_RATING
               and commission_value(p) >= ideas.IDEAS_MIN_COMMISSION
@@ -2873,24 +2884,26 @@ class Bot:
         ok.sort(key=lambda p: commission_value(p) * (1 + (ideas.month_sales(p) or 0) / 1000), reverse=True)
         # sem limite de quantidade (antes: 20 por lista); os já mandados hoje não voltam
         for p in ok:
-            p['tema'] = 'Oferta Relâmpago' + (f" · {p['horario']}" if p.get('horario') else '')
+            p['tema'] = page + (f" · {p['horario']}" if p.get('horario') else '')
         rep = f" ({repeated} já tinham saído hoje e não repeti)" if repeated else ''
         if not ok:
-            self.tg.send_text(target, f"⚡ Recebi {len(products)} produto(s) novo(s) da Oferta Relâmpago ({source}){rep}, mas "
+            self.tg.send_text(target, f"{icon} Recebi {len(products)} produto(s) novo(s) de {html.escape(page)} ({source}){rep}, mas "
                                       f"nenhum passou nas regras (comissão ≥ {ideas._brl(ideas.IDEAS_MIN_COMMISSION)}, nota ≥ {ideas.MIN_RATING}, "
                                       "sem suplementos)." if products else
-                              f"⚡ Os {repeated} produto(s) da Oferta Relâmpago ({source}) que chegaram já tinham saído "
+                              f"{icon} Os {repeated} produto(s) de {html.escape(page)} ({source}) que chegaram já tinham saído "
                               "hoje: não repeti.")
             return
         sent_today |= {f"{p['shopId']}:{p['itemId']}" for p in ok}
         self.db.set_meta('relampago_enviados', json.dumps({'dia': today.isoformat(), 'keys': sorted(sent_today)}))
         if repeated:
-            self.tg.send_text(target, f"⚡ {len(ok)} produto(s) novo(s) da Oferta Relâmpago{rep}.")
-        sections = [('relampago', f"⚡ Oferta Relâmpago agora ({source})", ok)]
-        for message in ideas.render_sections(sections, today, heading='⚡ Oferta Relâmpago'):
+            self.tg.send_text(target, f"{icon} {len(ok)} produto(s) novo(s) de {html.escape(page)}{rep}.")
+        title = f"⚡ Oferta Relâmpago agora ({source})" if flash else f"🛍️ {page}"
+        sections = [('relampago' if flash else 'pagina', title, ok)]
+        for message in ideas.render_sections(sections, today, heading=f"{icon} {page}"):
             self.tg.send_text(target, message)
-        self.tg.send_text(target, "<i>Na narração e na capa, não fale do preço da oferta: ele vale só por algumas horas e o "
-                                  "vídeo fica no ar por meses.</i>")
+        if flash:
+            self.tg.send_text(target, "<i>Na narração e na capa, não fale do preço da oferta: ele vale só por algumas horas "
+                                      "e o vídeo fica no ar por meses.</i>")
         try:
             self.send_idea_links(target, ideas.section_rows(sections), today)
         except Exception as e:

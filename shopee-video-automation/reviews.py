@@ -57,8 +57,11 @@ def _clean(payload) -> tuple:
     return item_id, shop_id, reviews
 
 
-def save_flash(db, items: list) -> int:
-    """Guarda os produtos da Oferta Relâmpago que a extensão mandou; o robô monta a lista em 💡 Ideias."""
+def save_products(db, pagina: str, items: list) -> int:
+    """
+    Guarda os produtos que a extensão copiou de uma página da Shopee (Oferta Relâmpago, Ofertas Exclusivas, busca,
+    categoria...), separados pelo nome da página; o robô monta uma lista por página em 💡 Ideias.
+    """
     clean = []
     for it in items[:3000]:
         try:
@@ -67,10 +70,17 @@ def save_flash(db, items: list) -> int:
         except (TypeError, ValueError):
             continue
     if clean:
-        old = json.loads(db.get_meta('relampago_fila', '[]') or '[]')
-        db.set_meta('relampago_fila', json.dumps((old + clean)[-5000:], ensure_ascii=False))
-        db.set_meta('relampago_recebido', str(time.time()))
+        pagina = (str(pagina or '').strip() or 'Oferta Relâmpago')[:80]
+        queue = json.loads(db.get_meta('paginas_fila', '{}') or '{}')
+        queue[pagina] = (queue.get(pagina, []) + clean)[-5000:]
+        db.set_meta('paginas_fila', json.dumps(queue, ensure_ascii=False))
+        db.set_meta('paginas_recebido', str(time.time()))
     return len(clean)
+
+
+def save_flash(db, items: list) -> int:
+    """Formato da extensão 1.1 (só Oferta Relâmpago)."""
+    return save_products(db, 'Oferta Relâmpago', items)
 
 
 def serve(db, key: str, port: int = PORT) -> ThreadingHTTPServer:
@@ -97,9 +107,10 @@ def serve(db, key: str, port: int = PORT) -> ThreadingHTTPServer:
                 return
             try:
                 payload = json.loads(self.rfile.read(size))
-                if isinstance(payload, dict) and payload.get('tipo') == 'relampago':
-                    n = save_flash(db, payload.get('items') or [])
-                    logger.info(f"Oferta Relâmpago recebida da extensão: {n} produto(s)")
+                if isinstance(payload, dict) and payload.get('tipo') in ('relampago', 'produtos'):
+                    page = payload.get('pagina') or 'Oferta Relâmpago'
+                    n = save_products(db, page, payload.get('items') or [])
+                    logger.info(f"Produtos da página '{page}' recebidos da extensão: {n}")
                     self._reply(200, {'ok': True, 'total': n})
                     return
                 item_id, shop_id, reviews = _clean(payload)

@@ -34,30 +34,38 @@ async function flush(tabId) {
   }
 }
 
-// ⚡ Oferta Relâmpago: junta os produtos por 5 s e manda de uma vez
-const flash = {};
-let flashTimer = null;
-async function flushFlash(tabId) {
-  const items = Object.values(flash);
-  for (const k of Object.keys(flash)) delete flash[k];
-  if (!items.length) return;
-  try {
-    const resp = await fetch(self.AFILIDASH.url, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-Chave': self.AFILIDASH.chave},
-      body: JSON.stringify({tipo: 'relampago', items})
-    });
-    badge(tabId, resp.ok ? '⚡' + items.length : '!', resp.ok ? '#ee4d2d' : '#dc2626');
-  } catch (e) {
-    badge(tabId, '!', '#dc2626');
+// Produtos das páginas abertas: junta por página/aba por 5 s e manda cada página como uma lista
+const pages = {};
+let pagesTimer = null;
+async function flushPages(tabId) {
+  const names = Object.keys(pages);
+  let total = 0, ok = true;
+  for (const name of names) {
+    const items = Object.values(pages[name]);
+    delete pages[name];
+    if (!items.length) continue;
+    try {
+      const resp = await fetch(self.AFILIDASH.url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-Chave': self.AFILIDASH.chave},
+        body: JSON.stringify({tipo: 'produtos', pagina: name, items})
+      });
+      ok = ok && resp.ok;
+      total += items.length;
+    } catch (e) {
+      ok = false;
+    }
   }
+  if (names.length) badge(tabId, ok ? '+' + total : '!', ok ? '#ee4d2d' : '#dc2626');
 }
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (msg && msg.__afilidash === 'relampago') {
-    for (const it of msg.items || []) flash[`${it.shopid}/${it.itemid}`] = it;
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => flushFlash(sender.tab && sender.tab.id), 5000);
+  if (msg && (msg.__afilidash === 'produtos' || msg.__afilidash === 'relampago')) {
+    const name = msg.pagina || 'Oferta Relâmpago';
+    pages[name] = pages[name] || {};
+    for (const it of msg.items || []) pages[name][`${it.shopid}/${it.itemid}`] = it;
+    clearTimeout(pagesTimer);
+    pagesTimer = setTimeout(() => flushPages(sender.tab && sender.tab.id), 5000);
     return;
   }
   if (!msg || msg.__afilidash !== 'avaliacoes') return;
