@@ -3,7 +3,6 @@
   "name": "AfiliDash Avaliações",
   "version": "1.2",
   "description": "Manda para o robô as avaliações do produto e os produtos das páginas que você abre na Shopee (Oferta Relâmpago, Ofertas Exclusivas, busca, categoria...), que a própria página já carregou (não faz pedidos à Shopee).",
-  "host_permissions": ["__ORIGEM__/*"],
   "background": {"service_worker": "background.js"},
   "content_scripts": [
     {"matches": ["https://shopee.com.br/*", "https://affiliate.shopee.com.br/*"], "js": ["inject.js"], "world": "MAIN", "run_at": "document_start"},

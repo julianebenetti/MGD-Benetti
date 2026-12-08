@@ -91,8 +91,21 @@ def serve(db, key: str, port: int = PORT) -> ThreadingHTTPServer:
             self.send_response(code)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(raw)))
+            self._cors()
             self.end_headers()
             self.wfile.write(raw)
+
+        def _cors(self):
+            # a extensão 1.2 não precisa da permissão do endereço do VPS no manifest (pode ser baixada sem a chave
+            # e configurada copiando o config.js antigo); a chave continua obrigatória em cada envio
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Chave')
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self._cors()
+            self.end_headers()
 
         def do_GET(self):
             self._reply(200, {'ok': True, 'servico': 'AfiliDash Avaliações'})
