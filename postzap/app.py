@@ -2737,9 +2737,16 @@ def mensagem_do_dia(periodo='dia'):
     contexto = (f"Hoje é {data_sub(hoje)}. Black Friday: 27Nov26. Natal: 25Dez26. O grupo é de ofertas da Shopee para mulheres, "
                 "a maioria do público é plus size; também há público evangélico.")
     try:
-        texto = chat_ia(f"{contexto}\nEscreva uma mensagem curta (máx. 5 linhas) para o grupo de WhatsApp, em português do Brasil, "
+        hora_txt = ('Agora é NOITE (por volta das 21h): cumprimente com "Boa noite" — NUNCA escreva "bom dia" nem fale das ofertas "da manhã" como se fosse agora.'
+                    if periodo == 'noite' else
+                    'Agora é MANHÃ: cumprimente com "Bom dia" — NUNCA escreva "boa noite" nem "boa tarde".')
+        texto = chat_ia(f"{contexto}\n{hora_txt}\nEscreva uma mensagem curta (máx. 5 linhas) para o grupo de WhatsApp, em português do Brasil, "
                         f"tom acolhedor e animado, com emojis na medida, do tipo: {tipo}. Termine com uma pergunta ou convite para "
                         "interagir. Não fale de preço, não invente promoções, sem hashtags. Use *negrito* do WhatsApp em 1 trecho.")
+        errado = r'(?i)\bbom dia\b' if periodo == 'noite' else r'(?i)\bboa (noite|tarde)\b'
+        certo = 'Boa noite' if periodo == 'noite' else 'Bom dia'
+        if re.search(errado, texto):              # a IA errou o cumprimento: corrige (Bom dia ↔ Boa noite)
+            texto = re.sub(errado, certo, texto)
         _motivo_texto[0] = ''
     except Exception as ex:                      # IA fora: usa um texto pronto (nunca manda vazio)
         banco = (e.get('banco_noite') or BANCO_NOITE) if periodo == 'noite' else (e.get('banco_dia') or BANCO_DIA)
