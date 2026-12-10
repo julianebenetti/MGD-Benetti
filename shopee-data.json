@@ -1,9 +1,9 @@
 {
-  "updated_at": 1796884665,
-  "updated_at_br": "10/12/2026 03:32",
+  "updated_at": 1796889929,
+  "updated_at_br": "10/12/2026 04:59",
   "period_days": 90,
-  "total_orders": 6677,
-  "total_conversions": 6393,
+  "total_orders": 6676,
+  "total_conversions": 6392,
   "orders": [
     {
       "ID do pedido": "261209E32Q2E5V",
@@ -166902,31 +166902,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "242815535138321",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-11"
-    },
-    {
-      "ID do pedido": "260911QJV4YYXH",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-11 07:22:26",
-      "Sub_id1": "26Ago26VEAtopajustavel",
-      "Valor de Compra(R$)": "11.97",
-      "Comissao liquida do afiliado(R$)": "0.72778",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "2.40%",
-      "Comissao Shopee(R$)": "0.4788",
-      "Comissao do vendedor(R$)": "0.28728",
-      "Comissao total do pedido(R$)": "0.76608",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Blush Bastao Jelly Tint Vivai 2 Em 1 Labios E Bochechas",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "23295002752",
-      "ID da loja": "1206567563",
-      "Nome da loja": "Sun Store Ltda",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "242810546101532",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-11"
     }
