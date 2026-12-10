@@ -3734,7 +3734,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send_json({'chips': [whatsapp_status(i) for i in instancias()]})
             if p == '/api/grupos':
                 with db() as c:
-                    rows = [dict(r) for r in c.execute('SELECT * FROM grupos ORDER BY ativo DESC, nome')]
+                    rows = [dict(r) for r in c.execute('SELECT rowid AS gid, * FROM grupos ORDER BY ativo DESC, nome')]
                     for r in rows:
                         r['hoje'] = posts_hoje(c, r['jid'])
                         r['fila'] = e_grupo_fila(r['nome'])

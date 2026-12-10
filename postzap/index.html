@@ -967,7 +967,7 @@ function renderGrupos(){
   $('#grupos').innerHTML = (semInfo && GRUPOS.length ? '<p class="warn">Ainda não sei em quais grupos os chips são admin: clique em "Buscar grupos" de novo.</p>' : '') +
     (lista.map(g => g.fila ? `<div class="chk">📥 <b>${esc(g.nome)}</b> <span class="tag">grupo de comandos</span>
       <span class="muted">· mande os links aqui · nunca recebe postagens</span></div>` : `<label class="chk"><input type="checkbox" ${g.ativo?'checked':''} onchange="ativar('${esc(g.jid)}',this.checked)"> ${esc(g.nome)}
-      ${g.admin == 1 ? '<span class="tag">admin</span>' : ''} <span class="muted">${g.codigo ? '· Sub ID postzap-' + esc(g.codigo) + ' ' : ''}· ${g.hoje} post(s) hoje · chips: ${(g.chips||[]).map(c => esc(c.chip) + (c.admin == 1 ? '👑' : '')).join(', ') || 'nenhum'}</span>
+      ${g.admin == 1 ? '<span class="tag">admin</span>' : ''} <span class="muted">${g.codigo ? '· Sub ID postzap-' + esc(g.codigo) + ' ' : ''}<small>(antes: g${g.gid})</small> · ${g.hoje} post(s) hoje · chips: ${(g.chips||[]).map(c => esc(c.chip) + (c.admin == 1 ? '👑' : '')).join(', ') || 'nenhum'}</span>
       <button class="b" type="button" style="margin-left:auto;padding:3px 8px" onclick="event.preventDefault();nichosGrupo('${esc(g.jid)}')">🎯 ${(g.nichos || []).length ? esc(g.nichos.join(', ')) : 'Todos os nichos'}</button></label>`).join('')
     || '<p class="muted">Nenhum grupo. Conecte o WhatsApp e clique em "Buscar grupos".</p>');
   $('#listas').innerHTML = LISTAS.map(l => `<div class="chk"><b style="flex:1">📋 ${esc(l.nome)}</b> <span class="muted">${JSON.parse(l.grupos).length} grupo(s)</span>
