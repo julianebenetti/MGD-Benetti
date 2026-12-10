@@ -570,14 +570,24 @@ TEMAS_PRONTOS = {
                            ['vaso para plantas', 'kit jardinagem', 'mangueira jardim', 'planta artificial', 'suporte para plantas'], False),
     '🧳 Viagem': (r'mala de viagem|\bmala\b|necessaire|organizador de mala|travesseiro de pesco[cç]o|viagem',
                  ['mala de viagem', 'kit organizador de mala', 'necessaire', 'travesseiro de pescoço'], False),
-    '🧔 Masculino': (r'masculin|\bhomem\b|cueca|barba|camisa polo|bermuda',
-                    ['camiseta masculina', 'bermuda masculina', 'kit cueca', 'tênis masculino', 'kit barba'], False),
+    '🧔 Masculino': (r'masculin|\bhomem\b|cueca|barba|camisa polo|bermuda|aparador de pelos|perfume masculino|carteira masculina|'
+                    r'cinto masculino|bon[eé]|meia masculina|relógio masculino',
+                    ['camiseta masculina', 'bermuda masculina', 'kit cueca', 'tênis masculino', 'kit barba', 'aparador de pelos',
+                     'perfume masculino', 'carteira masculina', 'boné', 'relógio masculino', 'camisa polo', 'kit meia masculina',
+                     'mochila masculina', 'presente para homem'], False),
+    '🎣 Pesca e camping': (r'pesca|vara de pesca|molinete|anzol|camping|barraca|lanterna t[aá]tica|canivete|cooler',
+                          ['vara de pesca', 'molinete', 'kit pesca', 'barraca camping', 'lanterna tática', 'cooler térmico'], False),
+    '🎉 Festa e aniversário': (r'festa|anivers[aá]rio|bal[aã]o|topo de bolo|painel de festa|decora[cç][aã]o de festa|lembrancinha',
+                              ['kit festa aniversário', 'balão metalizado', 'painel de festa', 'topo de bolo', 'forminha de doce'], False),
+    '🤰 Gestante e mamãe': (r'gestante|maternidade|amamenta|suti[aã] de amamenta|barriga|cinta p[oó]s parto|enxoval|bolsa maternidade',
+                           ['sutiã de amamentação', 'bolsa maternidade', 'cinta pós parto', 'pijama gestante', 'enxoval bebê'], False),
 }
 TEMA_PAI_PRONTO = {'➕ Plus Size': '👗 Moda', '✝️ Evangélica': '👗 Moda', '🎆 Réveillon': '👗 Moda',
                    '☀️ Verão e praia': '👗 Moda', '🎄 Natal': '🏠 Casa e decoração', '🎒 Volta às aulas': '🧸 Infantil',
                    '👙 Moda íntima': '👗 Moda', '👟 Calçados': '👗 Moda', '👜 Bolsas e acessórios': '👗 Moda',
                    '🏋️ Fitness': '👗 Moda', '🧔 Masculino': '👗 Moda', '🧽 Limpeza da casa': '🏠 Casa e decoração',
-                   '🪴 Jardim e plantas': '🏠 Casa e decoração', '🔧 Ferramentas e carro': '🔌 Eletrodomésticos'}     # 🎁 Presentes: várias categorias (cor própria)
+                   '🪴 Jardim e plantas': '🏠 Casa e decoração', '🔧 Ferramentas e carro': '🔌 Eletrodomésticos',
+                   '🎉 Festa e aniversário': '🏠 Casa e decoração', '🤰 Gestante e mamãe': '🧸 Infantil'}     # 🎁 Presentes: várias categorias (cor própria)
 FOCOS = list(TEMAS_PRONTOS)          # nomes dos temas prontos (os criados por ela vêm de focos_nomes())
 _REGRAS_FOCO = [(n, v[0]) for n, v in TEMAS_PRONTOS.items()]
 
@@ -754,13 +764,15 @@ def codigos_grupos():
     """Código curto de cada grupo pro Sub ID, tirado do nome: "#07🚨VEM ECONOMIZAR…" → grupo07.
     Sem número no nome (ou número repetido): g<id interno>."""
     with db() as c:
-        rows = c.execute('SELECT rowid, jid, nome FROM grupos').fetchall()
+        rows = c.execute('SELECT rowid, jid, nome, admin FROM grupos').fetchall()
+    monit = set(eng_cfg().get('monitor_grupos') or [])
     num = {r[1]: (re.match(r'\s*#?\s*(\d{1,3})\b', r[2] or '') or [None, None])[1] for r in rows}
     vistos = {}
-    for n in num.values():
-        if n:
-            vistos[int(n)] = vistos.get(int(n), 0) + 1
-    return {r[1]: (f'grupo{int(num[r[1]]):02d}' if num[r[1]] and vistos[int(num[r[1]])] == 1 else f'g{r[0]}') for r in rows}
+    for r in rows:                               # só os SEUS grupos (chip admin, não monitorados) disputam o número
+        if num[r[1]] and r[3] == 1 and r[1] not in monit:
+            vistos[int(num[r[1]])] = vistos.get(int(num[r[1]]), 0) + 1
+    return {r[1]: (f'grupo{int(num[r[1]]):02d}' if num[r[1]] and vistos.get(int(num[r[1]])) == 1 and r[3] == 1 and r[1] not in monit
+                   else f'g{r[0]}') for r in rows}
 
 
 def link_shopee_do_grupo(item, gid):
@@ -1485,7 +1497,8 @@ def processar_fila():
         for it in itens:
             c.execute("UPDATE fila SET status='enviando' WHERE id=?", (it['id'],))
     for it in itens:
-        it['_grupos'] = [g for g in (json.loads(it['grupos'] or '[]') or grupos_ativos()) if g not in fila]
+        monit = set(eng_cfg().get('monitor_grupos') or [])   # grupo monitorado (de outra pessoa) nunca recebe post
+        it['_grupos'] = [g for g in (json.loads(it['grupos'] or '[]') or grupos_ativos()) if g not in fila and g not in monit]
         it['_erros'], it['_usados'] = [], {}
         if not it['_grupos']:
             it['_erros'].append('Nenhum grupo: marque grupos em 👥 Grupos ou use 📋 Definir grupos e aprove de novo.')

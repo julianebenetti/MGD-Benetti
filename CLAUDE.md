@@ -39,7 +39,8 @@
 ## PostZap (posts.descontoirresistivel.com.br/zap)
 - App separado da AfiliDash (pasta `postzap/`), no mesmo VPS, para postar ofertas nos grupos de WhatsApp
   com aprovação. Não mexer em tabelas da AfiliDash nem no robô do Shopee Vídeo (só leitura).
-- Links postados sempre convertidos para o link de afiliado da Juliane e rastreáveis (Sub IDs). Formato por grupo: `postzap-grupo07` — SEM data (decisão da Juliane, 20Nov26, pra não ter um link por dia); número tirado do nome do grupo "#07…" (sem número: `g<id>`). Pedidos no privado: `postzap-inbox`.
+- Links postados sempre convertidos para o link de afiliado da Juliane e rastreáveis (Sub IDs). Formato por grupo: `postzap-grupo07` — SEM data (decisão da Juliane, 20Nov26, pra não ter um link por dia); número tirado do nome do grupo "#07…" (sem número: `g<id>`). O Sub ID é sempre do grupo DELA que recebeu o post; grupos monitorados
+  (de outras pessoas) nunca recebem post nem disputam o número (corrigido 10Dez26). Ela quer um grupo de produtos masculinos e nichos pouco explorados. Pedidos no privado: `postzap-inbox`.
 - **Horários de pico de venda** (estudo do robô do Shopee Vídeo, 05Nov26): **13h–15h, 18h e 20h–21h**; compras por
   impulso; beleza/cabelo = maior parte dos pedidos. Agendar os melhores posts nesses horários.
 - **Divulgador do PostZap** (aba 🤖): minera ofertas na Shopee nos horários configurados e manda ao grupo
@@ -71,7 +72,7 @@
   e **itens de Natal**. No PostZap isso é organizado como **temas da mineração** (focos) por cima do nicho (👗 Moda, 🏠 Casa…),
   cada um com liga/desliga e palavras próprias no Divulgador: prontos ➕ Plus Size, ✝️ Evangélica, 🎄 Natal (ligados),
   🎆 Réveillon, ☀️ Verão e praia, 🎒 Volta às aulas, 👙 Moda íntima, 👟 Calçados, 👜 Bolsas e acessórios, 🏋️ Fitness,
-  🎁 Presentes, 🧔 Masculino, 🔧 Ferramentas e carro, 🪴 Jardim e plantas, 🧳 Viagem (desligados); ela pode criar outros. Temas ligados a uma categoria usam a cor dela e aparecem
+  🎁 Presentes, 🧔 Masculino, 🔧 Ferramentas e carro, 🪴 Jardim e plantas, 🧳 Viagem, 🎣 Pesca e camping, 🎉 Festa e aniversário, 🤰 Gestante e mamãe (desligados); ela pode criar outros. Temas ligados a uma categoria usam a cor dela e aparecem
   embaixo dela na grade de horários (Plus Size, Evangélica, Réveillon, Verão, Moda íntima, Calçados, Bolsas, Fitness,
   Masculino → Moda; Natal → Casa; Volta às aulas → Infantil; Presentes = várias categorias). Plus Size e Evangélica são
   independentes (plus size não é só roupa evangélica).
