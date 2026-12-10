@@ -1374,6 +1374,21 @@ def proxima_saida():
     return t
 
 
+def nichos_dos_grupos():
+    """Conjuntos de nichos configurados nos grupos de nicho (sem repetir)."""
+    with db() as c:
+        vals = {r[0] for r in c.execute("SELECT nichos FROM grupos WHERE nichos IS NOT NULL AND nichos NOT IN ('', '[]')")}
+    out = []
+    for v in vals:
+        try:
+            ns = json.loads(v)
+            if ns:
+                out.append(ns)
+        except ValueError:
+            pass
+    return out
+
+
 def nichos_do_grupo(jid):
     """🎯 Nichos que o grupo recebe (vazio = todos)."""
     with db() as c:
@@ -2386,6 +2401,18 @@ def rodar_divulgador(manual=False):
         if palavras or focos_alvo:               # só o que é da faixa (antes caía em TODOS os temas e a moda dominava)
             d = dict(d, palavras=palavras, focos_ativos=focos_alvo, so_nichos=list(alvo))
     escolhidos = minerar(d)
+    if not manual:                               # 🎯 alimenta os grupos de nicho: 2 ofertas por nicho em cada rodada
+        vistos_ch = {n['chave'] for n in escolhidos}
+        for ns in nichos_dos_grupos():
+            dn = dict(divulgador_cfg(), por_rodada=2, so_nichos=ns, metade_promo=True,
+                      palavras=[w for w in divulgador_cfg()['palavras'] if classificar_nicho(w) in ns],
+                      focos_ativos=[f for f in focos_nomes() if f in ns])
+            if not dn['palavras'] and not dn['focos_ativos']:
+                continue
+            for n in minerar(dn):
+                if n['chave'] not in vistos_ch:
+                    vistos_ch.add(n['chave'])
+                    escolhidos.append(n)
     if not escolhidos:
         return 0, 'Nenhum produto novo passou nos filtros agora.'
     auto = d['modo'] == 'automatico' and not manual
@@ -4276,6 +4303,24 @@ class H(BaseHTTPRequestHandler):
             return self.send_json({'ok': True})
         if p == '/api/fila/foto_pinterest_status':
             return self.send_json({'st': get_cfg(f"pin_{int(b.get('id') or 0)}")})
+        if p == '/api/grupos/convidar':              # 📣 convida os outros grupos pro grupo de nicho (sai direto)
+            jid = str(b.get('jid') or '')
+            url = link_convite_grupo(jid)
+            if not url:
+                return self.send_json({'erro': 'não consegui o link desse grupo (um chip precisa ser admin e estar conectado)'}, 400)
+            ns = nichos_do_grupo(jid)
+            tema = ', '.join(re.sub(r'^\W+', '', n).strip() for n in ns) or 'achadinhos'
+            texto = str(b.get('texto') or '').strip() or (
+                f"🆕 *GRUPO NOVO: {tema.upper()}!* 💜\n\n"
+                f"Abrimos um grupo só de *{tema}*, com as melhores ofertas da Shopee desse assunto, todos os dias. 🛍️\n\n"
+                "Pode entrar e *continuar aqui também*: aqui seguem as ofertas de sempre! 😉\n\n"
+                f"👉 *Entre aqui:* {url}\n\nChame quem também vai amar! 👭")
+            destinos = [g for g in grupos_em_uso() if g != jid]
+            with _lock, db() as c:
+                cur = c.execute('INSERT INTO fila (origem, chave, produto, texto, grupos, criado_em, dados, status, aprovado_em) '
+                                'VALUES (?,?,?,?,?,?,?,?,?)', ('aviso', '', f'📣 Convite: grupo de {tema}'[:80], texto, json.dumps(destinos),
+                                                              agora().isoformat(), '{}', 'aprovado', agora().isoformat()))
+            return self.send_json({'id': cur.lastrowid, 'grupos': len(destinos), 'texto': texto})
         if p == '/api/grupos/nichos':
             ns = [str(x) for x in (b.get('nichos') or []) if str(x) in NICHOS + focos_nomes()]
             with _lock, db() as c:
