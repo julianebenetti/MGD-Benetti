@@ -1155,6 +1155,8 @@ def enviar_item(inst, jid, item):
 def ligar_previa(res, fid):
     """Guarda: esta mensagem enviada é do post #fid (responder em cima dela vale para ele)."""
     mid = (res or {}).get('key', {}).get('id') if isinstance(res, dict) else None
+    if mid:
+        _marcar_visto(mid)                       # a prévia que o próprio PostZap mandou nunca vira comando nos outros chips
     if mid and fid:
         with _lock, db() as c:
             c.execute('INSERT OR REPLACE INTO previas VALUES (?,?,?)', (mid, fid, agora().isoformat()))
