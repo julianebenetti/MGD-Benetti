@@ -44,8 +44,9 @@
 - **Horários de pico de venda** (estudo do robô do Shopee Vídeo, 05Nov26): **13h–15h, 18h e 20h–21h**; compras por
   impulso; beleza/cabelo = maior parte dos pedidos. Agendar os melhores posts nesses horários.
 - **Divulgador do PostZap** (aba 🤖): minera ofertas na Shopee nos horários configurados e manda ao grupo
-  FILA POST ZAP (para aprovar ou já aprovadas). Segue as mesmas regras do Garimpo: comissão ≥ R$ 9, nunca
-  suplementos/vitaminas/colágeno/whey. Ao mudar critérios de curadoria, ajustar também as palavras/filtros dele.
+  FILA POST ZAP (para aprovar ou já aprovadas). Segue as regras do Garimpo de comissão (≥ R$ 9, com exceções).
+  **Suplementos: desde 10Dez26 a Juliane LIBEROU no PostZap** ("os homens adoram"; tema 💪 Suplementos, chave no 🤖 Divulgador).
+  No Garimpo/rotina diária continua proibido até ela pedir o contrário. Ao mudar critérios de curadoria, ajustar também as palavras/filtros dele.
   **Exceção (decisão da Juliane, 18Nov26): 👗 Moda tem piso de R$ 4** no PostZap (Divulgador e lista de produtos) —
   o público do WhatsApp gosta de produto barato. Os demais nichos continuam com piso de R$ 9.
   **Exceções de piso no PostZap (pedido da Juliane, 27Nov26; editáveis no 🤖 Divulgador):** Casa e decoração R$ 5, Cozinha R$ 4,
@@ -84,5 +85,6 @@
 - **🎯 Nichos por grupo (10Dez26, teste com 2 grupos):** em 👥 Grupos cada grupo pode receber só alguns nichos/temas (vazio = todos);
   engajamento e avisos vão pra todos. Teste: o grupo que mais vende vira Plus Size e grupos sem venda viram outros nichos; comparar 2 semanas.
   O Divulgador minera +2 ofertas por nicho de grupo em cada rodada (não depende de monitor); botão 📣 Convidar os outros grupos
-  manda o link do grupo de nicho pros demais (pode ficar nos dois).
+  manda o link do grupo de nicho pros demais (pode ficar nos dois). 🔗 Post "Nossos grupos" com os links de todos sai direto
+  2x por dia (09:00 e 20:00, editável em 💬 Engajamento → Pedidos no privado).
 - **Black Friday 2026: sexta 27Nov26.** Aquecimento dos grupos começou em 18Nov26 (6 posts/dia por grupo, +2/dia, até 20); em 20Nov26 a Juliane subiu o limite para 30 posts/dia por grupo na reta da Black Friday (decisão dela). Acompanhar as saídas de membros no Histórico.

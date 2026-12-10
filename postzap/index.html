@@ -212,6 +212,8 @@ nav .sep{align-self:center;color:var(--mut);padding:0 6px 0 12px;margin-left:6px
           <div class="v">R$ <input id="dvCom" type="number" min="9" step="0.5"></div></div>
         <div class="q"><div class="t"><b>👗 Comissão mínima para MODA?</b><small>Exceção: o público do WhatsApp gosta de moda barata.</small></div>
           <div class="v">R$ <input id="dvComModa" type="number" min="1" step="0.5"></div></div>
+        <div class="q"><div class="t"><b>💪 Divulgar suplementos?</b><small>Whey, creatina, vitaminas… (liberado em 10Dez26). Ligue o tema 💪 Suplementos pra minerar.</small></div>
+          <div class="v"><input type="checkbox" id="dvSupl"></div></div>
         <div class="q" style="display:block"><div class="t"><b>🏷️ Exceções de comissão por nicho</b><small>Nichos de produto barato que vendem bem nos seus pedidos e ficavam de fora com R$ 9. Vazio = usa o mínimo geral.</small></div>
           <div id="dvPisos" class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap"></div></div>
         <div class="q"><div class="t"><b>⭐ Nota mínima do produto?</b></div>
@@ -341,6 +343,12 @@ nav .sep{align-self:center;color:var(--mut);padding:0 6px 0 12px;margin-left:6px
             <label class="b" style="cursor:pointer">🔄 Trocar por outra<input type="file" accept="image/png,image/jpeg" style="display:none" onchange="trocarConvite(this, false)"></label>
             <label class="b" style="cursor:pointer">➕ Somar mais uma<input type="file" accept="image/png,image/jpeg" style="display:none" onchange="trocarConvite(this, true)"></label>
             <button class="b" type="button" id="egConvPadrao" onclick="convitePadrao()">↩️ Voltar às prontas</button></div></div></details>
+
+      <details class="rot"><summary><input type="checkbox" class="sw" id="egRede" onclick="event.stopPropagation()">
+        <span class="tit">🔗 Nossos grupos (links de todos)</span><span class="res" id="egResRede"></span>
+        <button class="b" type="button" onclick="event.preventDefault();engAgora('rede')">▶ Mandar agora</button><span class="eng"></span></summary>
+        <div class="corpo"><p class="muted">Post com o link de cada grupo e o nicho dele (🎯 em 👥 Grupos), pra as pessoas migrarem e ficarem em mais de um. Sai direto, com a imagem das amigas.</p>
+          <div class="q"><div class="t"><b>Horários</b><small>Manhã e noite, separados por vírgula</small></div><div class="v"><input id="egRedeH" style="width:160px" placeholder="09:00, 20:00"></div></div></div></details>
 
       <details class="rot"><summary><input type="checkbox" class="sw" id="egAmiga" onclick="event.stopPropagation()">
         <span class="tit">👭 Convide uma amiga</span><span class="res" id="egResAmiga"></span>
@@ -1085,6 +1093,8 @@ async function carregarEng(){
   $('#egConv').checked = !!ENG.convite_ativo; $('#egConvH').value = ENG.convite_hora || '19:30';
   $('#egConvDias').innerHTML = DSEM.map((d, i) => `<label class="chk" style="border:0;padding:4px 10px;border-radius:8px;background:var(--bg)"><input type="checkbox" class="egCd" value="${i}" ${cd.includes(i) ? 'checked' : ''}> ${d}</label>`).join('');
   $('#egBancoDia').value = (ENG.banco_dia || ENG.banco_padrao.dia).join('\n'); $('#egBancoNoite').value = (ENG.banco_noite || ENG.banco_padrao.noite).join('\n');
+  $('#egRede').checked = ENG.rede_ativo !== false; $('#egRedeH').value = (ENG.rede_horas || ['09:00', '20:00']).join(', ');
+  $('#egResRede').innerHTML = ENG.rede_ativo !== false ? 'todo dia · ' + (ENG.rede_horas || []).join(' e ') : '<span class="muted">desligado</span>';
   const ad = ENG.amiga_dias || [], ag2 = ENG.amiga_grupos || [];
   $('#egAmiga').checked = !!ENG.amiga_ativo; $('#egAmigaH').value = ENG.amiga_hora || '12:30';
   $('#egAmigaDias').innerHTML = DSEM.map((d, i) => `<label class="chk" style="border:0;padding:4px 10px;border-radius:8px;background:var(--bg)"><input type="checkbox" class="egAd" value="${i}" ${ad.includes(i) ? 'checked' : ''}> ${d}</label>`).join('');
@@ -1142,6 +1152,7 @@ async function salvarEng(){
     inbox_chips: [...document.querySelectorAll('.egChip:checked')].map(i => i.value),
     monitor_ativo: $('#egMon').checked, monitor_grupos: [...MONSEL], monitor_telegram: $('#egTg').value.split('\n'), monitor_cupons: $('#egMonCup').checked, cupom_validade_h: $('#egCupH').value, aprovar: $('#egAprovar').checked,
     convite_ativo: $('#egConv').checked, convite_hora: $('#egConvH').value, convite_dias: [...document.querySelectorAll('.egCd:checked')].map(i => +i.value),
+    rede_ativo: $('#egRede').checked, rede_horas: $('#egRedeH').value.split(',').map(x => x.trim()).filter(Boolean),
     amiga_ativo: $('#egAmiga').checked, amiga_hora: $('#egAmigaH').value, amiga_dias: [...document.querySelectorAll('.egAd:checked')].map(i => +i.value),
     amiga_grupos: [...document.querySelectorAll('.egAg:checked')].map(i => i.value),
     banco_dia: $('#egBancoDia').value.split('\n'), banco_noite: $('#egBancoNoite').value.split('\n')});
@@ -1215,7 +1226,7 @@ async function carregarDiv(){
   const d = await api('divulgador'); DIV = d;
   try { $('#dvCfg').open = localStorage.dvCfg === '1'; } catch(e){}
   $('#dvAtivo').checked = d.ativo; document.querySelectorAll('input[name=dvModo]').forEach(r => r.checked = r.value === d.modo);
-  $('#dvHor').value = d.horarios.join(', '); $('#dvQtd').value = d.por_rodada; $('#dvCom').value = d.comissao_min; $('#dvComModa').value = d.comissao_min_moda;
+  $('#dvHor').value = d.horarios.join(', '); $('#dvQtd').value = d.por_rodada; $('#dvCom').value = d.comissao_min; $('#dvComModa').value = d.comissao_min_moda; $('#dvSupl').checked = d.liberar_suplementos !== false;
   const ps = {...(d.pisos_padrao || {}), ...(d.pisos || {})};
   $('#dvPisos').innerHTML = (d.nichos || []).filter(n => n !== '👗 Moda' && n !== '📦 Outros').map(n => `<label class="chk" style="border:0;padding:4px 8px;border-radius:8px;background:var(--bg)">${esc(n)} R$ <input class="dvPiso" data-n="${esc(n)}" type="number" min="1" step="0.5" style="width:70px" value="${ps[n] ?? ''}" placeholder="${d.comissao_min}"></label>`).join('');
   $('#dvNota').value = d.nota_min; $('#dvVend').value = d.vendas_min; $('#dvRep').value = d.nao_repetir_dias; $('#dvPromo').checked = d.metade_promo !== false; $('#dvDesc').value = d.desconto_min || 20;
@@ -1227,7 +1238,7 @@ async function carregarDiv(){
 async function salvarDiv(){
   await api('divulgador', {ativo: $('#dvAtivo').checked, modo: (document.querySelector('input[name=dvModo]:checked') || {}).value,
     horarios: $('#dvHor').value.split(',').map(x => x.trim().padStart(5, '0')).filter(Boolean), por_rodada: $('#dvQtd').value,
-    comissao_min: $('#dvCom').value, comissao_min_moda: $('#dvComModa').value, pisos: Object.fromEntries([...document.querySelectorAll('.dvPiso')].filter(i => i.value).map(i => [i.dataset.n, i.value])), nota_min: $('#dvNota').value, vendas_min: $('#dvVend').value, nao_repetir_dias: $('#dvRep').value, metade_promo: $('#dvPromo').checked, desconto_min: $('#dvDesc').value,
+    comissao_min: $('#dvCom').value, comissao_min_moda: $('#dvComModa').value, liberar_suplementos: $('#dvSupl').checked, pisos: Object.fromEntries([...document.querySelectorAll('.dvPiso')].filter(i => i.value).map(i => [i.dataset.n, i.value])), nota_min: $('#dvNota').value, vendas_min: $('#dvVend').value, nao_repetir_dias: $('#dvRep').value, metade_promo: $('#dvPromo').checked, desconto_min: $('#dvDesc').value,
     palavras: $('#dvPal').value.split('\n'), peso_foco: $('#dvPeso').value,
     focos_ativos: [...document.querySelectorAll('.dvFocoAt:checked')].map(i => i.value),
     palavras_foco: Object.fromEntries([...document.querySelectorAll('.dvFocoPal')].map(t => [t.dataset.foco, t.value.split('\n')])),

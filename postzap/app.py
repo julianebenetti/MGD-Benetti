@@ -286,6 +286,9 @@ def agora():
 # ---------------------------------------------------------------- fontes de produtos (só leitura)
 
 def bloqueado(nome):
+    """Suplementos ficavam bloqueados; desde 10Dez26 a Juliane liberou no PostZap (chave no 🤖 Divulgador)."""
+    if get_cfg('liberar_suplementos', '1') == '1':
+        return False
     n = (nome or '').lower()
     return any(b in n for b in BLOQUEADOS)
 
@@ -575,6 +578,10 @@ TEMAS_PRONTOS = {
                     ['camiseta masculina', 'bermuda masculina', 'kit cueca', 'tênis masculino', 'kit barba', 'aparador de pelos',
                      'perfume masculino', 'carteira masculina', 'boné', 'relógio masculino', 'camisa polo', 'kit meia masculina',
                      'mochila masculina', 'presente para homem'], False),
+    '💪 Suplementos': (r'suplement|whey|creatina|pr[eé][- ]?treino|termog[eê]nic|bcaa|glutamina|pasta de amendoim|barra de prote[ií]na|'
+                      r'col[aá]geno|vitamina|multivitam',
+                      ['whey protein', 'creatina', 'pré treino', 'pasta de amendoim', 'barra de proteína', 'multivitamínico',
+                       'coqueteleira'], False),
     '🎣 Pesca e camping': (r'pesca|vara de pesca|molinete|anzol|camping|barraca|lanterna t[aá]tica|canivete|cooler',
                           ['vara de pesca', 'molinete', 'kit pesca', 'barraca camping', 'lanterna tática', 'cooler térmico'], False),
     '🎉 Festa e aniversário': (r'festa|anivers[aá]rio|bal[aã]o|topo de bolo|painel de festa|decora[cç][aã]o de festa|lembrancinha',
@@ -587,7 +594,8 @@ TEMA_PAI_PRONTO = {'➕ Plus Size': '👗 Moda', '✝️ Evangélica': '👗 Mod
                    '👙 Moda íntima': '👗 Moda', '👟 Calçados': '👗 Moda', '👜 Bolsas e acessórios': '👗 Moda',
                    '🏋️ Fitness': '👗 Moda', '🧔 Masculino': '👗 Moda', '🧽 Limpeza da casa': '🏠 Casa e decoração',
                    '🪴 Jardim e plantas': '🏠 Casa e decoração', '🔧 Ferramentas e carro': '🔌 Eletrodomésticos',
-                   '🎉 Festa e aniversário': '🏠 Casa e decoração', '🤰 Gestante e mamãe': '🧸 Infantil'}     # 🎁 Presentes: várias categorias (cor própria)
+                   '🎉 Festa e aniversário': '🏠 Casa e decoração', '🤰 Gestante e mamãe': '🧸 Infantil',
+                   '💪 Suplementos': '💇 Beleza e cabelo'}     # 🎁 Presentes: várias categorias (cor própria)
 FOCOS = list(TEMAS_PRONTOS)          # nomes dos temas prontos (os criados por ela vêm de focos_nomes())
 _REGRAS_FOCO = [(n, v[0]) for n, v in TEMAS_PRONTOS.items()]
 
@@ -2476,6 +2484,7 @@ ENG_PADRAO = {
     'msg_ativo': False, 'msg_hora': '09:30', 'msg_imagem': True,
     'noite_ativo': False, 'noite_hora': '21:00', 'noite_imagem': True,
     'convite_ativo': False, 'convite_dias': [2, 5], 'convite_hora': '19:30',   # convite de pedidos automático (0=seg … 6=dom)
+    'rede_ativo': True, 'rede_horas': ['09:00', '20:00'],   # 🔗 post com os links de todos os grupos (manhã e noite)
     'amiga_ativo': False, 'amiga_dias': [0, 3], 'amiga_hora': '12:30', 'amiga_grupos': [],   # 👭 convide uma amiga (links dos grupos)
     'imagem_ordem': 'gemini,openai',        # quem gera as imagens, em ordem (gemini | openai | pollinations)
     'enquete_hora_modo': 'aleatorio',       # aleatorio: um horário sorteado por dia dentro da janela | fixo: enquete_hora
@@ -3115,6 +3124,36 @@ def rodar_convite_amiga():
     return criar_post_engajamento('aviso', texto_convide_amiga(), dados, '👭 Convide uma amiga')
 
 
+def texto_rede_grupos():
+    """🔗 Post com o link de cada grupo e o nicho dele (pra migrar e estar em mais de um)."""
+    linhas = []
+    for jid, nome in grupos_para_amiga():
+        url = link_convite_grupo(jid)
+        if not url:
+            continue
+        ns = nichos_do_grupo(jid)
+        tema = ' + '.join(re.sub(r'^\W+\s*', '', n) for n in ns) if ns else 'Ofertas gerais'
+        emo = (re.match(r'^(\W+)', ns[0]).group(1).strip() if ns and re.match(r'^(\W+)', ns[0]) else '🛍️')
+        linhas.append(f"{emo} *{tema.upper()}*\n{url}")
+    if not linhas:
+        raise RuntimeError('não consegui o link de nenhum grupo (um chip precisa ser admin e estar conectado)')
+    return ("🚨 *CONHEÇA TODOS OS NOSSOS GRUPOS!* 🔥\n\n"
+            "Cada grupo tem um tipo de achadinho. Entre nos que você mais gosta: *pode estar em mais de um!* 😉\n\n"
+            + '\n\n'.join(linhas) + "\n\n👭 Mande pra uma amiga que vai amar!\n⚠️ Preços e estoques podem mudar a qualquer momento.")
+
+
+def rodar_rede_grupos():
+    import base64
+    dados = {}
+    arq = BASE / 'convite' / 'amiga.jpg'
+    if AMIGA_IA.exists() or arq.exists():
+        MIDIA_DIR.mkdir(exist_ok=True)
+        b64 = MIDIA_DIR / f"rede_{int(time.time())}.b64"
+        b64.write_text(AMIGA_IA.read_text() if AMIGA_IA.exists() else base64.b64encode(arq.read_bytes()).decode())
+        dados = {'midia': str(b64), 'midia_tipo': 'image', 'mimetype': 'image/jpeg'}
+    return criar_post_engajamento('aviso', texto_rede_grupos(), dados, '🔗 Nossos grupos')
+
+
 def rodar_convite_pedidos():
     link = link_pedido()
     if not link:
@@ -3393,6 +3432,9 @@ def agenda_de_hoje():
     if e.get('convite_ativo') and e.get('inbox_ativo'):
         if conv_hoje:
             itens.append(('💌 Convite de pedidos', e.get('convite_hora', '19:30'), True, 'convite'))
+    for i, h in enumerate(e.get('rede_horas') or []):
+        if e.get('rede_ativo'):
+            itens.append(('🔗 Nossos grupos', h, True, f'rede{i}'))
     if e.get('amiga_ativo') and agora().weekday() in (e.get('amiga_dias') or []):
         itens.append(('👭 Convide uma amiga', e.get('amiga_hora', '12:30'), True, 'amiga'))
     out = [{'nome': n, 'hora': h, 'ativo': bool(a), 'feito': bool(get_cfg(f'eng_{k}_{hoje}')), 'tipo': k} for n, h, a, k in itens]
@@ -3445,7 +3487,9 @@ def agenda_engajamento():
                                             (e.get('convite_ativo') and e.get('inbox_ativo') and agora().weekday() in (e.get('convite_dias') or []),
                                              e.get('convite_hora', '19:30'), 'convite', rodar_convite_pedidos),
                                             (e.get('amiga_ativo') and agora().weekday() in (e.get('amiga_dias') or []),
-                                             e.get('amiga_hora', '12:30'), 'amiga', rodar_convite_amiga)):
+                                             e.get('amiga_hora', '12:30'), 'amiga', rodar_convite_amiga),
+                                            *[(e.get('rede_ativo'), h, f'rede{i}', rodar_rede_grupos)
+                                              for i, h in enumerate(e.get('rede_horas') or [])]):
                 marca = f'eng_{nome}_{hoje}'
                 if ativo and hm >= hora and not get_cfg(marca):
                     set_cfg(marca, '1')
@@ -3793,7 +3837,7 @@ class H(BaseHTTPRequestHandler):
                     r['codigo'] = cods.get(r['jid'], '')
                 return self.send_json({'grupos': rows, 'listas': listas(), 'opcoes_nicho': NICHOS + focos_nomes()})
             if p == '/api/divulgador':
-                return self.send_json(dict(divulgador_cfg(), prontos=FOCOS, temas_pai=temas_pai(), nichos=NICHOS, pisos_padrao=PISOS_PADRAO))
+                return self.send_json(dict(divulgador_cfg(), prontos=FOCOS, temas_pai=temas_pai(), nichos=NICHOS, pisos_padrao=PISOS_PADRAO, liberar_suplementos=get_cfg('liberar_suplementos', '1') == '1'))
             if p == '/api/engajamento':
                 with db() as c:
                     pedidos = [dict(r) for r in c.execute('SELECT texto, resultado, quando FROM pedidos_inbox ORDER BY id DESC LIMIT 30')]
@@ -4037,6 +4081,8 @@ class H(BaseHTTPRequestHandler):
                     d[k] = tipo(str(b[k]).replace(',', '.'))
             if 'metade_promo' in b:
                 d['metade_promo'] = bool(b['metade_promo'])
+            if 'liberar_suplementos' in b:
+                set_cfg('liberar_suplementos', '1' if b['liberar_suplementos'] else '0')
             if isinstance(b.get('pisos'), dict):
                 d['pisos'] = {k: max(1.0, min(50.0, float(str(v).replace(',', '.')))) for k, v in b['pisos'].items()
                               if k in NICHOS and str(v).replace(',', '.').replace('.', '', 1).isdigit()}
@@ -4054,7 +4100,7 @@ class H(BaseHTTPRequestHandler):
                                                  'preco': br(n.get('priceMin'))} for n in minerar()]})
         if p == '/api/engajamento':
             e = eng_cfg()
-            for k in ('msg_ativo', 'msg_imagem', 'noite_ativo', 'noite_imagem', 'enquete_ativo', 'aprovar', 'inbox_ativo', 'monitor_ativo', 'convite_ativo', 'amiga_ativo', 'monitor_cupons'):
+            for k in ('msg_ativo', 'msg_imagem', 'noite_ativo', 'noite_imagem', 'enquete_ativo', 'aprovar', 'inbox_ativo', 'monitor_ativo', 'convite_ativo', 'amiga_ativo', 'monitor_cupons', 'rede_ativo'):
                 if k in b:
                     e[k] = bool(b[k])
             if b.get('enquete_hora_modo') in ('aleatorio', 'fixo'):
@@ -4067,6 +4113,8 @@ class H(BaseHTTPRequestHandler):
                 e['enquete_troca_dias'] = max(1, min(14, int(b['enquete_troca_dias'])))
             if str(b.get('cupom_validade_h', '')).isdigit():
                 e['cupom_validade_h'] = max(1, min(72, int(b['cupom_validade_h'])))
+            if isinstance(b.get('rede_horas'), list):
+                e['rede_horas'] = sorted({h for h in b['rede_horas'] if re.fullmatch(r'\d{2}:\d{2}', str(h))})[:4]
             if isinstance(b.get('amiga_dias'), list):
                 e['amiga_dias'] = sorted({int(x) for x in b['amiga_dias'] if str(x).isdigit() and int(x) < 7})
             if isinstance(b.get('amiga_grupos'), list):
@@ -4143,6 +4191,7 @@ class H(BaseHTTPRequestHandler):
         if p == '/api/engajamento/agora':
             fid = (rodar_mensagem_do_dia() if b.get('tipo') == 'msg' else rodar_mensagem_do_dia('noite') if b.get('tipo') == 'noite'
                    else rodar_convite_pedidos() if b.get('tipo') == 'convite' else rodar_convite_amiga() if b.get('tipo') == 'amiga'
+                   else rodar_rede_grupos() if b.get('tipo') == 'rede'
                    else rodar_enquete())
             return self.send_json({'id': fid})
         if p == '/api/status/testar':                # posta um Status de teste (em segundo plano: pode levar minutos)
