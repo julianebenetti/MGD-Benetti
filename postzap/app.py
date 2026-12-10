@@ -1985,9 +1985,23 @@ def aviso_repetido(sit):
     return ' e '.join(partes)
 
 
+LINK_NAO_PRODUTO = re.compile(r'chat\.whatsapp\.com/|wa\.me/|whatsapp\.com/channel|t\.me/|instagram\.com/|tiktok\.com/@|'
+                              r'posts\.[^/]+/zap|/zap/l/', re.I)
+
+
+def limpar_posts_de_convite():
+    """Posts criados a partir de link de convite de grupo (não são produto): saem da aprovação."""
+    with _lock, db() as c:
+        c.execute("UPDATE fila SET status='descartado', erro='link de grupo/convite (não é produto)' WHERE status IN ('rascunho','erro') "
+                  "AND (link LIKE '%chat.whatsapp.com/%' OR texto LIKE '%chat.whatsapp.com/%') AND origem!='aviso'")
+
+
 def _tratar(inst, numero, texto, citado=''):
     conv = conversa_get(numero)
     links = [u.rstrip('.,)') for u in re.findall(r'https?://\S+', texto)]
+    links = [u for u in links if not LINK_NAO_PRODUTO.search(u)]   # convite de grupo, wa.me, Telegram: não é produto
+    if not links and re.search(r'https?://', texto):
+        return                                        # só tinha link de grupo/convite: fica quieto (não vira post)
     if links:                                         # 1 ou vários links = 1 post para cada, montados em sequência
         if len(links) > 1:
             responder(inst, numero, f'⏳ Recebi {len(links)} links. Vou montar um por um — cada post chega com o número dele.')
@@ -3384,6 +3398,10 @@ def grupos_em_uso():
 
 
 def agenda_engajamento():
+    try:
+        limpar_posts_de_convite()
+    except Exception as ex:
+        log.warning(f'Limpeza de convites: {ex}')
     while True:
         try:
             vencer_cupons()
