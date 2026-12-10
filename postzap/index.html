@@ -971,6 +971,11 @@ function renderGrupos(){
       <button class="b" type="button" style="margin-left:auto;padding:3px 8px" onclick="event.preventDefault();nichosGrupo('${esc(g.jid)}')">🎯 ${(g.nichos || []).length ? esc(g.nichos.join(', ')) : 'Todos os nichos'}</button>
       ${(g.nichos || []).length ? `<button class="b" type="button" style="padding:3px 8px" onclick="event.preventDefault();convidarGrupo('${esc(g.jid)}')">📣 Convidar os outros grupos</button>` : ''}</label>`).join('')
     || '<p class="muted">Nenhum grupo. Conecte o WhatsApp e clique em "Buscar grupos".</p>');
+  if (!$('#redeBox')) $('#grupos').insertAdjacentHTML('beforebegin', `<div class="card"><b>📋 Descrição da rede de grupos</b>
+    <small class="muted"> · monta o texto com o link de todos os seus grupos (e o nicho de cada um) pra colar na descrição de cada grupo</small>
+    <div style="margin-top:6px"><button class="b" type="button" onclick="descricaoRede()">📋 Montar descrição</button></div>
+    <div id="redeBox" style="display:none;margin-top:6px"><textarea id="redeTxt" style="min-height:220px"></textarea>
+    <button class="b" type="button" onclick="navigator.clipboard.writeText($('#redeTxt').value);this.textContent='✓ Copiado'">📋 Copiar</button></div></div>`);
   $('#listas').innerHTML = LISTAS.map(l => `<div class="chk"><b style="flex:1">📋 ${esc(l.nome)}</b> <span class="muted">${JSON.parse(l.grupos).length} grupo(s)</span>
     <button class="b" onclick="editarLista(${l.id})">✏️</button><button class="b" onclick="excluirLista(${l.id})">🗑️</button></div>`).join('') || '<p class="muted">Nenhuma lista ainda.</p>';
 }
@@ -983,6 +988,11 @@ async function nichosGrupo(jid){
   NG_JID = jid; dlgNichos.showModal();
 }
 let NG_JID = '';
+async function descricaoRede(){
+  try { const j = await api('grupos/descricao', {});
+    $('#redeTxt').value = j.texto; $('#redeBox').style.display = 'block'; }
+  catch(e){ alert(e.message); }
+}
 async function convidarGrupo(jid){
   const g = GRUPOS.find(x => x.jid === jid);
   if (!confirm(`Mandar AGORA, em todos os outros grupos, o convite com o link do grupo "${g.nome}"? (as pessoas podem ficar nos dois)`)) return;

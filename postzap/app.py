@@ -4321,6 +4321,21 @@ class H(BaseHTTPRequestHandler):
                                 'VALUES (?,?,?,?,?,?,?,?,?)', ('aviso', '', f'📣 Convite: grupo de {tema}'[:80], texto, json.dumps(destinos),
                                                               agora().isoformat(), '{}', 'aprovado', agora().isoformat()))
             return self.send_json({'id': cur.lastrowid, 'grupos': len(destinos), 'texto': texto})
+        if p == '/api/grupos/descricao':             # 📋 texto de descrição com a rede de grupos (pra colar no WhatsApp)
+            linhas = []
+            for jid, nome in grupos_para_amiga():
+                url = link_convite_grupo(jid)
+                if not url:
+                    continue
+                ns = nichos_do_grupo(jid)
+                tema = ' + '.join(n for n in ns) if ns else '🛍️ Ofertas gerais'
+                linhas.append(f"{tema.upper()}\n{url}")
+            texto = ("🚨 *BEM-VINDA AO VEM ECONOMIZAR AGORA!* 🔥\n\n"
+                     "Achadinhos da Shopee com desconto de verdade, todos os dias. 🛍️\n"
+                     "🏷️ Cupons e ofertas relâmpago\n💬 Peça um produto no privado: escreva QUERO + o produto\n\n"
+                     "🚀 *CONHEÇA NOSSOS OUTROS GRUPOS* (pode estar em mais de um!)\n\n" + '\n\n'.join(linhas) +
+                     "\n\n⚠️ Preços, cupons e estoques podem mudar a qualquer momento.")
+            return self.send_json({'texto': texto, 'n': len(linhas)})
         if p == '/api/grupos/nichos':
             ns = [str(x) for x in (b.get('nichos') or []) if str(x) in NICHOS + focos_nomes()]
             with _lock, db() as c:
