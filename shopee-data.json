@@ -1,9 +1,9 @@
 {
-  "updated_at": 1796889929,
-  "updated_at_br": "10/12/2026 04:59",
+  "updated_at": 1796894439,
+  "updated_at_br": "10/12/2026 06:15",
   "period_days": 90,
-  "total_orders": 6676,
-  "total_conversions": 6392,
+  "total_orders": 6675,
+  "total_conversions": 6391,
   "orders": [
     {
       "ID do pedido": "261209E32Q2E5V",
@@ -166877,31 +166877,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "242819530164855",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-11"
-    },
-    {
-      "ID do pedido": "260911QQGTW1M5",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-11 08:45:35",
-      "Sub_id1": "04Set26VEAmacaquinhoplus",
-      "Valor de Compra(R$)": "46.89",
-      "Comissao liquida do afiliado(R$)": "1.78182",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "1.8756",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "1.8756",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Travesseiro Magnético ALTO ORTOPEDICO Massageador Confortável Infravermelho Terapêutico",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "19598106131",
-      "ID da loja": "419742906",
-      "Nome da loja": "MyHome Utilidades",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "242815535138321",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-11"
     }
