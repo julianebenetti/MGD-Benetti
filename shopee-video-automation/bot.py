@@ -3032,6 +3032,9 @@ class Bot:
         current = scheduler.now()
         hour, minute = (int(x) for x in os.getenv('INSIGHTS_HORA', '18:15').split(':'))
         today = current.date().isoformat()
+        # pausado a pedido da Juliane enquanto a conta principal está banida (até 29/12/2026)
+        if today < os.getenv('INSIGHTS_PAUSA_ATE', '2026-12-29'):
+            return
         if current.day % 3 != 1 or (current.hour, current.minute) < (hour, minute) \
                 or self.db.get_meta('lembrete_insights') == today:
             return
