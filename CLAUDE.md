@@ -87,4 +87,7 @@
   O Divulgador minera +2 ofertas por nicho de grupo em cada rodada (não depende de monitor); botão 📣 Convidar os outros grupos
   manda o link do grupo de nicho pros demais (pode ficar nos dois). 🔗 Post "Nossos grupos" com os links de todos sai direto
   2x por dia (09:00 e 20:00, editável em 💬 Engajamento → Pedidos no privado).
+  Mapa (10Dez26): g133=#07, g91=#08, g99=#09, g24=#11, g103=#12, g172=Desapega Campinas/SP (grupo ABERTO da cidade dela,
+  campeão de vendas — continua geral), g142=Desapego Criança Campinas. Plano: #11 → Plus Size (melhor dos #07–#12);
+  #08 → Masculino+Suplementos+Ferramentas; #09 → Infantil+Gestante+Festa; #12 → Casa+Limpeza+Cozinha; #07 geral (comparação).
 - **Black Friday 2026: sexta 27Nov26.** Aquecimento dos grupos começou em 18Nov26 (6 posts/dia por grupo, +2/dia, até 20); em 20Nov26 a Juliane subiu o limite para 30 posts/dia por grupo na reta da Black Friday (decisão dela). Acompanhar as saídas de membros no Histórico.
