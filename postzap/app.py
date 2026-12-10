@@ -497,7 +497,7 @@ def data_tela(valor, hora=False):
 NICHOS = ['🏠 Casa e decoração', '🍳 Cozinha e utensílios', '🔌 Eletrodomésticos', '💇 Beleza e cabelo', '👗 Moda',
           '🧸 Infantil', '🎧 Eletrônicos', '🛋️ Móveis', '🐶 Pet', '📦 Outros']
 _REGRAS_NICHO = [   # a primeira que bate vale (ordem importa: "forma para air fryer" é cozinha, "air fryer" é eletro)
-    ('🐶 Pet', r'\bpet\b|cachorr|gato|ra[cç][aã]o|coleira|arranhador|caminha pet|tapete higi'),
+    ('🐶 Pet', r'\bpets?\b|cachorr|\bc[aã]es\b|\bgat[oa]s?\b|\bra[cç][aã]o\b|coleira|arranhador|caminha pet|tapete higi|petisco'),
     ('🧸 Infantil', r'infantil|beb[eê]|brinquedo|boneca|carrinho de|crian[cç]a|kids|fralda|mamadeira|chupeta|pel[uú]cia'),
     ('💇 Beleza e cabelo', r'escova (secadora|rotativa|alisadora|modeladora)|secador|chapinha|prancha|modelador|cabelo|maquiag|batom|'
                           r'\bbase\b|perfume|skin ?care|s[eé]rum|hidratante|shampoo|condicionador|\bunha|c[ií]lios|depila|barbeador|'
@@ -557,7 +557,7 @@ TEMAS_PRONTOS = {
                               r'piranha de cabelo|tiara',
                               ['bolsa feminina', 'bolsa transversal', 'kit bijuteria', 'relógio feminino', 'óculos de sol feminino',
                                'carteira feminina'], False),
-    '🏋️ Fitness': (r'legging|fitness|academia|treino|top esportivo|macaquinho|cal[cç]a de compress',
+    '🏋️ Fitness': (r'legging|fitness|academia|treino|top esportivo|macaquinho (fitness|academia|esportivo)|cal[cç]a de compress',
                    ['legging', 'conjunto fitness', 'top fitness', 'short fitness', 'legging plus size', 'macaquinho fitness'], False),
     '🎁 Presentes': (r'presente|amigo secreto|lembrancinha|caixa (de )?presente|kit presente',
                     ['kit presente feminino', 'presente para mãe', 'presente amigo secreto', 'kit presente beleza',
@@ -2014,6 +2014,22 @@ LINK_NAO_PRODUTO = re.compile(r'chat\.whatsapp\.com/|wa\.me/|whatsapp\.com/chann
                               r'posts\.[^/]+/zap|/zap/l/', re.I)
 
 
+def reclassificar_pendentes():
+    """Corrige o nicho/temas de posts ainda não enviados depois de ajustar as regras (ex.: "Amarração" virava Pet por causa de "ração")."""
+    with db() as c:
+        rows = c.execute("SELECT id, produto, dados FROM fila WHERE status IN ('rascunho','aprovado','erro') AND origem!='aviso'").fetchall()
+    for r in rows:
+        try:
+            d = json.loads(r['dados'] or '{}')
+        except ValueError:
+            continue
+        novo_n, novos_f = classificar_nicho(r['produto'], d.get('palavra', '')), classificar_focos(r['produto'], d.get('palavra', ''))
+        if (d.get('nicho') and d['nicho'] != novo_n and not d.get('nicho_manual')) or (d.get('focos') is not None and d.get('focos') != novos_f):
+            d['nicho'], d['focos'] = novo_n, novos_f
+            with _lock, db() as c:
+                c.execute('UPDATE fila SET dados=? WHERE id=?', (json.dumps(d, ensure_ascii=False), r['id']))
+
+
 def limpar_posts_de_convite():
     """Posts criados a partir de link de convite de grupo (não são produto): saem da aprovação."""
     with _lock, db() as c:
@@ -2174,7 +2190,7 @@ def _tratar(inst, numero, texto, citado=''):
         alvo = next((n for n in NICHOS if resto.strip() and normalizar(resto) in normalizar(n)), None)
         if not alvo:
             return responder(inst, numero, '🗂️ Nichos: ' + ', '.join(NICHOS) + '. Ex.: *8 cozinha*', fid=fid)
-        regravar(item, nicho=alvo)
+        regravar(item, nicho=alvo, nicho_manual=True)
         return responder(inst, numero, f'🗂️ Post #{fid} agora é do nicho {alvo}.', fid=fid)
     if cmd == '9':
         if resto.strip() == '0':
@@ -3471,8 +3487,9 @@ def grupos_em_uso():
 def agenda_engajamento():
     try:
         limpar_posts_de_convite()
+        reclassificar_pendentes()
     except Exception as ex:
-        log.warning(f'Limpeza de convites: {ex}')
+        log.warning(f'Limpeza/reclassificação: {ex}')
     while True:
         try:
             vencer_cupons()
@@ -4279,7 +4296,7 @@ class H(BaseHTTPRequestHandler):
             it = item_fila(b['id'])
             if it and b.get('nicho') in NICHOS:
                 dados = json.loads(it.get('dados') or '{}')
-                dados['nicho'] = b['nicho']
+                dados['nicho'], dados['nicho_manual'] = b['nicho'], True
                 with _lock, db() as c:
                     c.execute('UPDATE fila SET dados=? WHERE id=?', (json.dumps(dados), b['id']))
             return self.send_json({'ok': True})
