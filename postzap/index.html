@@ -931,7 +931,7 @@ function desenharGruposHist(){
   const barra = g => `<span style="display:inline-block;height:10px;border-radius:5px;width:${g.total / totMax * 90}px;background:hsla(150,60%,45%,.8)"></span>`;
   const rs = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
   let t = `<tr><th class="fixa">Grupo</th><th class="n">Posts ${nomeMes(HIST.mes)}</th><th></th><th class="n">🛒 Vendas</th><th class="n">💰 Comissão</th><th class="n" title="membros hoje">👥 Membros</th><th class="n">➕ Entraram</th><th class="n">➖ Saíram</th>` + cols.map(c => `<th class="n">${c.nome}</th>`).join('') + '</tr>';
-  t += HIST.grupos.map(g => `<tr><td class="fixa">${esc(g.nome)}</td><td class="n"><b>${g.total}</b></td><td>${barra(g)}</td><td class="n">${g.vendas || '·'}</td><td class="n">${g.comissao ? rs(g.comissao) : '·'}</td>
+  t += HIST.grupos.map(g => `<tr><td class="fixa" title="Sub ID postzap-${esc(g.codigo || '')}">${esc(g.nome)}${g.codigo ? ' <small class="muted">' + esc(g.codigo) + '</small>' : ''}</td><td class="n"><b>${g.total}</b></td><td>${barra(g)}</td><td class="n">${g.vendas || '·'}</td><td class="n">${g.comissao ? rs(g.comissao) : '·'}</td>
       <td class="n">${g.membros.total ?? '·'}</td><td class="n" style="color:#16a34a">${g.membros.entradas ? '+' + g.membros.entradas : '·'}</td>
       <td class="n" style="color:#dc2626;${g.membros.total && g.membros.saidas / g.membros.total > .05 ? 'font-weight:700' : ''}">${g.membros.saidas ? '−' + g.membros.saidas : '·'}</td>` + cols.map(c => {
       const n = c.dias.reduce((s, d) => s + (g.dias[d] || 0), 0), cheio = c.lim && n >= c.lim;
@@ -957,7 +957,7 @@ async function acao(a, id){ await api('fila/' + a, {id}); carregarFila(); }
 async function pausar(v){ await api('pausar', {pausado:v}); carregarFila(); }
 
 async function carregarGrupos(){
-  const j = await api('grupos'); GRUPOS = j.grupos; LISTAS = j.listas; renderGrupos();
+  const j = await api('grupos'); GRUPOS = j.grupos; LISTAS = j.listas; window.OPN = j.opcoes_nicho; renderGrupos();
 }
 function renderGrupos(){
   const q = ($('#gbusca').value || '').toLowerCase(), soAdm = $('#gadmin').checked;
@@ -967,10 +967,24 @@ function renderGrupos(){
   $('#grupos').innerHTML = (semInfo && GRUPOS.length ? '<p class="warn">Ainda não sei em quais grupos os chips são admin: clique em "Buscar grupos" de novo.</p>' : '') +
     (lista.map(g => g.fila ? `<div class="chk">📥 <b>${esc(g.nome)}</b> <span class="tag">grupo de comandos</span>
       <span class="muted">· mande os links aqui · nunca recebe postagens</span></div>` : `<label class="chk"><input type="checkbox" ${g.ativo?'checked':''} onchange="ativar('${esc(g.jid)}',this.checked)"> ${esc(g.nome)}
-      ${g.admin == 1 ? '<span class="tag">admin</span>' : ''} <span class="muted">· ${g.hoje} post(s) hoje · chips: ${(g.chips||[]).map(c => esc(c.chip) + (c.admin == 1 ? '👑' : '')).join(', ') || 'nenhum'}</span></label>`).join('')
+      ${g.admin == 1 ? '<span class="tag">admin</span>' : ''} <span class="muted">${g.codigo ? '· Sub ID postzap-' + esc(g.codigo) + ' ' : ''}· ${g.hoje} post(s) hoje · chips: ${(g.chips||[]).map(c => esc(c.chip) + (c.admin == 1 ? '👑' : '')).join(', ') || 'nenhum'}</span>
+      <button class="b" type="button" style="margin-left:auto;padding:3px 8px" onclick="event.preventDefault();nichosGrupo('${esc(g.jid)}')">🎯 ${(g.nichos || []).length ? esc(g.nichos.join(', ')) : 'Todos os nichos'}</button></label>`).join('')
     || '<p class="muted">Nenhum grupo. Conecte o WhatsApp e clique em "Buscar grupos".</p>');
   $('#listas').innerHTML = LISTAS.map(l => `<div class="chk"><b style="flex:1">📋 ${esc(l.nome)}</b> <span class="muted">${JSON.parse(l.grupos).length} grupo(s)</span>
     <button class="b" onclick="editarLista(${l.id})">✏️</button><button class="b" onclick="excluirLista(${l.id})">🗑️</button></div>`).join('') || '<p class="muted">Nenhuma lista ainda.</p>';
+}
+async function nichosGrupo(jid){
+  const g = GRUPOS.find(x => x.jid === jid); const sel = g.nichos || [];
+  const ops = (window.OPN || []);
+  $('#ngTit').textContent = '🎯 Nichos do grupo ' + g.nome;
+  $('#ngLista').innerHTML = '<p class="muted">Marque só os nichos que esse grupo deve receber. Nenhum marcado = recebe tudo. Bom dia, enquete e convites vão sempre.</p>' +
+    ops.map(o => `<label class="chk" style="display:block"><input type="checkbox" class="ngOp" value="${esc(o)}" ${sel.includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('');
+  NG_JID = jid; dlgNichos.showModal();
+}
+let NG_JID = '';
+async function salvarNichosGrupo(){
+  await api('grupos/nichos', {jid: NG_JID, nichos: [...document.querySelectorAll('.ngOp:checked')].map(i => i.value)});
+  dlgNichos.close(); carregarGrupos();
 }
 function editarLista(id){
   const l = LISTAS.find(x => x.id === id) || {nome:'', grupos:'[]'}; const sel = JSON.parse(l.grupos);
@@ -1322,5 +1336,7 @@ async function desconectar(instancia){ if (confirm('Desconectar o chip ' + insta
 
 iniciar();
 </script>
+<dialog id="dlgNichos"><div style="padding:16px"><b id="ngTit">🎯 Nichos do grupo</b><div id="ngLista" style="max-height:60vh;overflow:auto;margin:8px 0"></div>
+<div class="row" style="gap:8px"><button class="b p" onclick="salvarNichosGrupo()">💾 Salvar</button><button class="b" onclick="dlgNichos.close()">Cancelar</button></div></div></dialog>
 </body>
 </html>

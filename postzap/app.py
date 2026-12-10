@@ -196,7 +196,7 @@ def init_db():
         c.executescript(SCHEMA)
         for tab, col in (('envios', 'instancia TEXT'), ('fila', 'dados TEXT'), ('fila', 'pedido_por TEXT'),
                          ('fila', 'pedido_inst TEXT'), ('grupo_chips', 'admin INTEGER'), ('grupos', 'admin INTEGER'),
-                         ('envios', 'msg_id TEXT'), ('envios', 'wa_status TEXT')):
+                         ('envios', 'msg_id TEXT'), ('envios', 'wa_status TEXT'), ('grupos', 'nichos TEXT')):
             if col.split()[0] not in {r[1] for r in c.execute(f'PRAGMA table_info({tab})')}:
                 c.execute(f'ALTER TABLE {tab} ADD COLUMN {col}')
 
@@ -1332,9 +1332,10 @@ def historico(periodo='7', mes=''):
     prox = date(a + (m == 12), m % 12 + 1, 1)
     dias = [(date(a, m, 1) + timedelta(days=i)) for i in range((prox - date(a, m, 1)).days)]
     r = ritmo()
+    cods_g = codigos_grupos()
     grupos = sorted([{'jid': j, 'nome': nomes.get(j, j), 'dias': d, 'total': sum(d.values()),
                       'vendas': vend.get(j, (0, 0))[0], 'comissao': round(vend.get(j, (0, 0))[1], 2),
-                      'membros': memb.get(j, {}), 'membros_dia': memb_dia.get(j, {})} for j, d in cont.items()],
+                      'membros': memb.get(j, {}), 'membros_dia': memb_dia.get(j, {}), 'codigo': cods_g.get(j, '')} for j, d in cont.items()],
                     key=lambda g: -g['total'])
     return {'posts': posts, 'inicio': ini.isoformat(), 'mes': mes, 'meses': sorted(set(meses + [hoje.strftime('%Y-%m')])),
             'dias': [d.isoformat() for d in dias], 'limites': {d.isoformat(): limite_em(d, r) for d in dias}, 'grupos': grupos,
@@ -1357,6 +1358,23 @@ def proxima_saida():
         if t <= agora():
             t += timedelta(days=1)
     return t
+
+
+def nichos_do_grupo(jid):
+    """🎯 Nichos que o grupo recebe (vazio = todos)."""
+    with db() as c:
+        r = c.execute('SELECT nichos FROM grupos WHERE jid=?', (jid,)).fetchone()
+    try:
+        return json.loads(r[0]) if r and r[0] else []
+    except ValueError:
+        return []
+
+
+def aceita_no_grupo(item, nichos_g):
+    """Grupo de nicho só recebe ofertas do nicho/tema dele; avisos e engajamento vão pra todos."""
+    if not nichos_g or item['origem'] == 'aviso':
+        return True
+    return nicho_do_item(item) in nichos_g or bool(set(focos_do_item(item)) & set(nichos_g))
 
 
 def proximos_itens():
@@ -1484,7 +1502,8 @@ def processar_fila():
             nome = (c.execute('SELECT nome FROM grupos WHERE jid=?', (jid,)).fetchone() or [jid])[0]
         inst = sortear_chip(jid, anterior)     # o mesmo chip manda a rajada inteira neste grupo
         enviou = False
-        for it in [x for x in itens if jid in x['_grupos']]:
+        nichos_g = nichos_do_grupo(jid)
+        for it in [x for x in itens if jid in x['_grupos'] and aceita_no_grupo(x, nichos_g)]:
             with db() as c:
                 if c.execute('SELECT 1 FROM envios WHERE fila_id=? AND jid=? AND ok=1', (it['id'], jid)).fetchone():
                     continue
@@ -3708,7 +3727,11 @@ class H(BaseHTTPRequestHandler):
                         r['fila'] = e_grupo_fila(r['nome'])
                         r['chips'] = [{'chip': x[0], 'admin': x[1]} for x in
                                       c.execute('SELECT instancia, admin FROM grupo_chips WHERE jid=?', (r['jid'],))]
-                return self.send_json({'grupos': rows, 'listas': listas()})
+                        r['nichos'] = json.loads(r.get('nichos') or '[]') if (r.get('nichos') or '').startswith('[') else []
+                cods = codigos_grupos()
+                for r in rows:
+                    r['codigo'] = cods.get(r['jid'], '')
+                return self.send_json({'grupos': rows, 'listas': listas(), 'opcoes_nicho': NICHOS + focos_nomes()})
             if p == '/api/divulgador':
                 return self.send_json(dict(divulgador_cfg(), prontos=FOCOS, temas_pai=temas_pai(), nichos=NICHOS, pisos_padrao=PISOS_PADRAO))
             if p == '/api/engajamento':
@@ -4220,6 +4243,11 @@ class H(BaseHTTPRequestHandler):
             return self.send_json({'ok': True})
         if p == '/api/fila/foto_pinterest_status':
             return self.send_json({'st': get_cfg(f"pin_{int(b.get('id') or 0)}")})
+        if p == '/api/grupos/nichos':
+            ns = [str(x) for x in (b.get('nichos') or []) if str(x) in NICHOS + focos_nomes()]
+            with _lock, db() as c:
+                c.execute('UPDATE grupos SET nichos=? WHERE jid=?', (json.dumps(ns, ensure_ascii=False), str(b.get('jid') or '')))
+            return self.send_json({'ok': True})
         if p == '/api/fila/repostar':
             fid = repostar(int(b.get('id') or 0))
             if not fid:
