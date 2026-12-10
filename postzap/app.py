@@ -64,6 +64,7 @@ CFG = {
     'repetir_dias': int(os.getenv('NAO_REPETIR_DIAS', '7')),
     'comissao_min': float(os.getenv('COMISSAO_MIN', '9')),
     'url_publica': os.getenv('URL_PUBLICA', 'https://posts.descontoirresistivel.com.br/zap').rstrip('/'),
+    'ml_afiliado': os.getenv('ML_AFILIADO', '').strip().lstrip('?&'),   # ex.: matt_word=SEUUSUARIO&matt_tool=12345678
     'titulo_previa': os.getenv('TITULO_PREVIA', '@descontoirresistivel'),
     'sub_id': os.getenv('SUB_ID', 'postzap'),
     'amazon_tag': os.getenv('AMAZON_TAG', '').strip(),
@@ -573,7 +574,7 @@ TEMAS_PRONTOS = {
                            ['vaso para plantas', 'kit jardinagem', 'mangueira jardim', 'planta artificial', 'suporte para plantas'], False),
     '🧳 Viagem': (r'mala de viagem|\bmala\b|necessaire|organizador de mala|travesseiro de pesco[cç]o|viagem',
                  ['mala de viagem', 'kit organizador de mala', 'necessaire', 'travesseiro de pescoço'], False),
-    '🧔 Masculino': (r'masculin|\bhomem\b|cueca|barba|camisa polo|bermuda|aparador de pelos|perfume masculino|carteira masculina|'
+    '🧔 Masculino': (r'masculin|\bhomem\b|cueca|barba|camisa polo|bermuda masculina|aparador de pelos|perfume masculino|carteira masculina|'
                     r'cinto masculino|bon[eé]|meia masculina|relógio masculino',
                     ['camiseta masculina', 'bermuda masculina', 'kit cueca', 'tênis masculino', 'kit barba', 'aparador de pelos',
                      'perfume masculino', 'carteira masculina', 'boné', 'relógio masculino', 'camisa polo', 'kit meia masculina',
@@ -621,6 +622,8 @@ def classificar_focos(produto, dica=''):
                 achados.append(f)
     except Exception:
         pass
+    if re.search(r'feminin|\bmulher', t) and not re.search(r'masculin|\bhomem', t):
+        achados = [f for f in achados if f != '🧔 Masculino']   # produto feminino nunca é masculino
     return achados
 
 
@@ -687,6 +690,10 @@ def preparar(p):
                           'Confira as chaves da Shopee antes de aprovar.')
     if link and loja_do_link(link) == 'Amazon':
         link, aviso = converter_amazon(link)
+        if aviso:
+            avisos.append(aviso)
+    elif link and loja_do_link(link) == 'Mercado Livre':
+        link, aviso = converter_ml(link)
         if aviso:
             avisos.append(aviso)
     p['link_afiliado'] = link
@@ -808,6 +815,26 @@ def link_shopee_do_grupo(item, gid):
 
 
 _links_grupo = {}
+
+
+def converter_ml(url):
+    """Mercado Livre: abre o link (meli.la de outra pessoa), tira o código de afiliado DELA e põe o SEU (ML_AFILIADO no .env)."""
+    if not CFG['ml_afiliado']:
+        return url, ('⚠️ Mercado Livre: link NÃO convertido (falta ML_AFILIADO no .env). Esse link ainda é de quem postou — '
+                     'não aprove até configurar.')
+    final = url
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            final = r.geturl()
+    except Exception as e:
+        return url, f'⚠️ Mercado Livre: não consegui abrir o link ({str(e)[:60]}). Link NÃO convertido.'
+    u = urllib.parse.urlparse(final)
+    if 'mercadoli' not in u.netloc:
+        return url, '⚠️ Mercado Livre: não reconheci o produto. Link NÃO convertido.'
+    q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query) if not k.startswith(('matt_', 'tracking', 'ref', 'forceInApp'))]
+    q += urllib.parse.parse_qsl(CFG['ml_afiliado'])
+    return urllib.parse.urlunparse(u._replace(query=urllib.parse.urlencode(q), fragment='')), ''
 
 
 def converter_amazon(url):
@@ -3340,6 +3367,33 @@ def processar_achado(texto, fonte, midia=None):
             ids = ''
         if ids:
             achados.append(ids)
+    if CFG['ml_afiliado']:                       # Mercado Livre: com o SEU código de afiliado (ML_AFILIADO)
+        for url in [u for u in links if loja_do_link(u) == 'Mercado Livre'][:2]:
+            try:
+                p = ler_link(url)
+                p['link'] = url
+                p = preparar(dict(p, origem='monitor'))
+                if any('NÃO convertido' in a for a in p.get('avisos', [])) or not p.get('produto'):
+                    continue
+                chave = p.get('chave') or url
+                with _lock, db() as c:
+                    if c.execute('SELECT 1 FROM monitor_vistos WHERE chave=?', (chave,)).fetchone():
+                        continue
+                    c.execute('INSERT INTO monitor_vistos VALUES (?,?)', (chave, agora().isoformat()))
+                    cupom = cupom_do_texto(texto)
+                    if cupom:
+                        p['cupom'] = cupom
+                    cur = c.execute('INSERT INTO fila (origem, chave, produto, preco, link, texto, grupos, criado_em, dados, pedido_por, '
+                                    'pedido_inst) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                                    ('monitor', chave, p['produto'][:120], p.get('preco'), p['link'], montar_texto(p),
+                                     json.dumps(grupos_ativos()), agora().isoformat(), json.dumps(p), jid_fila, inst_fila))
+                    fid = cur.lastrowid
+                stat_monitor(fonte, achados=1)
+                mostrar_previa(inst_fila, jid_fila, fid)
+                responder(inst_fila, jid_fila, f"🔭 *Achado #{fid}* (Mercado Livre) em {fonte} · com o SEU link\n\n{MENU_CURTO}", fid=fid)
+                achados.append(chave)
+            except Exception as e:
+                log.warning(f'Monitor ML: {e}')
     pelo_nome = False
     if not achados and CUPOM_RE.search(texto):
         ids = produto_pelo_nome(texto)

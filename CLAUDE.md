@@ -87,6 +87,8 @@
   O Divulgador minera +2 ofertas por nicho de grupo em cada rodada (não depende de monitor); botão 📣 Convidar os outros grupos
   manda o link do grupo de nicho pros demais (pode ficar nos dois). 🔗 Post "Nossos grupos" com os links de todos sai direto
   2x por dia (09:00 e 20:00, editável em 💬 Engajamento → Pedidos no privado).
+  Mercado Livre (10Dez26): links meli.la (dela ou do monitor) são abertos, o código de afiliado de quem postou sai e entra
+  o dela (ML_AFILIADO=matt_word=...&matt_tool=... no .env); sem ML_AFILIADO o post avisa "NÃO convertido" e o monitor ignora ML.
   Mapa (10Dez26): g133=#07, g91=#08, g99=#09, g24=#11, g103=#12, g172=Desapega Campinas/SP (grupo ABERTO da cidade dela,
   campeão de vendas — continua geral), g142=Desapego Criança Campinas. Plano: #11 → Plus Size (melhor dos #07–#12);
   #08 → Masculino+Suplementos+Ferramentas; #09 → Infantil+Gestante+Festa; #12 → Casa+Limpeza+Cozinha; #07 geral (comparação).
