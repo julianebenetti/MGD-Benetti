@@ -1,6 +1,6 @@
 {
-  "updated_at": 1796977526,
-  "updated_at_br": "11/12/2026 05:19",
+  "updated_at": 1796981882,
+  "updated_at_br": "11/12/2026 06:32",
   "period_days": 90,
   "total_orders": 6701,
   "total_conversions": 6412,
@@ -34207,7 +34207,7 @@
     },
     {
       "ID do pedido": "261129GY8CYFES",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-28 16:42:03",
       "Sub_id1": "",
       "Valor de Compra(R$)": "38.91",
@@ -34219,7 +34219,7 @@
       "Comissao total do pedido(R$)": "1.1673",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "CALÇA PANTACOURT FEMININA TECIDO DUNA PREMIUM",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58221327467",
       "ID da loja": "1872454613",
       "Nome da loja": "Solara Modas.",
@@ -34227,7 +34227,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249583323863081",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-28"
     },
     {
