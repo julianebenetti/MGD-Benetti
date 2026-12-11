@@ -739,8 +739,14 @@ def ler_link(url):
         raise ValueError('Cole o link completo, começando com https://')
     info = {'origem': 'manual', 'link': url.strip(), 'produto': '', 'imagem': '', 'preco': '', 'avisos': []}
     final, pagina = url, ''
+    ler = url
+    if loja_do_link(url) == 'Mercado Livre':     # vitrine/meli.la → lê a página do próprio produto
+        try:
+            ler = ml_produto_url(url)
+        except Exception:
+            pass
     try:
-        req = urllib.request.Request(url, headers={
+        req = urllib.request.Request(ler, headers={
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
                           'Chrome/126.0 Safari/537.36', 'Accept-Language': 'pt-BR,pt;q=0.9'})
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -817,24 +823,40 @@ def link_shopee_do_grupo(item, gid):
 _links_grupo = {}
 
 
+ML_PRODUTO_RE = re.compile(r'https?://(?:www\.|produto\.)?mercadoli(?:vre|bre)\.com\.br/[^"\'\s<>\\]*?(?:MLB-?\d{6,}|/p/MLB\d+)[^"\'\s<>\\#]*', re.I)
+
+
+def ml_produto_url(url):
+    """meli.la / vitrine /social/<afiliado> → endereço do PRODUTO no Mercado Livre (sem código de ninguém)."""
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0',
+                                               'Accept-Language': 'pt-BR,pt;q=0.9'})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        final = r.geturl()
+        pagina = r.read(1_500_000).decode('utf-8', 'ignore') if '/social/' in final else ''
+    if '/social/' in final:                      # vitrine de afiliado: o produto está dentro da página
+        m = ML_PRODUTO_RE.search(pagina.replace('\\u002F', '/').replace('\\/', '/'))
+        if not m:
+            raise ValueError('não achei o produto dentro da vitrine do Mercado Livre')
+        final = m.group(0)
+    u = urllib.parse.urlparse(final)
+    q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query) if not k.startswith(('matt_', 'tracking', 'ref', 'forceInApp', 'pdp_filters'))]
+    return urllib.parse.urlunparse(u._replace(query=urllib.parse.urlencode(q), fragment=''))
+
+
 def converter_ml(url):
-    """Mercado Livre: abre o link (meli.la de outra pessoa), tira o código de afiliado DELA e põe o SEU (ML_AFILIADO no .env)."""
+    """Mercado Livre: tira o código de afiliado de quem postou e põe o SEU (ML_AFILIADO no .env)."""
     if not CFG['ml_afiliado']:
         return url, ('⚠️ Mercado Livre: link NÃO convertido (falta ML_AFILIADO no .env). Esse link ainda é de quem postou — '
                      'não aprove até configurar.')
-    final = url
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            final = r.geturl()
+        prod = ml_produto_url(url)
     except Exception as e:
-        return url, f'⚠️ Mercado Livre: não consegui abrir o link ({str(e)[:60]}). Link NÃO convertido.'
-    u = urllib.parse.urlparse(final)
+        return url, f'⚠️ Mercado Livre: não consegui abrir o produto ({str(e)[:70]}). Link NÃO convertido.'
+    u = urllib.parse.urlparse(prod)
     if 'mercadoli' not in u.netloc:
         return url, '⚠️ Mercado Livre: não reconheci o produto. Link NÃO convertido.'
-    q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query) if not k.startswith(('matt_', 'tracking', 'ref', 'forceInApp'))]
-    q += urllib.parse.parse_qsl(CFG['ml_afiliado'])
-    return urllib.parse.urlunparse(u._replace(query=urllib.parse.urlencode(q), fragment='')), ''
+    q = urllib.parse.parse_qsl(u.query) + urllib.parse.parse_qsl(CFG['ml_afiliado'])
+    return urllib.parse.urlunparse(u._replace(query=urllib.parse.urlencode(q))), ''
 
 
 def converter_amazon(url):
