@@ -1,6 +1,6 @@
 {
-  "updated_at": 1796981882,
-  "updated_at_br": "11/12/2026 06:32",
+  "updated_at": 1796986410,
+  "updated_at_br": "11/12/2026 07:47",
   "period_days": 90,
   "total_orders": 6701,
   "total_conversions": 6412,
@@ -5207,7 +5207,7 @@
     },
     {
       "ID do pedido": "261208CBNANWNR",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-08 10:27:23",
       "Sub_id1": "08Dez26VEAregatagolaboba",
       "Valor de Compra(R$)": "12.5",
@@ -5219,7 +5219,7 @@
       "Comissao total do pedido(R$)": "0.375",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "azevinho artificial 1 amarrado com 5 unidades",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23794437091",
       "ID da loja": "1592360421",
       "Nome da loja": "XING XING 2025 LTDA",
@@ -5227,7 +5227,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250424843867842",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-08"
     },
     {
@@ -11782,7 +11782,7 @@
     },
     {
       "ID do pedido": "2612065V1VFR60",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-05 20:32:06",
       "Sub_id1": "",
       "Valor de Compra(R$)": "21.89",
@@ -11794,7 +11794,7 @@
       "Comissao total do pedido(R$)": "0.98505",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Interruptor Duplo simples com tomada 10A Branco Finesse+ B.lux",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23593060431",
       "ID da loja": "427009450",
       "Nome da loja": "KSL Construções",
@@ -11802,7 +11802,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250201926892026",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-05"
     },
     {
@@ -14132,7 +14132,7 @@
     },
     {
       "ID do pedido": "2612053W8EX32H",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-05 01:48:22",
       "Sub_id1": "",
       "Valor de Compra(R$)": "46.9",
@@ -14144,7 +14144,7 @@
       "Comissao total do pedido(R$)": "3.0954",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Tenis Feminino Escolar Academia Original FREEDOM Corrida Caminhada Lançamento CINZA PINK",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18299388291",
       "ID da loja": "387523771",
       "Nome da loja": "Cirandinha Shoes",
@@ -14152,7 +14152,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250134501820323",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-05"
     },
     {
