@@ -174,6 +174,7 @@ CREATE TABLE IF NOT EXISTS pedidos_inbox (       -- o que as pessoas pedem no pr
     id INTEGER PRIMARY KEY AUTOINCREMENT, numero TEXT, texto TEXT, resultado TEXT, quando TEXT
 );
 CREATE TABLE IF NOT EXISTS membros (dia TEXT, jid TEXT, entradas INTEGER DEFAULT 0, saidas INTEGER DEFAULT 0, total INTEGER, PRIMARY KEY (dia, jid));
+CREATE TABLE IF NOT EXISTS membros_eventos (id INTEGER PRIMARY KEY AUTOINCREMENT, quando TEXT, jid TEXT, numero TEXT, acao TEXT, origem TEXT);
 CREATE TABLE IF NOT EXISTS monitor_vistos (chave TEXT PRIMARY KEY, quando TEXT);
 CREATE TABLE IF NOT EXISTS vendas (             -- vendas da Shopee ligadas ao post/grupo pelos Sub IDs (postzap-origem-data-gN)
     chave TEXT PRIMARY KEY, fila_id INTEGER, jid TEXT, item TEXT, produto TEXT, valor REAL, comissao REAL, status TEXT,
@@ -1806,17 +1807,92 @@ def regravar(item, **mud):
     return texto
 
 
+def resumo_membros(dias=7, tipo='', jid=''):
+    """👥 Painel de membros: total, maior/menor grupo, quem ganhou/perdeu no período e a lista de eventos."""
+    ini = (agora() - timedelta(days=int(dias))).isoformat()
+    meus = {j: n for j, n in _grupos_admin() if j not in set(eng_cfg().get('monitor_grupos') or [])}
+    with db() as c:
+        totais = {r[0]: r[1] for r in c.execute("SELECT m.jid, m.total FROM membros m WHERE m.total IS NOT NULL AND m.dia=(SELECT MAX(dia) "
+                                                 "FROM membros WHERE jid=m.jid AND total IS NOT NULL)") if r[0] in meus}
+        mov = {r[0]: (r[1] or 0, r[2] or 0) for r in c.execute(
+            "SELECT jid, SUM(entradas), SUM(saidas) FROM membros WHERE dia>=? GROUP BY jid", (ini[:10],)) if r[0] in meus}
+        q = 'SELECT quando, jid, numero, acao, origem FROM membros_eventos WHERE quando>=?'
+        args = [ini]
+        if tipo:
+            q, args = q + ' AND acao=?', args + [tipo]
+        if jid:
+            q, args = q + ' AND jid=?', args + [jid]
+        eventos = [dict(r) for r in c.execute(q + ' ORDER BY id DESC LIMIT 300', args)]
+    for e in eventos:
+        e['grupo'] = meus.get(e['jid'], e['jid'])
+        e['numero'] = ('+' + e['numero'][:-4] + '····') if len(e['numero'] or '') > 6 else e['numero']   # não mostra o número inteiro
+    grupos = sorted([{'jid': j, 'nome': meus[j], 'total': totais.get(j), 'entradas': mov.get(j, (0, 0))[0],
+                      'saidas': mov.get(j, (0, 0))[1]} for j in meus if j in totais or j in mov], key=lambda g: -(g['total'] or 0))
+    com_total = [g for g in grupos if g['total']]
+    saldo = lambda g: g['entradas'] - g['saidas']
+    return {'total': sum(g['total'] or 0 for g in grupos), 'grupos': grupos,
+            'maior': com_total[0] if com_total else None, 'menor': com_total[-1] if com_total else None,
+            'ganhou': max(grupos, key=saldo) if grupos else None, 'perdeu': min(grupos, key=saldo) if grupos else None,
+            'eventos': eventos, 'sobreposicao': get_json('sobreposicao', {})}
+
+
+def calcular_sobreposicao():
+    """🔍 Quem está em mais de um grupo seu (sem contar chips e admins)."""
+    monit = set(eng_cfg().get('monitor_grupos') or []) | grupos_fila()
+    meus = {j: n for j, n in _grupos_admin() if j not in monit}
+    chips_num = {digitos(get_cfg(f'numero_{i}') or '')[-11:] for i in instancias()} - {''}
+    pessoas, por_grupo = {}, {}
+    for inst in instancias():
+        if estado_chip(inst) != 'open':
+            continue
+        try:
+            lista = evo('GET', f"/group/fetchAllGroups/{inst}?getParticipants=true", timeout=240) or []
+        except Exception:
+            continue
+        for g in lista:
+            if g.get('id') not in meus or g['id'] in por_grupo:
+                continue
+            por_grupo[g['id']] = 0
+            for pt in g.get('participants') or []:
+                if pt.get('admin'):
+                    continue
+                num = digitos((pt.get('phoneNumber') or pt.get('id') or '').split('@')[0])[-11:]
+                if not num or num in chips_num:
+                    continue
+                pessoas.setdefault(num, set()).add(g['id'])
+                por_grupo[g['id']] += 1
+    dist = {}
+    for gs in pessoas.values():
+        dist[len(gs)] = dist.get(len(gs), 0) + 1
+    em_outros = {j: sum(1 for gs in pessoas.values() if j in gs and len(gs) > 1) for j in por_grupo}
+    res = {'quando': agora().isoformat(), 'pessoas': len(pessoas), 'distribuicao': {str(k): v for k, v in sorted(dist.items())},
+           'grupos': [{'nome': meus[j], 'membros': por_grupo[j], 'em_outros': em_outros[j]} for j in por_grupo]}
+    set_cfg('sobreposicao', json.dumps(res, ensure_ascii=False))
+    return res
+
+
 def registrar_membros(inst, data):
     """Conta entradas e saídas por grupo por dia. Vários chips no mesmo grupo recebem o mesmo aviso: só um conta."""
     jid = data.get('id') or data.get('groupJid') or ''
     acao = str(data.get('action') or '').lower()
     pessoas = data.get('participants') or []
-    if not jid.endswith('@g.us') or acao not in ('add', 'remove') or not pessoas:
+    if not jid.endswith('@g.us') or acao not in ('add', 'remove', 'promote', 'demote') or not pessoas:
         return
     with _lock, db() as c:
         chips = [r[0] for r in c.execute('SELECT instancia FROM grupo_chips WHERE jid=? ORDER BY instancia', (jid,))]
         abertos = [x for x in chips if estado_chip(x) == 'open']
         if abertos and inst != abertos[0]:
+            return
+        autor = str(data.get('author') or '').split('@')[0]
+        for pt in pessoas:                       # 📋 lista de eventos (entrou / saiu / virou admin / deixou de ser admin)
+            num = (pt.get('phoneNumber') or pt.get('id') or '') if isinstance(pt, dict) else str(pt)
+            num = num.split('@')[0]
+            origem = ('' if acao in ('promote', 'demote') else
+                      'link de convite' if acao == 'add' and (not autor or autor == num) else
+                      'adicionado por admin' if acao == 'add' else 'saiu sozinho' if (not autor or autor == num) else 'removido por admin')
+            c.execute('INSERT INTO membros_eventos (quando, jid, numero, acao, origem) VALUES (?,?,?,?,?)',
+                      (agora().isoformat(), jid, num, acao, origem))
+        if acao not in ('add', 'remove'):
             return
         col = 'entradas' if acao == 'add' else 'saidas'
         dia = agora().date().isoformat()
@@ -3969,6 +4045,9 @@ class H(BaseHTTPRequestHandler):
                                            enquete_hora_hoje=hora_da_enquete(), convite_imgs=[Path(x).name for x in imagens_convite()], convite_suas=bool(get_json('convite_imgs', [])), monitor_stat=get_json('monitor_stat', {}), agenda_hoje=agenda_de_hoje(), avisos_agendados=[dict(r) for r in _avisos_agendados()], grupos_uso=len(grupos_em_uso()), amiga_img=AMIGA_IA.exists(), amiga_img_status=get_cfg('amiga_img_status', ''), grupos_admin=[{'jid': j, 'nome': n} for j, n in _grupos_admin()], amiga_lista=[j for j, _ in grupos_para_amiga()], banco_padrao={'dia': BANCO_DIA, 'noite': BANCO_NOITE},
                                            pacotes=[{'pergunta': a, 'opcoes': o} for a, o in PACOTES_ENQUETE],
                                            opcoes_possiveis=NICHOS + focos_nomes()))
+            if p == '/api/membros':
+                qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                return self.send_json(resumo_membros((qs.get('dias') or ['7'])[0], (qs.get('tipo') or [''])[0], (qs.get('jid') or [''])[0]))
             if p == '/api/historico':
                 qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 return self.send_json(historico((qs.get('periodo') or ['7'])[0], (qs.get('mes') or [''])[0]))
@@ -4506,6 +4585,15 @@ class H(BaseHTTPRequestHandler):
                      "🚀 *CONHEÇA NOSSOS OUTROS GRUPOS* (pode estar em mais de um!)\n\n" + '\n\n'.join(linhas) +
                      "\n\n⚠️ Preços, cupons e estoques podem mudar a qualquer momento.")
             return self.send_json({'texto': texto, 'n': len(linhas)})
+        if p == '/api/membros/sobreposicao':         # demora (lê todos os membros): roda em segundo plano
+            def _s():
+                try:
+                    calcular_sobreposicao()
+                except Exception as ex:
+                    set_cfg('sobreposicao', json.dumps({'erro': str(ex)[:200], 'quando': agora().isoformat()}))
+            set_cfg('sobreposicao', json.dumps({'calculando': True}))
+            threading.Thread(target=_s, daemon=True).start()
+            return self.send_json({'ok': True})
         if p == '/api/grupos/nichos':
             ns = [str(x) for x in (b.get('nichos') or []) if str(x) in NICHOS + focos_nomes()]
             with _lock, db() as c:

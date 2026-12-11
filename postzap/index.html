@@ -163,7 +163,22 @@ nav .sep{align-self:center;color:var(--mut);padding:0 6px 0 12px;margin-left:6px
   <section id="t-historico" class="hide">
     <div class="row" style="margin-bottom:10px">
       <button class="b hsub on" data-h="posts" onclick="subHist('posts')">📜 Posts</button>
-      <button class="b hsub" data-h="grupos" onclick="subHist('grupos')">👥 Por grupo</button></div>
+      <button class="b hsub" data-h="grupos" onclick="subHist('grupos')">👥 Por grupo</button>
+      <button class="b hsub" data-h="membros" onclick="subHist('membros')">🧑‍🤝‍🧑 Membros</button></div>
+    <div id="hMembros" class="hide">
+      <div class="row" style="margin-bottom:8px"><span class="muted">Período:</span>
+        <select id="mDias" style="width:auto" onchange="carregarMembros()"><option value="1">Hoje</option><option value="7" selected>7 dias</option><option value="30">30 dias</option></select></div>
+      <div id="mCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:12px"></div>
+      <div class="card"><b>📊 Grupos</b><div style="overflow-x:auto"><table class="hist" id="mTab"></table></div></div>
+      <div class="card"><div class="row"><b style="flex:1">🔍 Pessoas em mais de um grupo</b>
+        <button class="b" type="button" onclick="consultarSobreposicao()">🔍 Consultar agora</button></div>
+        <p class="muted" style="margin:4px 0">Lê os membros de todos os seus grupos (sem contar chips e admins). Leva 1–3 min.</p><div id="mSob"></div></div>
+      <div class="card"><div class="row" style="gap:6px"><b style="flex:1">📋 Eventos</b>
+        <select id="mTipo" style="width:auto" onchange="carregarMembros()"><option value="">Todos</option><option value="add">➕ Entrou</option>
+          <option value="remove">➖ Saiu</option><option value="promote">👑 Virou admin</option><option value="demote">⬇️ Deixou de ser admin</option></select>
+        <select id="mGrupo" style="width:auto" onchange="carregarMembros()"><option value="">Todos os grupos</option></select></div>
+        <div style="overflow-x:auto;max-height:420px;overflow-y:auto"><table class="hist" id="mEv"></table></div></div>
+    </div>
     <div id="hPosts" class="card">
       <div class="row" style="margin-bottom:8px">
         <span class="row" id="hPer"></span>
@@ -835,6 +850,43 @@ let HIST = {}, HPER = '7', HMES = '', HVER = 'dia';
 function subHist(q){
   document.querySelectorAll('.hsub').forEach(b => b.classList.toggle('on', b.dataset.h === q));
   $('#hPosts').classList.toggle('hide', q !== 'posts'); $('#hGrupos').classList.toggle('hide', q !== 'grupos');
+  $('#hMembros').classList.toggle('hide', q !== 'membros'); if (q === 'membros') carregarMembros();
+}
+let MEMB = {};
+async function carregarMembros(){
+  const gsel = $('#mGrupo').value;
+  MEMB = await api(`membros?dias=${$('#mDias').value}&tipo=${$('#mTipo').value}&jid=${encodeURIComponent(gsel)}`);
+  const M = MEMB, card = (t, v, sub, cor) => `<div class="card" style="margin:0"><div class="muted" style="font-size:12px">${t}</div><div style="font-size:26px;font-weight:800;${cor ? 'color:' + cor : ''}">${v}</div><div class="muted" style="font-size:12px">${sub || ''}</div></div>`;
+  const sal = g => g ? g.entradas - g.saidas : 0, sn = v => (v > 0 ? '+' : '') + v;
+  $('#mCards').innerHTML = card('Total de membros', M.total || '—', `${M.grupos.length} grupo(s)`) +
+    card('Maior grupo', M.maior ? M.maior.total : '—', M.maior ? esc(M.maior.nome) : '') +
+    card('Menor grupo', M.menor ? M.menor.total : '—', M.menor ? esc(M.menor.nome) : '') +
+    card('Mais ganhou', M.ganhou ? sn(sal(M.ganhou)) : '—', M.ganhou ? esc(M.ganhou.nome) : '', '#16a34a') +
+    card('Mais perdeu', M.perdeu ? sn(sal(M.perdeu)) : '—', M.perdeu ? esc(M.perdeu.nome) : '', '#dc2626');
+  $('#mTab').innerHTML = '<tr><th>Grupo</th><th class="n">👥 Membros</th><th class="n">➕ Entraram</th><th class="n">➖ Saíram</th><th class="n">Saldo</th></tr>' +
+    M.grupos.map(g => `<tr><td>${esc(g.nome)}</td><td class="n"><b>${g.total ?? '·'}</b></td><td class="n" style="color:#16a34a">${g.entradas ? '+' + g.entradas : '·'}</td>
+      <td class="n" style="color:#dc2626">${g.saidas ? '−' + g.saidas : '·'}</td><td class="n"><b style="color:${sal(g) < 0 ? '#dc2626' : '#16a34a'}">${sal(g) ? sn(sal(g)) : '·'}</b></td></tr>`).join('');
+  if ($('#mGrupo').options.length <= 1) $('#mGrupo').innerHTML = '<option value="">Todos os grupos</option>' + M.grupos.map(g => `<option value="${esc(g.jid)}">${esc(g.nome)}</option>`).join('');
+  $('#mGrupo').value = gsel;
+  const AC = {add: '➕ Entrou', remove: '➖ Saiu', promote: '👑 Virou admin', demote: '⬇️ Deixou de ser admin'};
+  $('#mEv').innerHTML = M.eventos.length ? '<tr><th>Quando</th><th>Evento</th><th>Grupo</th><th>Número</th><th>Como</th></tr>' + M.eventos.map(e =>
+    `<tr><td>${esc(fdata(e.quando, true))}</td><td>${AC[e.acao] || esc(e.acao)}</td><td>${esc(e.grupo)}</td><td class="muted">${esc(e.numero)}</td><td class="muted">${esc(e.origem || '')}</td></tr>`).join('')
+    : '<tr><td class="muted">Nenhum evento nesse período (começou a registrar em 11Dez26).</td></tr>';
+  desenharSob(M.sobreposicao);
+}
+function desenharSob(S){
+  if (!S || !Object.keys(S).length) return $('#mSob').innerHTML = '<span class="muted">Ainda não consultado.</span>';
+  if (S.calculando) return $('#mSob').innerHTML = '⏳ Consultando os membros…';
+  if (S.erro) return $('#mSob').innerHTML = '<span class="err">⚠️ ' + esc(S.erro) + '</span>';
+  const d = S.distribuicao || {}, mult = Object.entries(d).filter(([k]) => +k > 1).reduce((a, [, v]) => a + v, 0);
+  $('#mSob').innerHTML = `<p><b>${S.pessoas}</b> pessoas diferentes nos seus grupos · <b>${mult}</b> estão em mais de um
+    <span class="muted">(${fdata(S.quando, true)})</span></p>` + Object.entries(d).map(([k, v]) => `<span class="tag" style="margin:2px">${k} grupo${k > 1 ? 's' : ''}: <b>${v}</b></span>`).join(' ') +
+    '<table class="hist" style="margin-top:8px"><tr><th>Grupo</th><th class="n">Membros</th><th class="n">Também em outro grupo</th></tr>' +
+    (S.grupos || []).map(g => `<tr><td>${esc(g.nome)}</td><td class="n">${g.membros}</td><td class="n">${g.em_outros} <span class="muted">(${g.membros ? Math.round(g.em_outros / g.membros * 100) : 0}%)</span></td></tr>`).join('') + '</table>';
+}
+async function consultarSobreposicao(){
+  await api('membros/sobreposicao', {}); $('#mSob').innerHTML = '⏳ Consultando os membros… (1–3 min)';
+  for (let k = 0; k < 30; k++) { await new Promise(r => setTimeout(r, 8000)); const M = await api('membros?dias=1'); if (!(M.sobreposicao || {}).calculando) return desenharSob(M.sobreposicao); }
 }
 async function carregarHistorico(){
   HIST = await api(`historico?periodo=${HPER}&mes=${HMES}`); HMES = HIST.mes;
