@@ -2080,12 +2080,18 @@ def reclassificar_pendentes():
 
 
 def limpar_posts_de_convite():
-    """Posts criados a partir de link de convite de grupo (não são produto) e cupons de outra loja que ficaram SEM link
-    ("COMPRE AQUI:" vazio): saem da aprovação."""
+    """Posts criados a partir de link de convite de grupo (não são produto) e ofertas que ficaram SEM link
+    (cupom achado com preço/"compre aqui" e nenhum link — inclusive com letras estilizadas 𝗖𝗢𝗠𝗣𝗥𝗘): saem da aprovação."""
+    import unicodedata
+    with db() as c:
+        rows = c.execute("SELECT id, texto FROM fila WHERE status IN ('rascunho','erro') AND chave LIKE 'cupom:%'").fetchall()
+    for r in rows:
+        t = unicodedata.normalize('NFKD', r['texto'] or '').lower()
+        if 'http' not in t and re.search(r'r\$|compre|por\s*:?\s*\d|de\s*~?r?\$?\s*\d', t):
+            with _lock, db() as c:
+                c.execute("UPDATE fila SET status='descartado', erro='oferta sem link (link de outra loja não convertido)' WHERE id=?",
+                          (r['id'],))
     with _lock, db() as c:
-        c.execute("UPDATE fila SET status='descartado', erro='oferta sem link (link de outra loja não convertido)' "
-                  "WHERE status IN ('rascunho','erro') AND chave LIKE 'cupom:%' AND texto NOT LIKE '%http%' "
-                  "AND (lower(texto) LIKE '%compre aqui%' OR lower(texto) LIKE '%por r$%')")
         c.execute("UPDATE fila SET status='descartado', erro='link de grupo/convite (não é produto)' WHERE status IN ('rascunho','erro') "
                   "AND (link LIKE '%chat.whatsapp.com/%' OR texto LIKE '%chat.whatsapp.com/%') AND origem!='aviso'")
 
@@ -3399,7 +3405,8 @@ def processar_achado(texto, fonte, midia=None):
                 p = ler_link(url)
                 p['link'] = url
                 p = preparar(dict(p, origem='monitor'))
-                if any('NÃO convertido' in a for a in p.get('avisos', [])) or not p.get('produto'):
+                if any('NÃO convertido' in a for a in p.get('avisos', [])) or not p.get('produto') or not p.get('imagem'):
+                    stat_monitor(fonte, erro='Mercado Livre: não deu pra ler o produto/foto (o ML pode estar bloqueando a leitura)')
                     continue
                 chave = p.get('chave') or url
                 with _lock, db() as c:
@@ -3451,9 +3458,10 @@ def processar_achado(texto, fonte, midia=None):
             continue
         except Exception as e:
             log.warning(f'Monitor: {e}')
-    loja_links = [u for u in links if loja_do_link(u) in ('Mercado Livre', 'Amazon', 'Magalu')]
-    if loja_links and not achados:               # oferta de outra loja que não deu pra converter: NÃO vira "cupom sem link"
-        stat_monitor(fonte, erro=f'link de {loja_do_link(loja_links[0])} não convertido' + ('' if CFG['ml_afiliado'] else ' (falta ML_AFILIADO)'))
+    if links and not achados:                    # tinha link que não deu pra converter (outra loja, encurtador…): NÃO vira "cupom sem link"
+        lj = loja_do_link(links[0]) or links[0].split('/')[2] if '//' in links[0] else links[0]
+        stat_monitor(fonte, erro=f'link não convertido ({lj})' + ('' if CFG['ml_afiliado'] or loja_do_link(links[0]) != 'Mercado Livre'
+                                                                   else ' — falta ML_AFILIADO'))
         return
     if not shopee and CUPOM_RE.search(texto) and eng_cfg().get('monitor_cupons', True):     # cupom/bug sem link da Shopee: vira aviso para revisar (sem links de outros)
         limpo = re.sub(r'https?://\S+', '', texto).strip()
