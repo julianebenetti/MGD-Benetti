@@ -2080,8 +2080,12 @@ def reclassificar_pendentes():
 
 
 def limpar_posts_de_convite():
-    """Posts criados a partir de link de convite de grupo (não são produto): saem da aprovação."""
+    """Posts criados a partir de link de convite de grupo (não são produto) e cupons de outra loja que ficaram SEM link
+    ("COMPRE AQUI:" vazio): saem da aprovação."""
     with _lock, db() as c:
+        c.execute("UPDATE fila SET status='descartado', erro='oferta sem link (link de outra loja não convertido)' "
+                  "WHERE status IN ('rascunho','erro') AND chave LIKE 'cupom:%' AND texto NOT LIKE '%http%' "
+                  "AND (lower(texto) LIKE '%compre aqui%' OR lower(texto) LIKE '%por r$%')")
         c.execute("UPDATE fila SET status='descartado', erro='link de grupo/convite (não é produto)' WHERE status IN ('rascunho','erro') "
                   "AND (link LIKE '%chat.whatsapp.com/%' OR texto LIKE '%chat.whatsapp.com/%') AND origem!='aviso'")
 
@@ -3447,6 +3451,10 @@ def processar_achado(texto, fonte, midia=None):
             continue
         except Exception as e:
             log.warning(f'Monitor: {e}')
+    loja_links = [u for u in links if loja_do_link(u) in ('Mercado Livre', 'Amazon', 'Magalu')]
+    if loja_links and not achados:               # oferta de outra loja que não deu pra converter: NÃO vira "cupom sem link"
+        stat_monitor(fonte, erro=f'link de {loja_do_link(loja_links[0])} não convertido' + ('' if CFG['ml_afiliado'] else ' (falta ML_AFILIADO)'))
+        return
     if not shopee and CUPOM_RE.search(texto) and eng_cfg().get('monitor_cupons', True):     # cupom/bug sem link da Shopee: vira aviso para revisar (sem links de outros)
         limpo = re.sub(r'https?://\S+', '', texto).strip()
         dados_c = {}
@@ -3569,6 +3577,7 @@ def agenda_engajamento():
     while True:
         try:
             vencer_cupons()
+            limpar_posts_de_convite()
         except Exception as ex:
             log.warning(f'Cupons vencidos: {ex}')
         try:
