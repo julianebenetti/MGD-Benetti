@@ -1057,6 +1057,8 @@ def monitor_chips():
                 st = estado_chip(inst, cache_seg=0)
                 if st not in ('erro', 'inexistente'):
                     registrar_estado(inst, st)
+                if st == 'open':
+                    configurar_webhook(inst)     # garante o webhook com todos os eventos (inclusive entrada/saída de membros)
             except Exception:
                 log.exception('monitor de chips')
         time.sleep(60)
@@ -1122,8 +1124,16 @@ def atualizar_grupos():
                 c.execute('INSERT OR REPLACE INTO grupo_chips (jid, instancia, admin) VALUES (?,?,?)', (g['id'], inst, adm))
                 n = len(g['participants']) if isinstance(g.get('participants'), list) else g.get('size')
                 if n:                                # foto do tamanho do grupo no dia
+                    dia = agora().date().isoformat()
+                    ant = c.execute('SELECT total FROM membros WHERE jid=? AND total IS NOT NULL ORDER BY dia DESC LIMIT 1',
+                                    (g['id'],)).fetchone()
                     c.execute('INSERT INTO membros (dia, jid, total) VALUES (?,?,?) ON CONFLICT(dia, jid) DO UPDATE SET total=excluded.total',
-                              (agora().date().isoformat(), g['id'], int(n)))
+                              (dia, g['id'], int(n)))
+                    ok_wh = get_cfg('membros_webhook_ok')
+                    sem_eventos = not ok_wh or ok_wh < (agora() - timedelta(days=1)).isoformat()
+                    if ant and ant[0] and sem_eventos and int(n) != int(ant[0]):   # WhatsApp não avisou: conta pela diferença
+                        col = 'entradas' if int(n) > int(ant[0]) else 'saidas'
+                        c.execute(f'UPDATE membros SET {col}=COALESCE({col},0)+? WHERE dia=? AND jid=?', (abs(int(n) - int(ant[0])), dia, g['id']))
     with _lock, db() as c:      # grupo é "seu" quando algum chip é admin nele
         c.execute('UPDATE grupos SET admin=(SELECT MAX(admin) FROM grupo_chips gc WHERE gc.jid=grupos.jid)')
     return len(total)
@@ -1819,12 +1829,13 @@ def registrar_membros(inst, data):
 
 
 def receber_webhook(payload):
-    evento = (payload.get('event') or '').lower().replace('_', '.')
+    evento = (payload.get('event') or '').lower().replace('_', '.').replace('-', '.')
     inst = payload.get('instance') or ''
     data = payload.get('data') or {}
     if isinstance(data, list):
         data = data[0] if data else {}
     if evento == 'group.participants.update':   # alguém entrou/saiu de um grupo
+        set_cfg('membros_webhook_ok', agora().isoformat())
         registrar_membros(inst, data)
         return
     if evento == 'messages.update':             # confirmação do WhatsApp: entregue / lido / erro
@@ -3825,7 +3836,7 @@ def repostar_vendidos(dias_min=5):
 def agenda_vendas():
     n = 0
     while True:
-        if n % 3 == 0:                           # a cada ~6h: tamanho de cada grupo (para entradas/saídas)
+        if True:                                 # a cada ~2h: tamanho de cada grupo (para entradas/saídas)
             try:
                 atualizar_grupos()
             except Exception as e:
