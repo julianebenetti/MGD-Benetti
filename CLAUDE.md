@@ -86,7 +86,8 @@
   da Shopee viram post com o link dela; cupons viram aviso para revisar — dá pra desligar os cupons em 🔭 Monitor, e cupom não aprovado some sozinho em 3h). Avisos programados (📣, 26Nov26): arte + texto em horários escolhidos, saem direto sem aprovação. Desde 19Nov26 o engajamento (bom dia, noite, enquete, convites) sai DIRETO pros grupos na hora marcada, sem esperar rajada nem aprovação, e não conta no limite diário de posts; o FILA POST ZAP só recebe aviso.
 - **🎯 Nichos por grupo (10Dez26, teste com 2 grupos):** em 👥 Grupos cada grupo pode receber só alguns nichos/temas (vazio = todos);
   engajamento e avisos vão pra todos. Teste: o grupo que mais vende vira Plus Size e grupos sem venda viram outros nichos; comparar 2 semanas.
-  O Divulgador minera +2 ofertas por nicho de grupo em cada rodada (não depende de monitor); botão 📣 Convidar os outros grupos
+  O Divulgador minera +2 ofertas pra CADA nicho/tema de cada grupo de nicho em toda rodada (não depende de monitor), e essas já saem
+  APROVADAS; na rajada, grupo de nicho com menos da metade do limite no dia tem prioridade (12Dez26); botão 📣 Convidar os outros grupos
   manda o link do grupo de nicho pros demais (pode ficar nos dois). 🔗 Post "Nossos grupos" com os links de todos sai direto
   2x por dia (09:00 e 20:00, editável em 💬 Engajamento → Pedidos no privado).
   Mercado Livre (10Dez26): links meli.la (dela ou do monitor) são abertos, o código de afiliado de quem postou sai e entra

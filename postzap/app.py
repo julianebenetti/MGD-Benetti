@@ -1534,13 +1534,25 @@ def proximos_itens():
         candidatos = [x for x in candidatos if da_faixa(x)]
         if not candidatos:
             return []
+    fome = {}                                    # grupos de nicho e quantos posts receberam hoje
+    with db() as c:
+        for gj, ns in c.execute("SELECT jid, nichos FROM grupos WHERE ativo=1 AND nichos IS NOT NULL AND nichos NOT IN ('','[]')"):
+            try:
+                fome[gj] = (json.loads(ns), posts_hoje(c, gj))
+            except ValueError:
+                pass
+    lim = limite_hoje(r)
+
+    def alimenta_faminto(x):                     # serve a um grupo de nicho que recebeu menos da metade do limite hoje
+        return x['origem'] != 'aviso' and any(qt < lim / 2 and aceita_no_grupo(x, ns) and gj in (json.loads(x['grupos'] or '[]') or list(fome))
+                                              for gj, (ns, qt) in fome.items())
     n = random.randint(*sorted(r['rajada']))
     escolhidos, resto = [], list(candidatos)
     while resto and len(escolhidos) < n:
         falta_promo = n_promo * 2 < len(ofertas) + len(escolhidos) + 1    # menos da metade em promoção até agora
         def chave(x):
             nic = 'aviso' if x['origem'] == 'aviso' else nicho_do_item(x)
-            return (0 if x['origem'] == 'aviso' else 1 if (da_hora and da_faixa(x)) else 2,
+            return (0 if x['origem'] == 'aviso' else 1 if alimenta_faminto(x) else 2 if (da_hora and da_faixa(x)) else 3,
                     1 if (x['chave'] in recentes and x['origem'] != 'aviso') else 0,
                     0 if (falta_promo and promo(x)) else 1,
                     cont.get(nic, 0), x['aprovado_em'] or '')
@@ -2563,6 +2575,11 @@ def destino_fila():
     return None, None
 
 
+def ok_nicho(n):
+    """Oferta minerada pra um grupo de nicho já sai aprovada (o grupo não fica sem post esperando aprovação)."""
+    return bool(n.get('_nicho_grupo')) and divulgador_cfg().get('nichos_automatico', True)
+
+
 def rodar_divulgador(manual=False):
     d = divulgador_cfg()
     jid, inst = destino_fila()
@@ -2578,10 +2595,12 @@ def rodar_divulgador(manual=False):
         if palavras or focos_alvo:               # só o que é da faixa (antes caía em TODOS os temas e a moda dominava)
             d = dict(d, palavras=palavras, focos_ativos=focos_alvo, so_nichos=list(alvo))
     escolhidos = minerar(d)
-    if not manual:                               # 🎯 alimenta os grupos de nicho: 2 ofertas por nicho em cada rodada
+    if True:                                     # 🎯 alimenta os grupos de nicho: 2 ofertas por nicho em cada rodada
         vistos_ch = {n['chave'] for n in escolhidos}
-        for ns in nichos_dos_grupos():
-            dn = dict(divulgador_cfg(), por_rodada=2, so_nichos=ns, metade_promo=True,
+        for ns0 in nichos_dos_grupos():
+          for um in ns0:                         # 2 ofertas pra CADA nicho/tema do grupo (Masculino, Suplementos…)
+            ns = [um]
+            dn = dict(divulgador_cfg(), por_rodada=2, so_nichos=ns0, metade_promo=True,
                       palavras=[w for w in divulgador_cfg()['palavras'] if classificar_nicho(w) in ns],
                       focos_ativos=[f for f in focos_nomes() if f in ns])
             if not dn['palavras'] and not dn['focos_ativos']:
@@ -2589,6 +2608,7 @@ def rodar_divulgador(manual=False):
             for n in minerar(dn):
                 if n['chave'] not in vistos_ch:
                     vistos_ch.add(n['chave'])
+                    n['_nicho_grupo'] = True
                     escolhidos.append(n)
     if not escolhidos:
         return 0, 'Nenhum produto novo passou nos filtros agora.'
@@ -2617,7 +2637,7 @@ def rodar_divulgador(manual=False):
                             'pedido_por, pedido_inst, status, aprovado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                             ('divulgador', p['chave'], p['produto'], p.get('preco'), br(n['comissao_rs']), p['link'],
                              montar_texto(p), json.dumps(grupos), agora().isoformat(), json.dumps(p), jid, inst,
-                             'aprovado' if auto else 'rascunho', agora().isoformat() if auto else None))
+                             'aprovado' if (auto or ok_nicho(n)) else 'rascunho', agora().isoformat() if (auto or ok_nicho(n)) else None))
             fid = cur.lastrowid
         mostrar_previa(inst, jid, fid)
         info = (f"🤖 *Post #{fid}* · {' · '.join([p.get('nicho', '')] + p.get('focos', []))} · comissão R$ {br(n['comissao_rs'])} · {int(n.get('sales') or 0)} vendas · "
