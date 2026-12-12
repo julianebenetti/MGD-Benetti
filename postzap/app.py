@@ -175,6 +175,7 @@ CREATE TABLE IF NOT EXISTS pedidos_inbox (       -- o que as pessoas pedem no pr
 );
 CREATE TABLE IF NOT EXISTS membros (dia TEXT, jid TEXT, entradas INTEGER DEFAULT 0, saidas INTEGER DEFAULT 0, total INTEGER, PRIMARY KEY (dia, jid));
 CREATE TABLE IF NOT EXISTS membros_eventos (id INTEGER PRIMARY KEY AUTOINCREMENT, quando TEXT, jid TEXT, numero TEXT, acao TEXT, origem TEXT);
+CREATE TABLE IF NOT EXISTS classif (chave TEXT PRIMARY KEY, nicho TEXT, focos TEXT);
 CREATE TABLE IF NOT EXISTS monitor_vistos (chave TEXT PRIMARY KEY, quando TEXT);
 CREATE TABLE IF NOT EXISTS vendas (             -- vendas da Shopee ligadas ao post/grupo pelos Sub IDs (postzap-origem-data-gN)
     chave TEXT PRIMARY KEY, fila_id INTEGER, jid TEXT, item TEXT, produto TEXT, valor REAL, comissao REAL, status TEXT,
@@ -702,6 +703,9 @@ def preparar(p):
     # previa: passa pela página do PostZap (miniatura garantida + cliques por grupo), redireciona na hora.
     p['link'] = (link if modo_link() == 'direto' else criar_link_curto(link, p.get('produto', ''), p.get('imagem', ''))) if link else ''
     p['loja'] = 'Shopee' if ids else (p.get('loja') or loja_do_link(link) or 'Outras')
+    ia = None if p.get('nicho_manual') else classificar_ia(p.get('produto'))
+    if ia:                                       # 🧠 a IA decide nicho e temas; sem IA, ficam as regras de palavras
+        p['nicho'], p['focos'] = ia
     if not isinstance(p.get('focos'), list):
         p['focos'] = classificar_focos(p.get('produto'), p.get('palavra') or '')
     if not p.get('nicho') or p['nicho'] not in NICHOS:
@@ -2159,8 +2163,11 @@ def reclassificar_pendentes():
             d = json.loads(r['dados'] or '{}')
         except ValueError:
             continue
-        novo_n, novos_f = classificar_nicho(r['produto'], d.get('palavra', '')), classificar_focos(r['produto'], d.get('palavra', ''))
-        if (d.get('nicho') and d['nicho'] != novo_n and not d.get('nicho_manual')) or (d.get('focos') is not None and d.get('focos') != novos_f):
+        if d.get('nicho_manual'):
+            continue
+        ia = classificar_ia(r['produto'])
+        novo_n, novos_f = ia if ia else (classificar_nicho(r['produto'], d.get('palavra', '')), classificar_focos(r['produto'], d.get('palavra', '')))
+        if d.get('nicho') != novo_n or d.get('focos') != novos_f:
             d['nicho'], d['focos'] = novo_n, novos_f
             with _lock, db() as c:
                 c.execute('UPDATE fila SET dados=? WHERE id=?', (json.dumps(d, ensure_ascii=False), r['id']))
@@ -2706,6 +2713,48 @@ def chat_ia(prompt, max_len=900):
         except Exception as e:
             erros.append(f'{modelo}: {str(e)[:140]}')
     raise RuntimeError(' | '.join(erros))
+
+
+def classificar_ia(produto, dica=''):
+    """🧠 Nicho e temas pela IA (bem mais certeiro que as palavras-chave). Guarda o resultado; sem IA → None (usa as regras)."""
+    nome = re.sub(r'\s+', ' ', str(produto or '')).strip()[:200]
+    if len(nome) < 4 or get_cfg('classif_ia', '1') != '1':
+        return None
+    ch = hashlib.sha1(nome.lower().encode()).hexdigest()[:20]
+    with db() as c:
+        r = c.execute('SELECT nicho, focos FROM classif WHERE chave=?', (ch,)).fetchone()
+    if r:
+        return r[0], json.loads(r[1] or '[]')
+    key = chave_openai()
+    if not key:
+        return None
+    temas = focos_nomes()
+    prompt = ("Classifique o produto da Shopee. Responda SÓ um JSON {\"nicho\": \"...\", \"temas\": [\"...\"]}.\n"
+              f"nicho: exatamente UM destes: {json.dumps(NICHOS, ensure_ascii=False)}\n"
+              f"temas: zero ou mais destes (só os que realmente se aplicam): {json.dumps(temas, ensure_ascii=False)}\n"
+              "Regras: roupa, lingerie, cinta modeladora, calçado, bolsa, mochila, bijuteria = 👗 Moda. Penteadeira, cadeira, estante, "
+              "rack, colchão = 🛋️ Móveis. Quadro, vaso decorativo, tapete, cortina, luminária = 🏠 Casa e decoração. "
+              "Panela, forma, utensílio = 🍳 Cozinha e utensílios. 🐶 Pet só se for PARA animal. ➕ Plus Size só se o nome disser plus size/G1-G4/"
+              "tamanhos grandes. 🧔 Masculino só se for para homem. 🤰 Gestante e mamãe só se for para gestante/pós-parto/amamentação. "
+              f"🪴 Jardim e plantas só para plantas de verdade/jardinagem.\nProduto: {nome}")
+    for modelo in dict.fromkeys([os.getenv('OPENAI_MODEL_CLASSIF', 'gpt-4o-mini'), CFG['openai_model']]):
+        try:
+            req = urllib.request.Request('https://api.openai.com/v1/chat/completions', headers={
+                'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'},
+                data=json.dumps({'model': modelo, 'messages': [{'role': 'user', 'content': prompt}],
+                                 'response_format': {'type': 'json_object'}}).encode())
+            with urllib.request.urlopen(req, timeout=30) as r:
+                d = json.loads(json.load(r)['choices'][0]['message']['content'])
+            nicho = d.get('nicho') if d.get('nicho') in NICHOS else None
+            if not nicho:
+                continue
+            focos = [t for t in (d.get('temas') or []) if t in temas]
+            with _lock, db() as c:
+                c.execute('INSERT OR REPLACE INTO classif VALUES (?,?,?)', (ch, nicho, json.dumps(focos, ensure_ascii=False)))
+            return nicho, focos
+        except Exception as e:
+            log.warning(f'Classificação pela IA ({modelo}): {str(e)[:120]}')
+    return None
 
 
 _ultimo_erro_imagem = ['']
@@ -3666,7 +3715,7 @@ def grupos_em_uso():
 def agenda_engajamento():
     try:
         limpar_posts_de_convite()
-        reclassificar_pendentes()
+        threading.Thread(target=reclassificar_pendentes, daemon=True).start()   # pela IA, em segundo plano
     except Exception as ex:
         log.warning(f'Limpeza/reclassificação: {ex}')
     while True:

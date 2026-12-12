@@ -60,6 +60,8 @@
   (ex.: Limpeza → Casa) entram na mineração da faixa dessa categoria. 27Nov26: na faixa de um nicho só entra o que é dele (antes
   caía em todos os temas e a moda dominava); rodada sem faixa tem no máximo ~1/3 de um mesmo nicho; mais palavras de
   eletrônicos, eletrodomésticos e casa.
+- **🧠 Classificação pela IA (12Dez26):** nicho e temas de cada produto decididos pela OpenAI (gpt-4o-mini, resultado guardado na tabela classif);
+  as regras de palavras ficam só de reserva; nicho mudado à mão (nicho_manual) é respeitado. Posts pendentes são reclassificados em 2º plano.
 - **✨ Foto Pinterest (24Nov26, opção manual escolhida pela Juliane):** botão no cartão da aprovação ou *9* no FILA POST ZAP; o Gemini
   recria a foto do produto em cena estilo Pinterest mantendo o produto idêntico (cor, estampa, formato); *9 0* volta a original.
   Criada antes do envio, não atrasa as rajadas. ~US$ 0,04 por foto.
