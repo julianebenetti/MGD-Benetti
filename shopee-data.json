@@ -1,6 +1,6 @@
 {
-  "updated_at": 1797152716,
-  "updated_at_br": "13/12/2026 05:59",
+  "updated_at": 1797156001,
+  "updated_at_br": "13/12/2026 06:54",
   "period_days": 90,
   "total_orders": 6749,
   "total_conversions": 6462,
@@ -21257,7 +21257,7 @@
     },
     {
       "ID do pedido": "261204286PXKP5",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-04 09:58:54",
       "Sub_id1": "",
       "Valor de Compra(R$)": "135.5",
@@ -21269,7 +21269,7 @@
       "Comissao total do pedido(R$)": "4.065",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Ração Whiskas Gatos Castrados Peixe 10,1 Kg",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58209538039",
       "ID da loja": "822103155",
       "Nome da loja": "Efácil Oficial",
@@ -21277,7 +21277,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250077534803922",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-04"
     },
     {
@@ -40607,7 +40607,7 @@
     },
     {
       "ID do pedido": "261128GFXQ5GSC",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-28 12:08:11",
       "Sub_id1": "SacolinhaVEAconjuntoassimetrico",
       "Valor de Compra(R$)": "79.9",
@@ -40619,7 +40619,7 @@
       "Comissao total do pedido(R$)": "2.397",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Conjunto Feminino Elegante Calça Pantalona e Blusa Feminina Tendência Moda Social",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19199676749",
       "ID da loja": "1006945268",
       "Nome da loja": "JACMODAS",
@@ -40627,7 +40627,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249566892872515",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-28"
     },
     {
