@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797240587,
-  "updated_at_br": "14/12/2026 06:23",
+  "updated_at": 1797244534,
+  "updated_at_br": "14/12/2026 07:29",
   "period_days": 90,
-  "total_orders": 6835,
-  "total_conversions": 6548,
+  "total_orders": 6834,
+  "total_conversions": 6547,
   "orders": [
     {
       "ID do pedido": "261213R4J8PU4V",
@@ -10557,7 +10557,7 @@
     },
     {
       "ID do pedido": "261209FC5J67PX",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-09 15:14:28",
       "Sub_id1": "",
       "Valor de Compra(R$)": "53.31",
@@ -10569,7 +10569,7 @@
       "Comissao total do pedido(R$)": "8.5296",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Vestido Midi Romântico com Caimento Perfeito  com Elastex nas Costas e Detalhe frontal  e tem Bojo",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23399678469",
       "ID da loja": "443562640",
       "Nome da loja": "GRL Store",
@@ -10577,7 +10577,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250528467826614",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-09"
     },
     {
@@ -170853,31 +170853,6 @@
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "243167579156717",
       "conversionStatus": "CANCELLED",
-      "data": "2026-09-15"
-    },
-    {
-      "ID do pedido": "2609154UDPV4J4",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-15 10:21:30",
-      "Sub_id1": "04Set26VIPmacaquinhoplus",
-      "Valor de Compra(R$)": "11.99",
-      "Comissao liquida do afiliado(R$)": "0.79734",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "3.00%",
-      "Comissao Shopee(R$)": "0.4796",
-      "Comissao do vendedor(R$)": "0.3597",
-      "Comissao total do pedido(R$)": "0.8393",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Tapete Mágico de Banheiro Super Absorvente Antiderrapante Secagem Rápida 40x60cm",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "58261036911",
-      "ID da loja": "1833357051",
-      "Nome da loja": "CARRIE MALL SHOP",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "243166890180380",
-      "conversionStatus": "COMPLETED",
       "data": "2026-09-15"
     }
   ]
