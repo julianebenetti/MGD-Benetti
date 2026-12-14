@@ -1,6 +1,6 @@
 {
-  "updated_at": 1797221649,
-  "updated_at_br": "14/12/2026 01:08",
+  "updated_at": 1797226592,
+  "updated_at_br": "14/12/2026 02:30",
   "period_days": 90,
   "total_orders": 6842,
   "total_conversions": 6554,
@@ -87332,7 +87332,7 @@
     },
     {
       "ID do pedido": "261122VKK1FAV2",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-11-21 17:58:32",
       "Sub_id1": "",
       "Valor de Compra(R$)": "23.99",
@@ -87344,7 +87344,7 @@
       "Comissao total do pedido(R$)": "0.7197",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Espelho Decorativo Moldura de Madeira 25x25 Sala/ Quarto/ Banheiro",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58200080331",
       "ID da loja": "895106571",
       "Nome da loja": "Molduras Novo Tempo",
@@ -87352,7 +87352,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "248983112855252",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-11-21"
     },
     {
