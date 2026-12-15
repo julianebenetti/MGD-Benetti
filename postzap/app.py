@@ -1264,13 +1264,47 @@ def sortear_chip(jid, evitar=None):
     return random.choice(opcoes)
 
 
+_worker_vivo = [time.time()]
+
+
 def worker():
     while True:
+        _worker_vivo[0] = time.time()
         try:
             processar_fila()
         except Exception:
             log.exception('Erro no envio')
         time.sleep(30)
+
+
+def vigia_envios():
+    """🛡️ Vigia: destrava o que ficou preso, reinicia o envio se travou e AVISA no FILA quando passa muito tempo sem sair nada."""
+    while True:
+        time.sleep(600)
+        try:
+            with _lock, db() as c:               # post preso em "enviando" há mais de 1h (o app reiniciou no meio): volta pra fila
+                c.execute("UPDATE fila SET status='aprovado' WHERE status='enviando' AND id NOT IN "
+                          "(SELECT fila_id FROM envios WHERE quando>=?)", ((agora() - timedelta(hours=1)).isoformat(),))
+            if time.time() - _worker_vivo[0] > 40 * 60:   # o envio travou: começa outro
+                log.warning('Vigia: o envio estava travado, reiniciando')
+                threading.Thread(target=worker, daemon=True).start()
+                _worker_vivo[0] = time.time()
+            r = ritmo()
+            if not no_horario(r):
+                continue
+            with db() as c:
+                ult = c.execute("SELECT MAX(e.quando) FROM envios e JOIN fila f ON f.id=e.fila_id WHERE e.ok=1 AND f.origem!='aviso'").fetchone()[0]
+            parado_h = (agora() - datetime.fromisoformat(ult)).total_seconds() / 3600 if ult else 99
+            ja = get_cfg('vigia_avisou')
+            if parado_h >= 2 and (not ja or ja < (agora() - timedelta(hours=3)).isoformat()):
+                jid_f, inst_f = destino_fila()
+                if jid_f:
+                    d = diagnostico_envio()
+                    responder(inst_f, jid_f, f"🛡️ *Nenhuma oferta saiu nas últimas {int(parado_h) if parado_h < 99 else 'muitas'} horas.* Motivo(s):\n"
+                              + '\n'.join('• ' + m for m in d['motivos']))
+                    set_cfg('vigia_avisou', agora().isoformat())
+        except Exception:
+            log.exception('Vigia')
 
 
 RITMO_PADRAO = {
@@ -4735,6 +4769,7 @@ def main():
     with _lock, db() as c:   # envio interrompido por reinício volta para aprovado (não repete grupos já enviados)
         c.execute("UPDATE fila SET status='aprovado' WHERE status='enviando'")
     threading.Thread(target=worker, daemon=True).start()
+    threading.Thread(target=vigia_envios, daemon=True).start()
     threading.Thread(target=monitor_chips, daemon=True).start()
     threading.Thread(target=agenda_divulgador, daemon=True).start()
     threading.Thread(target=agenda_engajamento, daemon=True).start()
