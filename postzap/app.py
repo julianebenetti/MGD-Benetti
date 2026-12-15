@@ -935,7 +935,25 @@ def pagina_link(codigo, grupo=None, agente=''):
 
 # ---------------------------------------------------------------- Evolution API (WhatsApp)
 
-def evo(method, path, body=None, timeout=30):
+_reinicios = {}
+
+
+def reiniciar_chip(inst):
+    """Conexão do chip "morreu" por dentro (Connection Closed) mesmo aparecendo conectado: reinicia a sessão na Evolution."""
+    if time.time() - _reinicios.get(inst, 0) < 300:
+        return False
+    _reinicios[inst] = time.time()
+    for metodo in ('POST', 'PUT'):
+        try:
+            evo(metodo, f'/instance/restart/{inst}', timeout=60, _retry=False)
+            log.warning(f'Chip {inst}: conexão caída (Connection Closed) → sessão reiniciada')
+            return True
+        except Exception as e:
+            log.warning(f'Reiniciar {inst} ({metodo}): {e}')
+    return False
+
+
+def evo(method, path, body=None, timeout=30, _retry=True):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(f"{CFG['evo_url']}{path}", data=data, method=method,
                                  headers={'apikey': CFG['evo_key'], 'Content-Type': 'application/json'})
@@ -949,7 +967,13 @@ def evo(method, path, body=None, timeout=30):
                 _marcar_visto(mid)        # respostas do próprio PostZap nunca viram comando (nos outros chips)
         return res
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"Evolution {e.code}: {e.read().decode()[:200]}")
+        txt = e.read().decode()[:200]
+        if _retry and 'Connection Closed' in txt and path.startswith(('/message/', '/group/', '/chat/')):
+            inst = path.rstrip('/').split('/')[-1].split('?')[0]
+            if reiniciar_chip(inst):              # reinicia a sessão e tenta de novo uma vez
+                time.sleep(20)
+                return evo(method, path, body, timeout, _retry=False)
+        raise RuntimeError(f"Evolution {e.code}: {txt}")
     except urllib.error.URLError as e:
         raise RuntimeError(f"Evolution fora do ar: {e.reason}")
 
