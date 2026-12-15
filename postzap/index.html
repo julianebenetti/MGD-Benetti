@@ -151,7 +151,7 @@ nav .sep{align-self:center;color:var(--mut);padding:0 6px 0 12px;margin-left:6px
       </div>
       <div class="salvar"><button class="b p" onclick="salvarRitmo()">💾 Salvar</button> <span id="rOk" class="muted"></span></div>
     </details>
-    <div id="semGrupos"></div>
+    <div id="diag"></div><div id="semGrupos"></div>
     <div class="row" style="margin-bottom:12px">
       <button class="b p" id="btnTodos" onclick="aprovarTodos()">✅ Aprovar todos</button>
       <select id="listaTodos" style="width:auto"><option value="">nos grupos de cada post / marcados</option></select>
@@ -760,7 +760,14 @@ async function salvarRitmo(){
   MSG = await api('config'); mostrarRitmo(); $('#rReini').checked = false;
   $('#rOk').textContent = `Salvo ✓ — hoje: até ${j.limite_hoje} posts por grupo`;
 }
+async function carregarDiag(){
+  try { const d = await api('diagnostico'); const ok = d.motivos.length === 1 && d.motivos[0].startsWith('✅');
+    $('#diag').innerHTML = `<div class="card" style="border-color:${ok ? 'var(--pri)' : 'var(--warn)'}"><b>🩺 Envios</b>
+      <span class="muted"> · último envio: ${d.ultimo_envio ? esc(fdata(d.ultimo_envio, true)) : 'nenhum'} · ${d.aprovados} aprovado(s) na fila · ${d.chips} chip(s) conectado(s)</span>
+      <ul style="margin:6px 0 0;padding-left:18px">${d.motivos.map(m => '<li>' + esc(m) + '</li>').join('')}</ul></div>`; } catch(e){}
+}
 async function carregarFila(){
+  carregarDiag();
   const abertos = new Set([...document.querySelectorAll('details.mini[open] summary b')].map(b => b.textContent));
   MSG = await api('config').catch(() => MSG);
   if ($('#rOk').textContent.indexOf('não salvas') < 0) mostrarRitmo();

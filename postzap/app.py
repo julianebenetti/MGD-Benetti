@@ -1823,6 +1823,41 @@ def regravar(item, **mud):
     return texto
 
 
+def diagnostico_envio():
+    """🩺 Por que as ofertas não estão saindo agora? (lista de motivos, do mais provável ao menos)"""
+    r, motivos = ritmo(), []
+    conectados = [i for i in instancias() if estado_chip(i) == 'open']
+    if get_cfg('pausado') == '1':
+        motivos.append('⏸️ Os envios estão PAUSADOS (botão "Retomar" na ✅ Aprovação).')
+    if not conectados:
+        motivos.append('🔴 Nenhum chip conectado: reconecte em 🔗 WhatsApp.')
+    if not no_horario(r):
+        motivos.append(f"🌙 Fora do horário de envio ({r['inicio']}–{r['fim']}). Volta às {r['inicio']}.")
+    with db() as c:
+        aprov = c.execute("SELECT COUNT(*) FROM fila WHERE status='aprovado' AND origem!='aviso'").fetchone()[0]
+        rasc = c.execute("SELECT COUNT(*) FROM fila WHERE status='rascunho'").fetchone()[0]
+        ativos = [x[0] for x in c.execute('SELECT jid FROM grupos WHERE ativo=1')]
+        cheios = sum(1 for j in ativos if posts_hoje(c, j) >= limite_hoje(r))
+        ult = c.execute('SELECT MAX(quando) FROM envios WHERE ok=1').fetchone()[0]
+        erros = c.execute("SELECT erro FROM envios WHERE ok=0 AND quando>=? ORDER BY id DESC LIMIT 1",
+                          ((agora() - timedelta(hours=3)).isoformat(),)).fetchone()
+    if not aprov:
+        motivos.append(f'📭 Nenhuma oferta APROVADA na fila' + (f' ({rasc} esperando sua aprovação: use ✅ Aprovar todos).' if rasc else '.'))
+    if not ativos:
+        motivos.append('👥 Nenhum grupo marcado em 👥 Grupos.')
+    elif cheios == len(ativos):
+        motivos.append(f'🔝 Todos os grupos já bateram o limite de hoje ({limite_hoje(r)} posts/grupo). Amanhã volta.')
+    prox = get_cfg('proxima_rajada')
+    if prox and prox > agora().isoformat() and not motivos:
+        motivos.append(f"⏳ Pausa entre rajadas: a próxima sai às {prox[11:16]}.")
+    if erros and erros[0]:
+        motivos.append('⚠️ Último erro de envio: ' + erros[0][:160])
+    if get_cfg('divulgador') and not divulgador_cfg().get('ativo'):
+        motivos.append('🤖 O Divulgador está DESLIGADO: sem ele, só sai o que você manda.')
+    return {'motivos': motivos or ['✅ Tudo certo: as ofertas devem sair na próxima rajada.'],
+            'ultimo_envio': ult, 'aprovados': aprov, 'rascunhos': rasc, 'chips': len(conectados)}
+
+
 def resumo_membros(dias=7, tipo='', jid=''):
     """👥 Painel de membros: total, maior/menor grupo, quem ganhou/perdeu no período e a lista de eventos."""
     ini = (agora() - timedelta(days=int(dias))).isoformat()
@@ -4114,6 +4149,8 @@ class H(BaseHTTPRequestHandler):
                                            enquete_hora_hoje=hora_da_enquete(), convite_imgs=[Path(x).name for x in imagens_convite()], convite_suas=bool(get_json('convite_imgs', [])), monitor_stat=get_json('monitor_stat', {}), agenda_hoje=agenda_de_hoje(), avisos_agendados=[dict(r) for r in _avisos_agendados()], grupos_uso=len(grupos_em_uso()), amiga_img=AMIGA_IA.exists(), amiga_img_status=get_cfg('amiga_img_status', ''), grupos_admin=[{'jid': j, 'nome': n} for j, n in _grupos_admin()], amiga_lista=[j for j, _ in grupos_para_amiga()], banco_padrao={'dia': BANCO_DIA, 'noite': BANCO_NOITE},
                                            pacotes=[{'pergunta': a, 'opcoes': o} for a, o in PACOTES_ENQUETE],
                                            opcoes_possiveis=NICHOS + focos_nomes()))
+            if p == '/api/diagnostico':
+                return self.send_json(diagnostico_envio())
             if p == '/api/membros':
                 qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 return self.send_json(resumo_membros((qs.get('dias') or ['7'])[0], (qs.get('tipo') or [''])[0], (qs.get('jid') or [''])[0]))
