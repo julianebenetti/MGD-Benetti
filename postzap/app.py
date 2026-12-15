@@ -1041,11 +1041,20 @@ def configurar_webhook(inst):
         log.warning(f'Webhook de {inst}: {e}')
 
 
+_quedas = {}
+
+
 def registrar_estado(inst, st):
     """Guarda cada mudança conectado ↔ desconectado, com número e horário."""
     st = 'open' if st == 'open' else 'fechado'
     if get_cfg(f'estado_{inst}') == st:
+        _quedas.pop(inst, None)
         return
+    if st == 'fechado':                          # só conta queda de verdade (fora por 3 checagens seguidas, ~3 min);
+        _quedas[inst] = _quedas.get(inst, 0) + 1  # "piscadas" de reconexão da Evolution não viram evento
+        if _quedas[inst] < 3:
+            return
+    _quedas.pop(inst, None)
     numero = nome = ''
     if st == 'open':
         try:
