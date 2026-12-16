@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797389728,
-  "updated_at_br": "15/12/2026 23:49",
+  "updated_at": 1797393846,
+  "updated_at_br": "16/12/2026 00:58",
   "period_days": 90,
-  "total_orders": 7119,
-  "total_conversions": 6826,
+  "total_orders": 7118,
+  "total_conversions": 6825,
   "orders": [
     {
       "ID do pedido": "26121502BEGN96",
@@ -24482,7 +24482,7 @@
     },
     {
       "ID do pedido": "261208CSFVQJ8G",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-08 14:34:53",
       "Sub_id1": "",
       "Valor de Compra(R$)": "179.94",
@@ -24494,7 +24494,7 @@
       "Comissao total do pedido(R$)": "5.3982",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Suporte Redondo Para Vaso De Planta Peroba com Rodinhas De Silicone, Botijão De Gási",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58264219525",
       "ID da loja": "1593966728",
       "Nome da loja": "👑Império🪴✅",
@@ -24502,7 +24502,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250439693856603",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-08"
     },
     {
@@ -177952,31 +177952,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "243317899145256",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-17"
-    },
-    {
-      "ID do pedido": "26091793XV84E8",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-17 03:04:56",
-      "Sub_id1": "31Jul26VIPcalcinhaalgodao",
-      "Valor de Compra(R$)": "53.94",
-      "Comissao liquida do afiliado(R$)": "10.76103",
-      "Taxa de comissao Shopee do item": "8.00%",
-      "Taxa de comissao do vendedor do item": "13.00%",
-      "Comissao Shopee(R$)": "4.3152",
-      "Comissao do vendedor(R$)": "7.0122",
-      "Comissao total do pedido(R$)": "11.3274",
-      "Tipo de atribuicao": "Pedido na mesma loja",
-      "Nome do Item": "kit 10 ou 5 Calcinhas lisas tanga básica 100% algodão antialérgica  - 101",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "21555426052",
-      "ID da loja": "653366546",
-      "Nome da loja": "Atacado Rylú",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_SAME_SHOP",
-      "conversionId": "243313495132817",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-17"
     }
