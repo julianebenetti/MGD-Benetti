@@ -1350,9 +1350,11 @@ function carregarMensagens(){
   $('#stEng').checked = st.engajamento !== false; $('#stMax').value = st.max_dia || 5;
   $('#stChips').innerHTML = (MSG.chips_todos || []).map(c => `<label class="chk"><input type="checkbox" class="stChip" value="${c}" ${(st.chips || []).includes(c) ? 'checked' : ''}> ${c}${(MSG.chips_num || {})[c] ? ' <span class="muted">· +' + esc(MSG.chips_num[c]) + '</span>' : ' <span class="muted">· não conectado</span>'}</label>`).join('');
   $('#stLem').checked = st.lembrete_ativo !== false; $('#stLemN').value = st.lembrete_cada || 5; $('#stLemT').value = st.lembrete_texto || '';
+  const sh = MSG.status_hoje || {};
+  const hojeTxt = Object.entries(sh).map(([c, v]) => `<div>📱 <b>${c}</b>: hoje <b style="color:#16a34a">${v.ok} postado(s)</b>${v.err ? ` · <b style="color:#dc2626">${v.err} falha(s)</b>` : ''}${(st.chips || []).includes(c) ? '' : ' · <span class="muted">não marcado</span>'}${v.conectado ? '' : ' · <span class="err">desconectado</span>'}</div>`).join('');
   const su = MSG.status_ultimo || {};
-  $('#stUlt').innerHTML = Object.keys(su).length ? '<b>Último Status de cada chip:</b>' + Object.entries(su).map(([c, v]) => `<div>${v.ok === null ? '⏳' : v.ok ? '✅' : '❌'} ${c} · ${fdata(v.quando, true)} · ${esc(v.oque)} · <span class="muted">${esc(v.info)}</span></div>`).join('')
-    : '<span class="muted">Nenhum Status postado ainda.</span>';
+  $('#stUlt').innerHTML = hojeTxt + (Object.keys(su).length ? '<b>Último Status de cada chip:</b>' + Object.entries(su).map(([c, v]) => `<div>${v.ok === null ? '⏳' : v.ok ? '✅' : '❌'} ${c} · ${fdata(v.quando, true)} · ${esc(v.oque)} · <span class="muted">${esc(v.info)}</span></div>`).join('')
+    : '<span class="muted">Nenhum Status postado ainda.</span>');
   $('#mchamadas').innerHTML = ['Todas', ...MSG.lojas.filter(l => l !== 'Outras')].map(l => `<label>${esc(l)}
     <textarea data-cham="${esc(l)}" style="min-height:90px" placeholder="*APROVEITA QUE TÁ BARATO* 🔥">${esc((MSG.chamadas[l] || []).join('\n'))}</textarea></label>`).join('');
 }

@@ -3962,6 +3962,9 @@ def testar_status():
 
 
 def marcar_status(inst, ok, oque, info):
+    if ok is not None:                           # contagem do dia por chip (✅ postados / ❌ falhas)
+        k = f"status_{'ok' if ok else 'err'}_{inst}_{agora().date().isoformat()}"
+        set_cfg(k, str(int(get_cfg(k, '0') or 0) + 1))
     st = get_json('status_ultimo', {})
     st[inst] = {'quando': agora().strftime('%Y-%m-%dT%H:%M'), 'ok': ok, 'oque': oque, 'info': str(info)[:300]}
     set_cfg('status_ultimo', json.dumps(st, ensure_ascii=False))
@@ -3976,7 +3979,8 @@ def postar_status(item):
         return
     img = ''
     if dados.get('midia') and Path(dados['midia']).exists() and dados.get('midia_tipo', 'image') == 'image':
-        img = Path(dados['midia']).read_text()
+        nome = Path(dados['midia']).name           # imagem pesada da IA vai como LINK (igual aos grupos), não em base64
+        img = f"{CFG['url_publica']}/m/{nome}?k={assinatura_midia(nome)}"
     elif dados.get('imagem'):
         img = dados['imagem']
     texto = item.get('texto') or ''
@@ -4300,7 +4304,7 @@ class H(BaseHTTPRequestHandler):
                                        'estilo_loja': get_json('estilo_loja', {}), 'lojas': LOJAS_NOMES,
                                        'chamadas': get_json('chamadas', {}), 'chamada_modo': get_cfg('chamada_modo', 'ia'),
                                        'ctas': get_json('ctas', CTAS_PADRAO), 'cta_modo': get_cfg('cta_modo', 'frases'),
-                                       'temas_pai': temas_pai(), 'status': status_cfg(), 'chips_todos': instancias(), 'chips_num': {i: get_cfg(f'numero_{i}') for i in instancias()}, 'status_ultimo': get_json('status_ultimo', {}), 'modo_link': modo_link(),
+                                       'temas_pai': temas_pai(), 'status': status_cfg(), 'chips_todos': instancias(), 'chips_num': {i: get_cfg(f'numero_{i}') for i in instancias()}, 'status_ultimo': get_json('status_ultimo', {}), 'status_hoje': {i: {'ok': int(get_cfg(f'status_ok_{i}_{agora().date().isoformat()}', '0') or 0), 'err': int(get_cfg(f'status_err_{i}_{agora().date().isoformat()}', '0') or 0), 'conectado': estado_chip(i) == 'open'} for i in instancias()}, 'modo_link': modo_link(),
                                        'ritmo': ritmo(), 'limite_hoje': limite_hoje(), 'nichos': NICHOS, 'focos': focos_nomes(),
                                        'nichos_agora': nichos_da_hora(), 'grupos_ativos': len(grupos_ativos()),
                                        'proxima_saida': proxima_saida().isoformat(), 'repetir_dias': CFG['repetir_dias']})
