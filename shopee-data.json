@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797413559,
-  "updated_at_br": "16/12/2026 06:26",
+  "updated_at": 1797415843,
+  "updated_at_br": "16/12/2026 07:04",
   "period_days": 90,
-  "total_orders": 7117,
-  "total_conversions": 6824,
+  "total_orders": 7116,
+  "total_conversions": 6823,
   "orders": [
     {
       "ID do pedido": "26121502BEGN96",
@@ -177903,31 +177903,6 @@
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "243339954123849",
       "conversionStatus": "COMPLETED",
-      "data": "2026-09-17"
-    },
-    {
-      "ID do pedido": "2609179SQUTYF7",
-      "Status do Pedido": "CANCELLED",
-      "Horario do pedido": "2026-09-17 09:34:43",
-      "Sub_id1": "31Jul26VEAcalcinhaalgodao",
-      "Valor de Compra(R$)": "0",
-      "Comissao liquida do afiliado(R$)": "0",
-      "Taxa de comissao Shopee do item": "8.00%",
-      "Taxa de comissao do vendedor do item": "13.00%",
-      "Comissao Shopee(R$)": "0",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "0",
-      "Tipo de atribuicao": "Pedido na mesma loja",
-      "Nome do Item": "kit 10 ou 5 Calcinhas lisas tanga básica 100% algodão antialérgica  - 101",
-      "Status do item do afiliado": "CANCELLED",
-      "ID do item": "21555426052",
-      "ID da loja": "653366546",
-      "Nome da loja": "Atacado Rylú",
-      "Quantidade": "0",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_SAME_SHOP",
-      "conversionId": "243336882137081",
-      "conversionStatus": "CANCELLED",
       "data": "2026-09-17"
     }
   ]
