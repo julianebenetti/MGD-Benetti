@@ -1391,7 +1391,7 @@ async function ativar(jid, ativo){
   if (el) { const t = document.createElement('b'); t.className = 'tag'; t.textContent = ativo ? '✓ Salvo' : '✓ Removido';
     el.parentElement.appendChild(t); setTimeout(() => t.remove(), 1500); }
 }
-async function atualizarGrupos(){ try { const j = await api('grupos/atualizar', {}); alert(j.total + ' grupos encontrados'); } catch(e){ alert(e.message); } carregarGrupos(); }
+async function atualizarGrupos(){ try { const j = await api('grupos/atualizar', {}); alert(j.total + ' grupos encontrados' + ((j.falhas || []).length ? '\n\n⚠️ Não consegui ler os grupos do ' + j.falhas.join(', ') + ' (conexão caída). Reconecte em 🔗 WhatsApp e busque de novo.' : '')); } catch(e){ alert(e.message); } carregarGrupos(); }
 
 async function statusWa(){
   try {

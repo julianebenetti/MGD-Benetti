@@ -1141,9 +1141,13 @@ def whatsapp_status(inst):
     return res
 
 
+_falhas_busca = []
+
+
 def atualizar_grupos():
     """Busca os grupos de cada chip conectado e guarda em quais grupos cada chip está."""
     total = set()
+    _falhas_busca.clear()
     for inst in instancias():
         if estado_chip(inst, cache_seg=0) != 'open':
             continue
@@ -1151,7 +1155,12 @@ def atualizar_grupos():
         try:
             lista = evo('GET', f"/group/fetchAllGroups/{inst}?getParticipants=true", timeout=240)
         except RuntimeError:
-            lista = evo('GET', f"/group/fetchAllGroups/{inst}?getParticipants=false", timeout=120)
+            try:
+                lista = evo('GET', f"/group/fetchAllGroups/{inst}?getParticipants=false", timeout=120)
+            except RuntimeError as e:            # um chip com a conexão caída não pode travar a busca dos outros
+                log.warning(f'Buscar grupos: {inst} falhou ({e}); seguindo com os outros chips')
+                _falhas_busca.append(inst)
+                continue
         with _lock, db() as c:
             c.execute('DELETE FROM grupo_chips WHERE instancia=?', (inst,))
             for g in lista:
@@ -4396,7 +4405,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send_json({'erro': 'Produto de suplementação não pode ser postado.'}, 400)
             return self.send_json(preparar(b))
         if p == '/api/grupos/atualizar':
-            return self.send_json({'total': atualizar_grupos()})
+            n = atualizar_grupos()
+            return self.send_json({'total': n, 'falhas': list(_falhas_busca)})
         if p == '/api/grupos/ativo':
             with _lock, db() as c:
                 c.execute('UPDATE grupos SET ativo=? WHERE jid=?', (1 if b.get('ativo') else 0, b['jid']))
