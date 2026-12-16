@@ -402,8 +402,9 @@ nav .sep{align-self:center;color:var(--mut);padding:0 6px 0 12px;margin-left:6px
             <div class="v"><input type="checkbox" class="sw" id="egMonCup"></div></div>
           <div class="q"><div class="t"><b>⏳ Cupom não aprovado some depois de</b><small>Cupom costuma acabar rápido: se você não aprovar a tempo, ele sai da aprovação sozinho.</small></div>
             <div class="v"><input type="number" id="egCupH" min="1" max="72" style="width:70px"> horas</div></div>
+          <div class="q" style="display:block" id="egMonLista"></div>
           <div class="q" style="display:block"><div class="t"><b>📡 Está funcionando?</b></div><div id="egMonStat" style="margin-top:6px"></div></div>
-          <div class="q" style="display:block"><div class="t"><b>Grupos de WhatsApp</b><small>Um dos chips precisa estar no grupo.</small></div>
+          <div class="q" style="display:block"><div class="t"><b>Grupos de WhatsApp</b><small>Marque os grupos de OUTRAS pessoas que você quer acompanhar (os marcados ficam no topo). Um dos chips precisa estar no grupo — grupo novo? Entre nele com um chip e toque em 🔄 Buscar grupos em 👥 Grupos.</small></div>
             <input id="egMonBusca" placeholder="🔎 Buscar grupo…" style="margin-top:6px" oninput="desenharMonGrupos()"><div id="egMonGrupos" style="max-height:220px;overflow:auto"></div></div>
           <div class="q" style="display:block"><div class="t"><b>Canais PÚBLICOS do Telegram</b><small>Um por linha, ex.: @nomedocanal (confere a cada ~10 min)</small></div>
             <textarea id="egTg" style="min-height:80px;margin-top:6px"></textarea></div></div></details>
@@ -1172,6 +1173,11 @@ async function carregarEng(){
   $('#egResInbox').innerHTML = ENG.inbox_ativo ? `gatilho "${esc((ENG.inbox_gatilho || 'quero').toUpperCase())}" · ${nchips ? nchips + ' chip(s)' : 'todos os chips'}` : off;
   $('#egResConv').innerHTML = ENG.convite_ativo ? `${cd.map(i => DSEM[i]).join(', ') || 'nenhum dia'} · ${ENG.convite_hora}${ENG.inbox_ativo ? '' : ' <b class="warn">· ligue o "Responder pedidos"</b>'}` : off;
   $('#egResAmiga').innerHTML = ENG.amiga_ativo ? `${ad.map(i => DSEM[i]).join(', ') || 'nenhum dia'} · ${ENG.amiga_hora} · ${(ENG.amiga_lista || []).length} grupo(s)` : off;
+  const monNomes = (ENG.monitor_grupos || []).map(j => (GRUPOS.find(g => g.jid === j) || {}).nome || j);
+  if ($('#egMonLista')) $('#egMonLista').innerHTML = (monNomes.length || (ENG.monitor_telegram || []).filter(Boolean).length)
+    ? '<b>Monitorando agora:</b><ul style="margin:4px 0 0;padding-left:18px">' + monNomes.map(n => '<li>💬 ' + esc(n) + '</li>').join('')
+      + (ENG.monitor_telegram || []).filter(Boolean).map(t => '<li>✈️ Telegram ' + esc(t) + '</li>').join('') + '</ul>'
+    : '<span class="muted">Nenhum grupo ou canal monitorado.</span>';
   $('#egResMon').innerHTML = ENG.monitor_ativo ? `${(ENG.monitor_grupos || []).length} grupo(s) · ${(ENG.monitor_telegram || []).length} canal(is)` : off;
   const ag = ENG.agenda_hoje || {itens: []};
   $('#egAgenda').innerHTML = `<b>📅 Hoje nos grupos · ${fdata(new Date().toISOString().slice(0, 10))}</b> <span class="muted">· ${ENG.aprovar ? 'passa pelo FILA POST ZAP pra você aprovar' : '🚀 sai direto pros grupos na hora marcada'}</span>
