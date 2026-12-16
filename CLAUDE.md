@@ -88,8 +88,8 @@
   engajamento e avisos vão pra todos. Teste: o grupo que mais vende vira Plus Size e grupos sem venda viram outros nichos; comparar 2 semanas.
   O Divulgador minera +2 ofertas pra CADA nicho/tema de cada grupo de nicho em toda rodada (não depende de monitor), e essas já saem
   APROVADAS; na rajada, grupo de nicho com menos da metade do limite no dia tem prioridade (12Dez26); botão 📣 Convidar os outros grupos
-  manda o link do grupo de nicho pros demais (pode ficar nos dois). 🔗 Post "Nossos grupos" com os links de todos sai direto
-  2x por dia (09:00 e 20:00, editável em 💬 Engajamento → Pedidos no privado).
+  manda o link do grupo de nicho pros demais (pode ficar nos dois). 🔗 Post "Nossos grupos" sai direto TODO DIA ÀS 20h
+  (pedido 16Dez26): cada grupo recebe o link dos OUTROS grupos com uma frase do que cada um é (DESC_NICHO); editável em 💬 Engajamento.
   Mercado Livre (10Dez26): links meli.la (dela ou do monitor) são abertos, o código de afiliado de quem postou sai e entra
   o dela (ML_AFILIADO=matt_word=...&matt_tool=... no .env); sem ML_AFILIADO o post avisa "NÃO convertido" e o monitor ignora ML.
   Mapa (10Dez26): g133=#07, g91=#08, g99=#09, g24=#11, g103=#12, g172=Desapega Campinas/SP (grupo ABERTO da cidade dela,

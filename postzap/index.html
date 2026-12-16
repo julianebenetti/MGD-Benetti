@@ -363,7 +363,7 @@ nav .sep{align-self:center;color:var(--mut);padding:0 6px 0 12px;margin-left:6px
         <span class="tit">🔗 Nossos grupos (links de todos)</span><span class="res" id="egResRede"></span>
         <button class="b" type="button" onclick="event.preventDefault();engAgora('rede')">▶ Mandar agora</button><span class="eng"></span></summary>
         <div class="corpo"><p class="muted">Post com o link de cada grupo e o nicho dele (🎯 em 👥 Grupos), pra as pessoas migrarem e ficarem em mais de um. Sai direto, com a imagem das amigas.</p>
-          <div class="q"><div class="t"><b>Horários</b><small>Manhã e noite, separados por vírgula</small></div><div class="v"><input id="egRedeH" style="width:160px" placeholder="09:00, 20:00"></div></div></div></details>
+          <div class="q"><div class="t"><b>Horários</b><small>Manhã e noite, separados por vírgula</small></div><div class="v"><input id="egRedeH" style="width:160px" placeholder="20:00"></div></div></div></details>
 
       <details class="rot"><summary><input type="checkbox" class="sw" id="egAmiga" onclick="event.stopPropagation()">
         <span class="tit">👭 Convide uma amiga</span><span class="res" id="egResAmiga"></span>
@@ -1152,7 +1152,7 @@ async function carregarEng(){
   $('#egConv').checked = !!ENG.convite_ativo; $('#egConvH').value = ENG.convite_hora || '19:30';
   $('#egConvDias').innerHTML = DSEM.map((d, i) => `<label class="chk" style="border:0;padding:4px 10px;border-radius:8px;background:var(--bg)"><input type="checkbox" class="egCd" value="${i}" ${cd.includes(i) ? 'checked' : ''}> ${d}</label>`).join('');
   $('#egBancoDia').value = (ENG.banco_dia || ENG.banco_padrao.dia).join('\n'); $('#egBancoNoite').value = (ENG.banco_noite || ENG.banco_padrao.noite).join('\n');
-  $('#egRede').checked = ENG.rede_ativo !== false; $('#egRedeH').value = (ENG.rede_horas || ['09:00', '20:00']).join(', ');
+  $('#egRede').checked = ENG.rede_ativo !== false; $('#egRedeH').value = (ENG.rede_horas || ["20:00"]).join(', ');
   $('#egResRede').innerHTML = ENG.rede_ativo !== false ? 'todo dia · ' + (ENG.rede_horas || []).join(' e ') : '<span class="muted">desligado</span>';
   const ad = ENG.amiga_dias || [], ag2 = ENG.amiga_grupos || [];
   $('#egAmiga').checked = !!ENG.amiga_ativo; $('#egAmigaH').value = ENG.amiga_hora || '12:30';

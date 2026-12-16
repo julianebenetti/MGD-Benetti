@@ -2555,6 +2555,12 @@ def divulgador_cfg():
             set_cfg('divulgador', json.dumps(salvo, ensure_ascii=False))
             d['palavras'] = salvo['palavras']
         set_cfg('migr_palavras_casa_eletro', '1')
+    if get_cfg('migr_rede_20h') != '1':          # 16Dez26: rede de grupos só às 20h
+        e = get_json('engajamento', {})
+        if e:
+            e['rede_horas'] = ['20:00']
+            set_cfg('engajamento', json.dumps(e, ensure_ascii=False))
+        set_cfg('migr_rede_20h', '1')
     if get_cfg('migr_mais_ofertas') != '1':   # 24Nov26: mais ofertas por rodada (4 → 6)
         salvo = get_json('divulgador', {})
         if salvo and int(salvo.get('por_rodada') or 4) < 6:
@@ -2775,7 +2781,7 @@ ENG_PADRAO = {
     'msg_ativo': False, 'msg_hora': '09:30', 'msg_imagem': True,
     'noite_ativo': False, 'noite_hora': '21:00', 'noite_imagem': True,
     'convite_ativo': False, 'convite_dias': [2, 5], 'convite_hora': '19:30',   # convite de pedidos automático (0=seg … 6=dom)
-    'rede_ativo': True, 'rede_horas': ['09:00', '20:00'],   # 🔗 post com os links de todos os grupos (manhã e noite)
+    'rede_ativo': True, 'rede_horas': ['20:00'],   # 🔗 convite com os links dos outros grupos, todo dia às 20h (pedido 16Dez26)
     'amiga_ativo': False, 'amiga_dias': [0, 3], 'amiga_hora': '12:30', 'amiga_grupos': [],   # 👭 convide uma amiga (links dos grupos)
     'imagem_ordem': 'gemini,openai',        # quem gera as imagens, em ordem (gemini | openai | pollinations)
     'enquete_hora_modo': 'aleatorio',       # aleatorio: um horário sorteado por dia dentro da janela | fixo: enquete_hora
@@ -3457,9 +3463,30 @@ def rodar_convite_amiga():
     return criar_post_engajamento('aviso', texto_convide_amiga(), dados, '👭 Convide uma amiga')
 
 
-def texto_rede_grupos():
-    """🔗 Post com o link de cada grupo e o nicho dele (pra migrar e estar em mais de um)."""
-    linhas = []
+DESC_NICHO = {   # o que cada grupo é, em uma frase (vai no convite "Nossos grupos")
+    '➕ Plus Size': 'roupas plus size do G1 ao G4, vestidos, conjuntos e moda íntima',
+    '👗 Moda': 'roupas, calçados, bolsas e acessórios com desconto',
+    '🧔 Masculino': 'achados pra eles: roupas, perfumes, relógios e presentes',
+    '💪 Suplementos': 'whey, creatina e tudo pra academia',
+    '🔧 Ferramentas e carro': 'ferramentas, parafusadeiras e acessórios pro carro',
+    '🧸 Infantil': 'brinquedos, roupinhas e tudo pras crianças',
+    '🤰 Gestante e mamãe': 'gestante, pós-parto, amamentação e enxoval',
+    '🎉 Festa e aniversário': 'decoração de festa, balões e lembrancinhas',
+    '🏠 Casa e decoração': 'decoração, cama, mesa e banho',
+    '🧽 Limpeza da casa': 'mop, rodo, panos e tudo pra limpeza do dia a dia',
+    '🍳 Cozinha e utensílios': 'panelas, formas e utensílios de cozinha',
+    '🔌 Eletrodomésticos': 'air fryer, aspirador, ventilador e eletros',
+    '🎧 Eletrônicos': 'fones, caixas de som, smartwatch e gadgets',
+    '💇 Beleza e cabelo': 'secadores, escovas, maquiagem e cuidados',
+    '🛋️ Móveis': 'móveis e organização da casa',
+    '🐶 Pet': 'tudo pro seu cachorro e gato',
+    '✝️ Evangélica': 'moda evangélica: saias, vestidos midi e conjuntos',
+    '🎄 Natal': 'decoração e presentes de Natal',
+}
+
+
+def _rede_linhas():
+    out = []
     for jid, nome in grupos_para_amiga():
         url = link_convite_grupo(jid)
         if not url:
@@ -3467,15 +3494,23 @@ def texto_rede_grupos():
         ns = nichos_do_grupo(jid)
         tema = ' + '.join(re.sub(r'^\W+\s*', '', n) for n in ns) if ns else 'Ofertas gerais'
         emo = (re.match(r'^(\W+)', ns[0]).group(1).strip() if ns and re.match(r'^(\W+)', ns[0]) else '🛍️')
-        linhas.append(f"{emo} *{tema.upper()}*\n{url}")
+        desc = '; '.join(DESC_NICHO[n] for n in ns if n in DESC_NICHO) if ns else 'achadinhos de tudo um pouco, todos os dias'
+        out.append((jid, f"{emo} *{tema.upper()}*\n_{desc}_\n👉 {url}"))
+    return out
+
+
+def texto_rede_grupos(excluir=None, linhas=None):
+    """🔗 Convite com o link dos OUTROS grupos e o que cada um é (o próprio grupo não aparece pra ele mesmo)."""
+    linhas = [t for j, t in (linhas if linhas is not None else _rede_linhas()) if j != excluir]
     if not linhas:
-        raise RuntimeError('não consegui o link de nenhum grupo (um chip precisa ser admin e estar conectado)')
-    return ("🚨 *CONHEÇA TODOS OS NOSSOS GRUPOS!* 🔥\n\n"
-            "Cada grupo tem um tipo de achadinho. Entre nos que você mais gosta: *pode estar em mais de um!* 😉\n\n"
+        raise RuntimeError('não consegui o link de nenhum outro grupo (um chip precisa ser admin e estar conectado)')
+    return ("🚨 *CONHEÇA NOSSOS OUTROS GRUPOS!* 🔥\n\n"
+            "Cada grupo tem um tipo de achadinho. Entre nos que você mais gosta: *pode continuar aqui e estar em mais de um!* 😉\n\n"
             + '\n\n'.join(linhas) + "\n\n👭 Mande pra uma amiga que vai amar!\n⚠️ Preços e estoques podem mudar a qualquer momento.")
 
 
 def rodar_rede_grupos():
+    """Sai DIRETO em cada grupo, cada um com os links dos outros."""
     import base64
     dados = {}
     arq = BASE / 'convite' / 'amiga.jpg'
@@ -3484,7 +3519,24 @@ def rodar_rede_grupos():
         b64 = MIDIA_DIR / f"rede_{int(time.time())}.b64"
         b64.write_text(AMIGA_IA.read_text() if AMIGA_IA.exists() else base64.b64encode(arq.read_bytes()).decode())
         dados = {'midia': str(b64), 'midia_tipo': 'image', 'mimetype': 'image/jpeg'}
-    return criar_post_engajamento('aviso', texto_rede_grupos(), dados, '🔗 Nossos grupos')
+    linhas = _rede_linhas()
+    ids = []
+    with _lock, db() as c:
+        for gj in grupos_em_uso():
+            try:
+                texto = texto_rede_grupos(gj, linhas)
+            except RuntimeError:
+                continue
+            cur = c.execute('INSERT INTO fila (origem, chave, produto, texto, grupos, criado_em, dados, status, aprovado_em) '
+                            'VALUES (?,?,?,?,?,?,?,?,?)', ('aviso', '', '🔗 Nossos grupos', texto, json.dumps([gj]),
+                                                          agora().isoformat(), json.dumps(dados), 'aprovado', agora().isoformat()))
+            ids.append(cur.lastrowid)
+    if not ids:
+        raise RuntimeError('não consegui o link de nenhum grupo (um chip precisa ser admin e estar conectado)')
+    jid_f, inst_f = destino_fila()
+    if jid_f:
+        responder(inst_f, jid_f, f"🔗 *Nossos grupos* saindo AGORA em {len(ids)} grupo(s), cada um com os links dos outros 🚀")
+    return ids[0]
 
 
 def rodar_convite_pedidos():
