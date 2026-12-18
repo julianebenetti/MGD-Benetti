@@ -582,6 +582,9 @@ TEMAS_PRONTOS = {
                     ['camiseta masculina', 'bermuda masculina', 'kit cueca', 'tênis masculino', 'kit barba', 'aparador de pelos',
                      'perfume masculino', 'carteira masculina', 'boné', 'relógio masculino', 'camisa polo', 'kit meia masculina',
                      'mochila masculina', 'presente para homem'], False),
+    '🧡 Campanha Uno Hub': (r'principia|lumiss|beauty ?colou?r',
+                           ['principia', 'principia skincare', 'sérum principia', 'lumiss', 'beauty color', 'beauty color batom',
+                            'beauty color base'], True),
     '💪 Suplementos': (r'suplement|whey|creatina|pr[eé][- ]?treino|termog[eê]nic|bcaa|glutamina|pasta de amendoim|barra de prote[ií]na|'
                       r'col[aá]geno|vitamina|multivitam',
                       ['whey protein', 'creatina', 'pré treino', 'pasta de amendoim', 'barra de proteína', 'multivitamínico',
@@ -599,7 +602,7 @@ TEMA_PAI_PRONTO = {'➕ Plus Size': '👗 Moda', '✝️ Evangélica': '👗 Mod
                    '🏋️ Fitness': '👗 Moda', '🧔 Masculino': '👗 Moda', '🧽 Limpeza da casa': '🏠 Casa e decoração',
                    '🪴 Jardim e plantas': '🏠 Casa e decoração', '🔧 Ferramentas e carro': '🔌 Eletrodomésticos',
                    '🎉 Festa e aniversário': '🏠 Casa e decoração', '🤰 Gestante e mamãe': '🧸 Infantil',
-                   '💪 Suplementos': '💇 Beleza e cabelo'}     # 🎁 Presentes: várias categorias (cor própria)
+                   '💪 Suplementos': '💇 Beleza e cabelo', '🧡 Campanha Uno Hub': '💇 Beleza e cabelo'}     # 🎁 Presentes: várias categorias (cor própria)
 FOCOS = list(TEMAS_PRONTOS)          # nomes dos temas prontos (os criados por ela vêm de focos_nomes())
 _REGRAS_FOCO = [(n, v[0]) for n, v in TEMAS_PRONTOS.items()]
 
@@ -2561,6 +2564,16 @@ def divulgador_cfg():
             set_cfg('divulgador', json.dumps(salvo, ensure_ascii=False))
             d['palavras'] = salvo['palavras']
         set_cfg('migr_palavras_casa_eletro', '1')
+    if get_cfg('migr_unohub') != '1':            # 18Dez26: campanha Uno Hub (Lumiss, Principia, Beauty Color) ligada
+        salvo = get_json('divulgador', {})
+        if salvo:
+            fa = list(salvo.get('focos_ativos') or [])
+            if '🧡 Campanha Uno Hub' not in fa:
+                fa.append('🧡 Campanha Uno Hub')
+            salvo['focos_ativos'] = fa
+            set_cfg('divulgador', json.dumps(salvo, ensure_ascii=False))
+            d['focos_ativos'] = fa
+        set_cfg('migr_unohub', '1')
     if get_cfg('migr_rede_20h') != '1':          # 16Dez26: rede de grupos só às 20h
         e = get_json('engajamento', {})
         if e:
@@ -2613,7 +2626,8 @@ def minerar(d=None, limite_busca=20):
                     continue
                 vistos.add(chave)
                 com, nota, vendas = comissao_reais(n), float(n.get('ratingStar') or 0), int(n.get('sales') or 0)
-                if bloqueado(n.get('productName')) or com < piso_comissao(classificar_nicho(n.get('productName'), palavra), d) \
+                campanha = bool(re.search(r'principia|lumiss|beauty ?colou?r', (n.get('productName') or '') + ' ' + palavra, re.I))
+                if bloqueado(n.get('productName')) or com < (2.0 if campanha else piso_comissao(classificar_nicho(n.get('productName'), palavra), d)) \
                         or nota < float(d['nota_min']) \
                         or vendas < int(d['vendas_min']):
                     continue
@@ -2623,6 +2637,7 @@ def minerar(d=None, limite_busca=20):
                 n.update({'chave': chave, 'comissao_rs': com, 'palavra': palavra, 'focos': focos, 'desconto': desc,
                           'pontos': (com / piso) * (1 + min(vendas, 20000) / 2000) * (nota / 5)
                                     * (1 + min(desc, 70) / 50)       # desconto de verdade pesa no ranking
+                                    * (2.5 if campanha else 1)       # 🧡 campanha Uno Hub (comissão extra da agência)
                                     * (float(d.get('peso_foco', 1.6)) if focos else 1)
                                     * peso_votado(classificar_nicho(n.get('productName'), palavra), focos)})
                 achados.append(n)
