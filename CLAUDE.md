@@ -97,4 +97,6 @@
   #08 → Masculino+Suplementos+Ferramentas; #09 → Infantil+Gestante+Festa; #12 → Casa+Limpeza+Cozinha; #07 geral (comparação).
 - **Conexão caída (15Dez26):** envios pararam com "Evolution 400 … Connection Closed" (sessão do chip morta por dentro, mas aparecendo
   conectada). evo() agora reinicia a sessão (/instance/restart) e tenta de novo; 🛡️ vigia avisa no FILA se passar 2h sem envio; 🩺 na Aprovação.
+- **📱 Status (18Dez26):** agenda própria (agenda_status): cada chip posta sozinho, espalhado no horário (intervalo = janela ÷ limite),
+  até o limite do dia (padrão 15), pegando o que saiu nos grupos nas últimas 24h ou o que está aprovado; nunca repete no mesmo chip (status_feitos).
 - **Black Friday 2026: sexta 27Nov26.** Aquecimento dos grupos começou em 18Nov26 (6 posts/dia por grupo, +2/dia, até 20); em 20Nov26 a Juliane subiu o limite para 30 posts/dia por grupo na reta da Black Friday (decisão dela). Acompanhar as saídas de membros no Histórico.

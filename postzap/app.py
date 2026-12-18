@@ -176,6 +176,7 @@ CREATE TABLE IF NOT EXISTS pedidos_inbox (       -- o que as pessoas pedem no pr
 CREATE TABLE IF NOT EXISTS membros (dia TEXT, jid TEXT, entradas INTEGER DEFAULT 0, saidas INTEGER DEFAULT 0, total INTEGER, PRIMARY KEY (dia, jid));
 CREATE TABLE IF NOT EXISTS membros_eventos (id INTEGER PRIMARY KEY AUTOINCREMENT, quando TEXT, jid TEXT, numero TEXT, acao TEXT, origem TEXT);
 CREATE TABLE IF NOT EXISTS classif (chave TEXT PRIMARY KEY, nicho TEXT, focos TEXT);
+CREATE TABLE IF NOT EXISTS status_feitos (inst TEXT, fila_id INTEGER, quando TEXT, PRIMARY KEY (inst, fila_id));
 CREATE TABLE IF NOT EXISTS monitor_vistos (chave TEXT PRIMARY KEY, quando TEXT);
 CREATE TABLE IF NOT EXISTS vendas (             -- vendas da Shopee ligadas ao post/grupo pelos Sub IDs (postzap-origem-data-gN)
     chave TEXT PRIMARY KEY, fila_id INTEGER, jid TEXT, item TEXT, produto TEXT, valor REAL, comissao REAL, status TEXT,
@@ -1743,11 +1744,7 @@ def processar_fila():
             status = 'erro' if not usados and erros else 'enviado'
             c.execute('UPDATE fila SET status=?, enviado_em=?, erro=? WHERE id=?',
                       (status, agora().isoformat(), '\n'.join(erros) or None, it['id']))
-        if usados and status_cfg().get('ativo'):
-            try:
-                postar_status(it)
-            except Exception as e:
-                log.warning(f'Status: {e}')
+        # Status: agora tem agenda própria (agenda_status), espalhada pelo dia e independente em cada chip
         if it['pedido_por']:
             resumo = ', '.join(f'{k}: {v}' for k, v in usados.items()) or 'nenhum'
             aviso = (f"✅ Postado: *{it['produto'][:60]}*\n{sum(usados.values())} grupo(s) · chips usados → {resumo}"
@@ -3953,7 +3950,7 @@ def agenda_engajamento():
 # ---------------------------------------------------------------- status dos chips
 
 def status_cfg():
-    d = {'ativo': False, 'max_dia': 5, 'ofertas': True, 'engajamento': True,
+    d = {'ativo': False, 'max_dia': 15, 'ofertas': True, 'engajamento': True,
          'lembrete_ativo': True, 'lembrete_cada': 5,
          'lembrete_texto': '📲 *Salve este número nos seus contatos* pra ver as ofertas relâmpago no Status!'}
     d.update(get_json('status', {}))
@@ -4031,7 +4028,46 @@ def marcar_status(inst, ok, oque, info):
     set_cfg('status_ultimo', json.dumps(st, ensure_ascii=False))
 
 
-def postar_status(item):
+def agenda_status():
+    """📱 Status em volume: cada chip posta sozinho, espalhado no horário de envio, até o limite do dia.
+    Pega o que saiu nos grupos nas últimas 24h (ou, faltando, o que está aprovado na fila) e nunca repete no mesmo chip."""
+    while True:
+        time.sleep(300)
+        try:
+            cfg, r = status_cfg(), ritmo()
+            if not cfg.get('ativo') or not no_horario(r):
+                continue
+            h0, h1 = (int(x[:2]) * 60 + int(x[3:5]) for x in (r['inicio'], r['fim']))
+            intervalo = max(10, (h1 - h0) // max(1, int(cfg.get('max_dia', 15))))   # minutos entre um Status e outro
+            hoje = agora().date().isoformat()
+            for inst in cfg.get('chips') or instancias():
+                if estado_chip(inst) != 'open':
+                    continue
+                feitos = int(get_cfg(f'status_{inst}_{hoje}', '0') or 0)
+                ult = get_cfg(f'status_ult_{inst}')
+                if feitos >= int(cfg.get('max_dia', 15)) or (ult and ult > (agora() - timedelta(minutes=intervalo)).isoformat()):
+                    continue
+                with db() as c:
+                    tipos = "('aviso'," if cfg.get('engajamento') else "("
+                    item = c.execute(
+                        "SELECT f.* FROM fila f JOIN envios e ON e.fila_id=f.id AND e.ok=1 WHERE e.quando>=? "
+                        "AND f.id NOT IN (SELECT fila_id FROM status_feitos WHERE inst=?) "
+                        + ("" if cfg.get('ofertas') else "AND f.origem='aviso' ") + ("" if cfg.get('engajamento') else "AND f.origem!='aviso' ") +
+                        "GROUP BY f.id ORDER BY MAX(e.quando) DESC LIMIT 1", ((agora() - timedelta(hours=24)).isoformat(), inst)).fetchone()
+                    if not item and cfg.get('ofertas'):
+                        item = c.execute("SELECT * FROM fila WHERE status='aprovado' AND origem!='aviso' AND id NOT IN "
+                                         "(SELECT fila_id FROM status_feitos WHERE inst=?) ORDER BY aprovado_em DESC LIMIT 1", (inst,)).fetchone()
+                if not item:
+                    continue
+                set_cfg(f'status_ult_{inst}', agora().isoformat())
+                with _lock, db() as c:
+                    c.execute('INSERT OR IGNORE INTO status_feitos VALUES (?,?,?)', (inst, item['id'], agora().isoformat()))
+                postar_status(dict(item), so=inst)
+        except Exception:
+            log.exception('Agenda do Status')
+
+
+def postar_status(item, so=None):
     """Depois de sair nos grupos, a oferta (ou a mensagem do dia) vai também para o Status dos chips conectados."""
     cfg = status_cfg()
     dados = json.loads(item.get('dados') or '{}')
@@ -4046,7 +4082,7 @@ def postar_status(item):
         img = dados['imagem']
     texto = item.get('texto') or ''
     hoje = agora().date().isoformat()
-    for inst in instancias():
+    for inst in ([so] if so else instancias()):
         if inst not in cfg.get('chips', []) or estado_chip(inst) != 'open':
             continue
         chave = f'status_{inst}_{hoje}'
@@ -4869,6 +4905,7 @@ def main():
         c.execute("UPDATE fila SET status='aprovado' WHERE status='enviando'")
     threading.Thread(target=worker, daemon=True).start()
     threading.Thread(target=vigia_envios, daemon=True).start()
+    threading.Thread(target=agenda_status, daemon=True).start()
     threading.Thread(target=monitor_chips, daemon=True).start()
     threading.Thread(target=agenda_divulgador, daemon=True).start()
     threading.Thread(target=agenda_engajamento, daemon=True).start()
