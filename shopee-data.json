@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797627740,
-  "updated_at_br": "18/12/2026 17:55",
+  "updated_at": 1797633657,
+  "updated_at_br": "18/12/2026 19:34",
   "period_days": 90,
-  "total_orders": 7681,
-  "total_conversions": 7374,
+  "total_orders": 7680,
+  "total_conversions": 7373,
   "orders": [
     {
       "ID do pedido": "2612187KGX7M64",
@@ -11807,7 +11807,7 @@
     },
     {
       "ID do pedido": "2612162H8U1NJ4",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 02:27:50",
       "Sub_id1": "13Dez26VEAPIXELvestidotomaracaia-ROMV9BD30ZRR59O2-mgd",
       "Valor de Compra(R$)": "32.9",
@@ -11819,7 +11819,7 @@
       "Comissao total do pedido(R$)": "0.987",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Perfume Star Wars Darth Vader Colônia Jequiti 45ml Colecionável Presente Citrico Amadeirado Ambarado",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "49464875854",
       "ID da loja": "1360835786",
       "Nome da loja": "Jequiti Cosméticos",
@@ -11827,7 +11827,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251087269882485",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -14307,7 +14307,7 @@
     },
     {
       "ID do pedido": "2612161MU433YN",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 17:59:04",
       "Sub_id1": "12Dez26VEAPIXELVestidoBabado-KWMA8WOF6EWRVX9W-mgd",
       "Valor de Compra(R$)": "42.35",
@@ -14319,7 +14319,7 @@
       "Comissao total do pedido(R$)": "1.2705",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Protetor com Temporizador para Geladeira e Freezer Proteção Avançada Contra Queima e Quedas 127V",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22494186741",
       "ID da loja": "1162736394",
       "Nome da loja": "ELEKTRACORE",
@@ -14327,7 +14327,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251056744849820",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -15457,7 +15457,7 @@
     },
     {
       "ID do pedido": "2612151B1VYJ42",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 15:03:54",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-TZPM1NT5YDYOVNGZ-mgd",
       "Valor de Compra(R$)": "29.9",
@@ -15469,7 +15469,7 @@
       "Comissao total do pedido(R$)": "0.897",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Suplemento Ômega 3 Tripla Fonte 1000mg 120 Caps – Katiguá",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22398646887",
       "ID da loja": "1429985535",
       "Nome da loja": "Kita Med Saude",
@@ -15477,7 +15477,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251046234844852",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -20557,7 +20557,7 @@
     },
     {
       "ID do pedido": "261214UXF28H9R",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 15:13:51",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-569ZPG74G4I1R4OX-mgd",
       "Valor de Compra(R$)": "589.99",
@@ -20569,7 +20569,7 @@
       "Comissao total do pedido(R$)": "17.6997",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Tablet N17 Wifi com chip 10.1 8000mah Android 13, 6GB RAM 128GB Teclado+Mouse+Fones de ouvido Bluetooth Câmera",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23195168611",
       "ID da loja": "1371984973",
       "Nome da loja": "VIVA.SHOP",
@@ -20577,7 +20577,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250960430882359",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -21682,7 +21682,7 @@
     },
     {
       "ID do pedido": "261214UKE4S068",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 11:56:28",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-HXEE47Z1U9OVHX6L-mgd",
       "Valor de Compra(R$)": "18.69",
@@ -21694,7 +21694,7 @@
       "Comissao total do pedido(R$)": "1.1214",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Batedor Misturador Mixer Elétrico para Bebidas Leite Café Clara de Ovo 2 em 1",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22392992790",
       "ID da loja": "415175805",
       "Nome da loja": "Isabela Top",
@@ -21702,7 +21702,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250948588807514",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -22457,7 +22457,7 @@
     },
     {
       "ID do pedido": "261214TFXUHHQT",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 01:21:35",
       "Sub_id1": "",
       "Valor de Compra(R$)": "59.9",
@@ -22469,7 +22469,7 @@
       "Comissao total do pedido(R$)": "1.797",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Almofada Em Forma H Adulto E Infantil Com Apoio Para Pescoço De Dormir Para Viagens Descanso",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22393211276",
       "ID da loja": "1114959769",
       "Nome da loja": "Martins Enxovais",
@@ -22477,7 +22477,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250910494840935",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -24107,7 +24107,7 @@
     },
     {
       "ID do pedido": "261214SUHK1R43",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 19:16:14",
       "Sub_id1": "13Dez26VEAPIXELConjCanelado-42KLZHEUO7HL2V7M-mgd",
       "Valor de Compra(R$)": "14.99",
@@ -24119,7 +24119,7 @@
       "Comissao total do pedido(R$)": "0.4497",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Fita Adesiva Lacerada Impermeável Ultra Fixação Para Perucas, Toucados E Extensões De Cabelo - 36 peças",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22994898639",
       "ID da loja": "1197213308",
       "Nome da loja": "megarabazar",
@@ -24127,7 +24127,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250888574897829",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -24682,7 +24682,7 @@
     },
     {
       "ID do pedido": "261214SQ8TKVC0",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 17:59:46",
       "Sub_id1": "13Dez26VEAPIXELvestidolongo-XQDB6AL0JOL2S0VU-mgd",
       "Valor de Compra(R$)": "12.2",
@@ -24694,7 +24694,7 @@
       "Comissao total do pedido(R$)": "0.366",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Tiara Luxuosa De Rosa Vermelha Com Flores De Pérola , Acessórios Para Cabelo Mulheres , Uso Diário , Penteado Qipao",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23394893462",
       "ID da loja": "394731864",
       "Nome da loja": "EvaMia",
@@ -24702,7 +24702,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250883985870496",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -30807,7 +30807,7 @@
     },
     {
       "ID do pedido": "261212PK9W4TRM",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 12:10:47",
       "Sub_id1": "",
       "Valor de Compra(R$)": "133.66",
@@ -30819,7 +30819,7 @@
       "Comissao total do pedido(R$)": "25.3954",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Kit 4 Base Suportes Vaso e Botijão  Madeira Tratada Rodinhas 360° 30 X 30 Cm, com Verniz imbuia e Suporta até 80 kg",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58262651354",
       "ID da loja": "1518199980",
       "Nome da loja": "keviraekombina",
@@ -30827,7 +30827,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250776647896285",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -30957,7 +30957,7 @@
     },
     {
       "ID do pedido": "261212PHGBGRRC",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 11:38:36",
       "Sub_id1": "PIXEL",
       "Valor de Compra(R$)": "19.9",
@@ -30969,7 +30969,7 @@
       "Comissao total do pedido(R$)": "1.3731",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Café Solúvel Granulado Nescafé Tradición 170g Instantâneo para Café da Manhã",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22199688158",
       "ID da loja": "927381079",
       "Nome da loja": "raxlog",
@@ -30977,7 +30977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250774716808167",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -31407,7 +31407,7 @@
     },
     {
       "ID do pedido": "261212PAN1EM2W",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 09:35:57",
       "Sub_id1": "12dez26veapixeltriofeminino",
       "Valor de Compra(R$)": "28.99",
@@ -31419,7 +31419,7 @@
       "Comissao total do pedido(R$)": "3.7687",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Sandália Gladiadora Infantil Menina Bloqueirinha PVC Calce Fácil Confortável Casual",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "11472895857",
       "ID da loja": "298243061",
       "Nome da loja": "Jamab Shoes Ltda",
@@ -31427,7 +31427,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250767357835092",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -38907,7 +38907,7 @@
     },
     {
       "ID do pedido": "261209E2N9VV25",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-09 02:51:38",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "19.95",
@@ -38919,7 +38919,7 @@
       "Comissao total do pedido(R$)": "1.49625",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 2 short segunda pele anágua liso para vestir por baixo da roupa feminino",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18099299519",
       "ID da loja": "473056271",
       "Nome da loja": "LW MODA INTIMA",
@@ -38927,7 +38927,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250483898844496",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-09"
     },
     {
@@ -43032,27 +43032,27 @@
     },
     {
       "ID do pedido": "261208AHQ3X92H",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-12-07 17:10:26",
       "Sub_id1": "06Dez26VEAconjuntofitnessshort",
-      "Valor de Compra(R$)": "77.99",
-      "Comissao liquida do afiliado(R$)": "2.22272",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "3.00%",
       "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "2.3397",
+      "Comissao Shopee(R$)": "0",
       "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "2.3397",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vestido longo Costa nua liso com fenda bojo amarração zíper invisivel atras moda feminina lançamento",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "20899606972",
       "ID da loja": "1471705506",
       "Nome da loja": "VIDA ELEGANTE FASHION",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250362626880457",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "CANCELLED",
       "data": "2026-12-07"
     },
     {
@@ -46907,7 +46907,7 @@
     },
     {
       "ID do pedido": "2612067HEUXYB4",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-06 12:27:50",
       "Sub_id1": "03Dez26VEAconjuntoassimetrico",
       "Valor de Compra(R$)": "59.99",
@@ -46919,7 +46919,7 @@
       "Comissao total do pedido(R$)": "4.31928",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "MACACÃO PLUS SIZE GG COM BOTÕES E CINTO VERÃO CURTO",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23897977075",
       "ID da loja": "1299758187",
       "Nome da loja": "donabendita",
@@ -46927,7 +46927,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250259270863135",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-06"
     },
     {
@@ -56382,7 +56382,7 @@
     },
     {
       "ID do pedido": "261203UWM7Y5Q3",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-03 01:12:10",
       "Sub_id1": "",
       "Valor de Compra(R$)": "12.39",
@@ -56394,7 +56394,7 @@
       "Comissao total do pedido(R$)": "0.89208",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "30Pcs Mini Clipes De Metal Para Flores De Natal Ornamento De Clip Fixo Xmas Noel Wreath/Garland Decorações",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "24950634225",
       "ID da loja": "237278715",
       "Nome da loja": "pau-brasil",
@@ -56402,7 +56402,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249959530892560",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-03"
     },
     {
@@ -192002,31 +192002,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "243557852132365",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-19"
-    },
-    {
-      "ID do pedido": "260920G4CF0PMH",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-19 22:01:10",
-      "Sub_id1": "05Ago26calcinhaplussizeVs1",
-      "Valor de Compra(R$)": "26.98",
-      "Comissao liquida do afiliado(R$)": "1.64039",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "2.40%",
-      "Comissao Shopee(R$)": "1.0792",
-      "Comissao do vendedor(R$)": "0.64752",
-      "Comissao total do pedido(R$)": "1.72672",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Blusa T-Shirt Linda Camiseta Feminina Capivara Na Força Do Ódio Academia Fitness Musculação Estilosa Treino P ao GG",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "44865854157",
-      "ID da loja": "380162213",
-      "Nome da loja": "M&E DIVERSOS",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "243554469189302",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-19"
     }
