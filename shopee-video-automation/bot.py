@@ -16,6 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 import random
 import threading
 import time
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -224,7 +225,7 @@ class Bot:
     def submit(self, job: tuple):
         kind = job[0]
         name = 'video' if kind in ('video', 'pack', 'pack_alts') else 'lia' if kind in ('lia', 'lia_check', 'lia_retro') else \
-            'ideas' if kind in ('ideas', 'idea_links', 'datafeed', 'flash') else \
+            'ideas' if kind in ('ideas', 'idea_links', 'datafeed', 'flash', 'priority') else \
             'approve' if kind in ('approve', 'use_identical') else \
             'tidy' if kind in ('tidy', 'clean_agenda') else 'report' if kind in ('report', 'sales', 'validate_agenda', 'prompt', 'narrations', 'prompt_narr', 'extension', 'sales_watch', 'winners', 'study', 'panel') \
             else 'ui'
@@ -1208,6 +1209,11 @@ class Bot:
         self.db.update_post(post_id, agenda_msgs=ids)
         if self.lia and self.lia_when == 'aprovar':
             self.send_to_lia(self.db.get_post(post_id))
+        elif self.is_priority(post):   # campanha (/prioridade): passa na frente de um vídeo comum
+            new = self.bring_forward(post_id)
+            if new:
+                self.tg.send_text(AGENDA, f"🧡 Prioridade: <b>{html.escape(post['product_name'][:60])}</b> passou na frente "
+                                          f"para <b>{fmt_when(new.isoformat())}</b>.", reply_to=ids[-1])
 
     def pick_sticker(self, post: Dict) -> Optional[str]:
         """
@@ -1402,7 +1408,7 @@ class Bot:
         posted = [p for p in self.db.with_status('postado') if p['posted_at'] and p['posted_at'] >= since]
         fixed = [p for p in self.db.scheduled() if p['status'] != 'agendado' and p['scheduled_at']]
         movable = sorted((p for p in self.db.with_status('agendado') if p['scheduled_at']),
-                         key=lambda p: (p['scheduled_at'], p['id']))
+                         key=lambda p: (not self.is_priority(p), p['scheduled_at'], p['id']))   # /prioridade primeiro
         assigned, plan = [], []
         for post in movable:
             slot = scheduler.next_slot(post['product_key'], fixed + assigned, now, posted=posted)
@@ -2930,6 +2936,129 @@ class Bot:
             logger.exception("Links da Oferta Relâmpago falharam")
             self.tg.send_text(target, f"⚠️ A lista saiu, mas os links para a LiA falharam ({html.escape(str(e)[:120])}).")
 
+    # ---------- Prioridade (campanha da agência, ex.: UNO HUB, 18/12) ----------
+
+    @staticmethod
+    def _brand_key(text: str) -> str:
+        """Nome comparável: sem acento, minúsculo, letras dobradas viram uma ("Beauty Collor" = "Beauty Color")."""
+        t = unicodedata.normalize('NFKD', text or '').encode('ascii', 'ignore').decode().lower()
+        t = re.sub(r'[^a-z0-9]+', ' ', t)
+        return re.sub(r'(.)\1+', r'\1', t).strip()
+
+    def priority_info(self) -> Dict:
+        try:
+            return json.loads(self.db.get_meta('prioridade', '{}') or '{}')
+        except ValueError:
+            return {}
+
+    def brand_match(self, brands: List[str], *texts: str) -> Optional[str]:
+        text = f" {self._brand_key(' '.join(t or '' for t in texts))} "
+        return next((b for b in brands if self._brand_key(b) and f" {self._brand_key(b)} " in text), None)
+
+    def is_priority(self, post: Dict) -> bool:
+        brands = self.priority_info().get('marcas') or []
+        if not brands or not post:
+            return False
+        p = (post.get('products') or [{}])[0] or {}
+        return bool(self.brand_match(brands, post.get('product_name', ''), p.get('productName', ''),
+                                     p.get('shopName', '')))
+
+    def on_priority_command(self, thread: Optional[int], command: str):
+        """
+        /prioridade Lumiss, Principia, Beauty Collor — marcas da campanha: o robô manda em 💡 Ideias a lista dos
+        produtos delas com os links para a LiA, e os vídeos delas passam na frente na ⏰ Agenda.
+        /prioridade mostra a campanha atual; /prioridade fim desliga.
+        """
+        target = thread or IDEIAS
+        parts = command.split(None, 1)
+        arg = parts[1].strip() if len(parts) > 1 else ''
+        info = self.priority_info()
+        if arg.lower() in ('fim', 'parar', 'desligar', 'limpar', 'nenhuma'):
+            self.db.set_meta('prioridade', '{}')
+            self.tg.send_text(target, "🧡 Prioridade desligada: a Agenda volta a seguir só a ordem de aprovação.")
+            return
+        if not arg:
+            if info.get('marcas'):
+                self.tg.send_text(target, f"🧡 Prioridade desde {info.get('desde', '?')}: <b>"
+                                          f"{html.escape(', '.join(info['marcas']))}</b>.\nOs vídeos dessas marcas passam na "
+                                          "frente na Agenda. <code>/prioridade novas marcas</code> troca; "
+                                          "<code>/prioridade fim</code> desliga.")
+            else:
+                self.tg.send_text(target, "🧡 Sem prioridade ligada. Use <code>/prioridade Lumiss, Principia, Beauty "
+                                          "Collor</code> (marcas separadas por vírgula).")
+            return
+        brands = [b.strip() for b in re.split(r'[,;\n]', arg) if b.strip()][:10]
+        self.db.set_meta('prioridade', json.dumps({'marcas': brands, 'desde': scheduler.now().strftime('%d/%m')},
+                                                  ensure_ascii=False))
+        self.tg.send_text(target, f"🧡 Prioridade ligada: <b>{html.escape(', '.join(brands))}</b>. Procurando os produtos "
+                                  "pela API (sem abrir a Shopee)… Os vídeos dessas marcas que você aprovar passam na "
+                                  "frente na ⏰ Agenda.")
+        self.submit(('priority', target, brands))
+
+    def job_priority(self, thread: Optional[int], brands: List[str]):
+        """Produtos das marcas da prioridade pela busca da API; a lista vai pelo mesmo caminho das páginas da extensão."""
+        moved = 0
+        for post in sorted((p for p in self.db.with_status('agendado') if p['scheduled_at'] and self.is_priority(p)),
+                           key=lambda p: p['scheduled_at']):
+            moved += bool(self.bring_forward(post['id']))
+        if moved:
+            self.tg.send_text(AGENDA, f"🧡 {moved} vídeo(s) da prioridade passaram na frente na Agenda.")
+        for brand in brands:
+            found = {}
+            for kw in dict.fromkeys([brand, re.sub(r'(.)\1+', r'\1', brand)]):
+                for sort in (2, 5, None):   # mais vendidos, maior comissão, relevância
+                    try:
+                        nodes = self.pipeline.shopee.search(kw, limit=50, sort_type=sort)
+                    except Exception as e:
+                        logger.warning(f"Prioridade {brand}: busca falhou ({e})")
+                        time.sleep(3)
+                        continue
+                    for n in nodes:
+                        if self.brand_match([brand], n.get('shopName', ''), n.get('productName', '')):
+                            found[f"{n['shopId']}:{n['itemId']}"] = {'shopId': n['shopId'], 'itemId': n['itemId']}
+            if not found:
+                self.tg.send_text(thread, f"🧡 Não achei produtos de <b>{html.escape(brand)}</b> pela busca da API. "
+                                          "Abra a loja no Chrome com a extensão (ela manda a lista da página) ou mande os "
+                                          "links dos produtos em 📥 Envios.")
+                continue
+            self.job_flash(thread, list(found.values()), 'prioridade', page=f"Prioridade {brand}")
+
+    def bring_forward(self, post_id: int) -> Optional[datetime]:
+        """
+        Vídeo da prioridade: troca de horário com o primeiro vídeo comum da Agenda que sairia antes dele (só os dois
+        mudam; a regra do mesmo produto continua valendo). Devolve o novo horário, ou None se não precisou/não deu.
+        """
+        post = self.db.get_post(post_id)
+        if not post or post['status'] != 'agendado' or not post['scheduled_at'] or self.lia_when != 'agenda':
+            return None
+        mine = datetime.fromisoformat(post['scheduled_at'])
+        now = scheduler.now()
+        since = (now - timedelta(days=2)).isoformat()
+        posted = [p for p in self.db.with_status('postado') if p['posted_at'] and p['posted_at'] >= since]
+        everyone = ([(datetime.fromisoformat(p['scheduled_at']), p['product_key'], p['id'])
+                     for p in self.db.scheduled() if p['scheduled_at']]
+                    + [(datetime.fromisoformat(p['posted_at']), p['product_key'], -1) for p in posted])
+        cands = sorted((p for p in self.db.with_status('agendado')
+                        if p['id'] != post_id and p['scheduled_at'] and not self.is_priority(p)
+                        and now + scheduler.MIN_LEAD < datetime.fromisoformat(p['scheduled_at']) < mine),
+                       key=lambda p: p['scheduled_at'])
+        for other in cands:
+            theirs = datetime.fromisoformat(other['scheduled_at'])
+            base = [(w, k) for w, k, i in everyone if i not in (post_id, other['id'])]
+            if not (scheduler.same_product_ok(post['product_key'], theirs, base)
+                    and scheduler.same_product_ok(other['product_key'], mine, base + [(theirs, post['product_key'])])):
+                continue
+            for p, when in ((post, theirs), (other, mine)):
+                self.db.update_post(p['id'], scheduled_at=when.isoformat())
+                self.resubid(self.db.get_post(p['id']))
+                p = self.db.get_post(p['id'])
+                if len(p['agenda_msgs']) > 2:
+                    self.tg.edit_text(p['agenda_msgs'][2], f"⏰ <b>{fmt_when(p['scheduled_at'])}</b>\n\n{post_text(p)}",
+                                      markup=self.agenda_markup(p['id']))
+            self.agenda_last = ''
+            return theirs
+        return None
+
     def send_idea_links(self, thread: Optional[int], rows: List[Dict], today: date):
         """
         Os links de afiliado das ideias do dia (sub_id LIA-<data>-<produto>, para ver as vendas dos vídeos feitos no
@@ -3193,6 +3322,8 @@ class Bot:
                     self.job_use_identical(*job[1:])
                 elif job[0] == 'replan':
                     self.job_replan(*job[1:])
+                elif job[0] == 'priority':
+                    self.job_priority(*job[1:])
                 elif job[0] == 'validate_agenda':
                     self.job_validate_agenda(*job[1:])
                 elif job[0] == 'resubid_agenda':
@@ -3362,6 +3493,9 @@ class Bot:
         if command.lower().startswith('/packs'):
             self.on_packs_command(thread)
             return
+        if command.lower().startswith('/prioridade'):
+            self.on_priority_command(thread, command)
+            return
         if command.lower().startswith('/fila'):
             self.tg.send_text(thread or RELATORIO, self.queue_text())
             return
@@ -3523,6 +3657,7 @@ class Bot:
             ('montar', '📦 Pack: monta agora os vídeos recebidos (senão monta sozinho em 90 s)'),
             ('fila', 'Mostra o que o robô está fazendo e o que está na fila'),
             ('packs', 'Packs dos últimos 15 dias: produto e onde está cada vídeo (o que ficou sem criar)'),
+            ('prioridade', 'Campanha: /prioridade Lumiss, Principia — lista os produtos e passa na frente na Agenda'),
             ('posteitudo', 'Marca de uma vez como postados os vídeos da Agenda (pede confirmação)'),
             ('contas', 'Contas do Shopee Vídeo e em qual celular cada uma usa a LiA'),
             ('conta', 'Guarda/atualiza uma conta: /conta usuario | aparelho | observação'),

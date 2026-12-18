@@ -85,6 +85,14 @@ copia a lista que a página de Oferta Relâmpago já carregou quando você a abr
 mandados em 💡 Ideias com a legenda `/relampago` (álbum vale como um pedido). O robô confere cada produto pela API
 (comissão ≥ R$ 3, nota, sem suplementos) e manda a lista ⚡ com os links da LiA.
 
+**🧡 Prioridade de campanha** (18/12, ex.: UNO HUB) — **`/prioridade Lumiss, Principia, Beauty Collor`** (marcas
+separadas por vírgula): o robô procura pela API (sem abrir a Shopee) os produtos dessas marcas e manda em 💡 Ideias uma
+lista por marca ("🛍️ Prioridade Lumiss"), com os links para a LiA, pelas mesmas regras das páginas da extensão. Os
+vídeos dessas marcas que você aprovar **passam na frente na ⏰ Agenda**: trocam de horário com o primeiro vídeo comum
+que sairia antes (só os dois mudam; a regra do mesmo produto continua), e o `/reorganizar` põe os da prioridade
+primeiro. A comparação ignora acento e letra dobrada ("Collor" = "Color"). `/prioridade` mostra a campanha;
+`/prioridade fim` desliga.
+
 **💡 Ideias** — todo dia às 7:30 (`IDEIAS_HORA`) e quando você pede **`/sugestoes`** (numa fila só delas; se a
 **A lista do dia** (06/11): 🔥 **10 mais buscados** · 🏠 **10 casa e decoração** (nicho novo, em teste) ·
 💇 **5 beleza/cabelo** · 🎄 **10 Natal** (de 15/10 a 24/12; fora disso as vagas vão para casa) · 👗 **15 moda** ·

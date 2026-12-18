@@ -95,3 +95,23 @@ def next_slot(product_key: str, scheduled: Iterable[dict], current: Optional[dat
                 continue
             return slot
     raise RuntimeError('Agenda cheia nos próximos 60 dias')
+
+
+def same_product_ok(product_key: str, slot: datetime, others: Iterable[tuple]) -> bool:
+    """
+    O produto pode ir para esse lote pela regra do mesmo produto (até SAME_PRODUCT_PER_DAY no dia, nunca no mesmo lote
+    nem nos vizinhos)? `others`: (horário, product_key) dos outros posts agendados/postados. Usado na troca de horário
+    da prioridade (o tamanho do lote e o total do dia não mudam numa troca).
+    """
+    slot = slot.astimezone(TZ).replace(second=0, microsecond=0)
+    same = [w.astimezone(TZ).replace(second=0, microsecond=0) for w, k in others
+            if k == product_key and w.astimezone(TZ).date() == slot.date()]
+    if len(same) >= SAME_PRODUCT_PER_DAY:
+        return False
+    day_batches = [b.replace(second=0, microsecond=0) for b in batches(slot.date())]
+    if slot in day_batches and SAME_PRODUCT_PER_DAY <= 3:
+        n = day_batches.index(slot)
+        near = set(day_batches[max(n - 1, 0):n + 2])
+    else:
+        near = {slot}
+    return not any(w in near for w in same)
