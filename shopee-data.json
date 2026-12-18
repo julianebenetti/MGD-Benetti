@@ -1,6 +1,6 @@
 {
-  "updated_at": 1797575289,
-  "updated_at_br": "18/12/2026 03:21",
+  "updated_at": 1797585109,
+  "updated_at_br": "18/12/2026 06:05",
   "period_days": 90,
   "total_orders": 7477,
   "total_conversions": 7174,
@@ -9707,7 +9707,7 @@
     },
     {
       "ID do pedido": "2612151B7H78H1",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 15:07:03",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-KJSN62F7JYX3O5QG-mgd",
       "Valor de Compra(R$)": "17.98",
@@ -9719,7 +9719,7 @@
       "Comissao total do pedido(R$)": "0.5394",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Novo Kit Com 100 até 600 Tampas De Plástico descartável para alimentos",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18499620890",
       "ID da loja": "1326651709",
       "Nome da loja": "TOP VIDA CHINA",
@@ -9727,7 +9727,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251046423840846",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
