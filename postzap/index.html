@@ -983,7 +983,7 @@ function verPost(tr, id){
 function desenharGruposHist(){
   const MS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   const nomeMes = m => MS[+m.slice(5) - 1] + m.slice(2, 4);
-  $('#hMeses').innerHTML = '<span class="seg2">' + HIST.meses.map(m => `<button class="b ${m === HIST.mes ? 'on' : ''}" onclick="HMES='${m}';carregarHistorico()">${nomeMes(m)}</button>`).join(' ') + '</span>';
+  $('#hMeses').innerHTML = '<span class="seg2">' + [...HIST.meses].reverse().map(m => `<button class="b ${m === HIST.mes ? 'on' : ''}" onclick="HMES='${m}';carregarHistorico()">${nomeMes(m)}</button>`).join(' ') + '</span>';
   $('#hVer').innerHTML = '<span class="seg2">' + [['dia', 'dia'], ['semana', 'semana'], ['mes', 'mês']].map(([k, t]) =>
     `<button class="b ${HVER === k ? 'on' : ''}" onclick="HVER='${k}';desenharGruposHist()">${t}</button>`).join(' ') + '</span>';
   const hoje = new Date().toLocaleDateString('sv-SE');
@@ -995,6 +995,7 @@ function desenharGruposHist(){
     let sem = [];
     passados.forEach((d, i) => { sem.push(d); if (new Date(d + 'T12:00').getDay() === 0 || i === passados.length - 1) { cols.push({nome: fdata(sem[0]).slice(0, 5) + '–' + fdata(sem[sem.length - 1]).slice(0, 5), dias: sem}); sem = []; } });
   }
+  cols.reverse();                                   // dias (e semanas) do mais recente pro mais antigo
   const totMax = Math.max(1, ...HIST.grupos.map(g => g.total));
   const barra = g => `<span style="display:inline-block;height:10px;border-radius:5px;width:${g.total / totMax * 90}px;background:hsla(150,60%,45%,.8)"></span>`;
   const rs = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
