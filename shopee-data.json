@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797670682,
-  "updated_at_br": "19/12/2026 05:51",
+  "updated_at": 1797676338,
+  "updated_at_br": "19/12/2026 07:25",
   "period_days": 90,
-  "total_orders": 7666,
-  "total_conversions": 7362,
+  "total_orders": 7665,
+  "total_conversions": 7361,
   "orders": [
     {
       "ID do pedido": "2612187KGX7M64",
@@ -36132,7 +36132,7 @@
     },
     {
       "ID do pedido": "261210HE81E9XP",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-10 10:56:57",
       "Sub_id1": "",
       "Valor de Compra(R$)": "75.35",
@@ -36144,7 +36144,7 @@
       "Comissao total do pedido(R$)": "2.2605",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Rolo Bobina Plastico Filme Pvc Esticavel Resistente 38cm X 1000m",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22325828563",
       "ID da loja": "874003920",
       "Nome da loja": "TEICHAIR",
@@ -36152,7 +36152,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250599417899576",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-10"
     },
     {
@@ -191627,31 +191627,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "243602183146962",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-20"
-    },
-    {
-      "ID do pedido": "260920HBKQQEYW",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-20 09:43:10",
-      "Sub_id1": "17Jul26CalcaJogger",
-      "Valor de Compra(R$)": "28",
-      "Comissao liquida do afiliado(R$)": "1.064",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "1.12",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "1.12",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Calça Masculina Poliamida Com Elastano Bolsos Para Academia Esportiva Fitness Slim Fit Jogger Dry Fit Praticar Esportes",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "58266217059",
-      "ID da loja": "1505765427",
-      "Nome da loja": "Brilho Exuberante Acessorios",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "243596589132494",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-20"
     }
