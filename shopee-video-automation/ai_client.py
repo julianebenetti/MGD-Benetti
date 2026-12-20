@@ -27,6 +27,27 @@ class AIRefusal(RuntimeError):
     pass
 
 
+# Liga/desliga da IA (20/12: os créditos da OpenAI acabaram, erro 429 insufficient_quota, e a conferência vídeo ×
+# anúncio passou a ser feita pela Ginga antes do envio). USAR_IA vale para tudo; cada parte pode ser ligada/desligada
+# sozinha: IA_CONFERENCIA (vídeo × anúncio, validação antes da Agenda, lojas extras), IA_TEXTOS (headline/legenda) e
+# IA_VARIACOES (recorte das miniaturas do print). Padrão: desligado. Para religar tudo: USAR_IA=sim no .env e reiniciar.
+def _on(name: str) -> bool:
+    master = os.getenv('USAR_IA', 'nao')
+    return (os.getenv(name) or master).strip().lower() in ('sim', '1', 'true', 'ligado')
+
+
+def conferencia_on() -> bool:
+    return _on('IA_CONFERENCIA')
+
+
+def textos_on() -> bool:
+    return _on('IA_TEXTOS')
+
+
+def variacoes_on() -> bool:
+    return _on('IA_VARIACOES')
+
+
 def _to_openai(block: Dict) -> Dict:
     if block['type'] == 'image':
         src = block['source']

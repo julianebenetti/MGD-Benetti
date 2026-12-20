@@ -607,6 +607,10 @@ class Bot:
             if state.get('link_msg') == link_msg:   # o nome do produto vai nas mensagens e no registro (/packs)
                 state['produto'] = ref.get('productName', '')
                 self.db.set_meta('pack_atual', json.dumps(state))
+            from ai_client import conferencia_on
+            if not conferencia_on():   # sem IA não dá para conferir se outra loja é o mesmo modelo: usa o do pack
+                self.pack_choice_done(link_msg)
+                return
             alts = [p for p in shopee.other_sellers(ref, min_rating=4.6) if p['commissionValue'] > 0][:12]
         except Exception as e:
             logger.warning(f"Pack: busca de outras lojas falhou: {e}")
@@ -1002,6 +1006,8 @@ class Bot:
         """
         e = html.escape
         v = self.pipeline.validate(post)
+        if v.get('sem_ia'):   # IA_CONFERENCIA=nao: a Ginga confere vídeo × anúncio antes do envio
+            return {'note': ''}
         result, reason = v['main']
         # A Shopee pune o DIVULGADO como "irrelevante" quando o vídeo não mostra exatamente o item da foto do
         # anúncio (inclusive outra cor/estampa/modelo). Só passa idêntico; o resto só com "Agendar mesmo assim".
@@ -1443,6 +1449,11 @@ class Bot:
         Validação rigorosa dos posts que já estão na Agenda (montados antes dela): tira lojas extras que não são o
         produto do vídeo; se o divulgado não bater, o post fica retido (não vai para a LiA) até você decidir.
         """
+        from ai_client import conferencia_on
+        if not conferencia_on():
+            self.tg.send_text(thread or AGENDA, "🔎 A conferência por IA está desligada (IA_CONFERENCIA=nao): a Ginga "
+                                                "confere vídeo × anúncio antes do envio. Nada foi mudado na Agenda.")
+            return
         e = html.escape
         kept, fixed, held = 0, [], []
         for post in self.db.with_status('agendado', 'avisado'):
@@ -1662,6 +1673,9 @@ class Bot:
             return
         if action == 'pk':   # 📦 Pack: loja escolhida para divulgar
             self.on_pack_choice(cb, raw_id)
+            return
+        if action == 'r4':   # /retidos: confirmação do reprocessamento dos retidos pelo 429
+            self.on_held_button(cb, raw_id)
             return
         if action == 'pt':   # /posteitudo: confirmação
             self.on_post_all_button(cb, raw_id)
@@ -2199,6 +2213,69 @@ class Bot:
         self.tg.send_text(thread or ENVIOS, f"🔁 {len(redo)} vídeo(s) que deram erro voltaram para a fila." if redo
                           else ("Nenhum vídeo do pack recusado nas últimas 48 h." if pack else
                                 "Nenhum vídeo com erro de conexão/inesperado nas últimas 48 h."))
+
+    # ---------- Retidos por falta de crédito da OpenAI (429, 20/12) ----------
+
+    QUOTA_RE = re.compile(r'429|insufficient_quota|exceeded your current quota|n[ãa]o foi poss[ií]vel conferir', re.I)
+
+    def quota_held(self) -> List[Dict]:
+        """Vídeos retidos porque a IA não respondeu (sem crédito), na ordem em que chegaram; sem os que já viraram post."""
+        out = []
+        queued = {j['msg_id'] for j in self.db.video_jobs()}
+        for f in self.db.recent_failures(90 * 86400):
+            if not (f.get('link') and f.get('file_id') and self.QUOTA_RE.search(f.get('reason') or '')):
+                continue
+            if f['msg_id'] in queued or self.db.post_by_source(f['msg_id']):
+                continue
+            out.append(f)
+        return out
+
+    def on_held_command(self, thread: Optional[int]):
+        """/retidos: PRÉVIA dos vídeos retidos pelo 429, sem mexer em nada; só o botão de confirmação reprocessa."""
+        from ai_client import conferencia_on
+        target = thread or ENVIOS
+        held = self.quota_held()
+        if not held:
+            self.tg.send_text(target, "✅ Nenhum vídeo retido por falta de crédito da OpenAI (429).")
+            return
+        e = html.escape
+        days = {}
+        for f in held:
+            days.setdefault(datetime.fromtimestamp(f['at'], scheduler.TZ).strftime('%d/%m'), []).append(f)
+        lines = [f"🗂️ <b>Prévia: {len(held)} vídeo(s) retido(s) pelo erro 429</b> (sem crédito da OpenAI), na ordem de "
+                 "chegada. Nada foi mexido ainda.\n"]
+        for day, items in days.items():
+            lines.append(f"<b>{day}</b> ({len(items)})")
+            for f in items[:25]:
+                when = datetime.fromtimestamp(f['at'], scheduler.TZ).strftime('%H:%M')
+                lines.append(f"• {when} · {e(f['link'][:45])}")
+            if len(items) > 25:
+                lines.append(f"• … e mais {len(items) - 25}")
+        if conferencia_on():
+            lines.append("\n⚠️ A conferência por IA está LIGADA (IA_CONFERENCIA=sim): se ainda não houver crédito, eles "
+                         "seriam retidos de novo. Desligue no .env antes de reprocessar.")
+        lines.append("\nFaça antes o teste com 1 vídeo em 📥 Envios. Com o teste aprovado, toque abaixo: eles entram na "
+                     "fila nesta ordem e seguem o caminho normal (✅ Editados). Os que já viraram post ou estão na fila "
+                     "não entram de novo.")
+        self.tg.send_text(target, '\n'.join(lines)[:4000], markup=keyboard(
+            [(f"✅ Reprocessar os {len(held)} na ordem", 'r4:go')], [('Agora não', 'r4:no')]))
+
+    def on_held_button(self, cb: Dict, raw: str):
+        if raw != 'go':
+            self.tg.answer_callback(cb['id'], 'Ok, nada foi mexido.')
+            self.tg.edit_markup(cb['message']['message_id'], keyboard())
+            return
+        held = self.quota_held()   # de novo agora: o que já foi resolvido nesse meio-tempo sai
+        self.tg.edit_markup(cb['message']['message_id'], keyboard())
+        self.tg.answer_callback(cb['id'], f'Reprocessando {len(held)}…')
+        for f in held:
+            self.db.remove_failure(f['msg_id'])
+            if f.get('err_msg_id'):
+                self.tg.edit_markup(f['err_msg_id'], keyboard())
+            self.enqueue_video(f['msg_id'], f['file_id'], f['link'], f['text'])
+        self.tg.send_text(cb['message'].get('message_thread_id') or ENVIOS,
+                          f"🔁 {len(held)} vídeo(s) retido(s) pelo 429 voltaram para a fila, na ordem de chegada. Cada um "
+                          "chega em ✅ Editados como os vídeos novos." if held else "Nada a reprocessar: já estavam resolvidos.")
 
     # ---------- Contas do Shopee Vídeo (só no robô, no VPS: nunca no repositório, que é público) ----------
 
@@ -3493,6 +3570,9 @@ class Bot:
         if command.lower().startswith('/packs'):
             self.on_packs_command(thread)
             return
+        if command.lower().startswith('/retidos'):
+            self.on_held_command(thread)
+            return
         if command.lower().startswith('/prioridade'):
             self.on_priority_command(thread, command)
             return
@@ -3657,6 +3737,7 @@ class Bot:
             ('montar', '📦 Pack: monta agora os vídeos recebidos (senão monta sozinho em 90 s)'),
             ('fila', 'Mostra o que o robô está fazendo e o que está na fila'),
             ('packs', 'Packs dos últimos 15 dias: produto e onde está cada vídeo (o que ficou sem criar)'),
+            ('retidos', 'Prévia dos vídeos retidos pelo erro 429 da OpenAI, com botão para reprocessar na ordem'),
             ('prioridade', 'Campanha: /prioridade Lumiss, Principia — lista os produtos e passa na frente na Agenda'),
             ('posteitudo', 'Marca de uma vez como postados os vídeos da Agenda (pede confirmação)'),
             ('contas', 'Contas do Shopee Vídeo e em qual celular cada uma usa a LiA'),

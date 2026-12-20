@@ -284,14 +284,50 @@ PRIMEIRO, olhe a foto e os quadros do vídeo e preencha:
 {FACT_RULES}
 """
 
-    def _default_content(self, product_info: Dict) -> Dict:
-        """Conteúdo padrão caso a IA falhe"""
-        product_name = product_info.get('name', 'Produto')
+    # Sem IA (IA_TEXTOS=nao, 20/12) ou se a IA falhar: legenda com #publi no início e no fim, headline do título.
+    DEFAULT_HASHTAGS = ['#ShopeeVideo', '#AchadosShopee', '#publi']   # o último fecha a legenda com #publi
+    DEFAULT_ENDINGS = ['👀 Confira os detalhes no link do produto.',
+                       '👀 Veja cores, medidas e avaliações no link do produto.',
+                       '👀 Todos os detalhes estão no link do produto.']
+
+    @staticmethod
+    def _name(product_info: Dict) -> str:
+        return ' '.join(str(product_info.get('name') or '').split()) or 'Produto'
+
+    def default_caption(self, product_info: Dict, avoid: List[str] = ()) -> Dict:
+        """Legenda padrão: "#publi <título do produto> 👀 …" + hashtags terminando em #publi (outra frase a cada pedido)."""
+        hashtags = list(self.DEFAULT_HASHTAGS)
+        options = [fit_caption(f"#publi {self._name(product_info)} {end}", hashtags) for end in self.DEFAULT_ENDINGS]
+        fresh = [o for o in options if o not in set(avoid)]
+        return {'description': (fresh or options)[0], 'hashtags': hashtags}
+
+    def title_headline(self, product_info: Dict, avoid: List[str] = ()) -> str:
+        """Headline da capa a partir do título do produto (5, 4, 6, 3 ou 7 primeiras palavras, até 40 caracteres)."""
+        words = self._name(product_info).split()
+        used = {plain_headline(a) for a in avoid}
+        options = []
+        for n in (5, 4, 6, 3, 7):
+            text = ' '.join(words[:n])
+            while len(text) > 40 and ' ' in text:
+                text = text.rsplit(' ', 1)[0]
+            if text and text not in options:
+                options.append(text)
+        fresh = [o for o in options if plain_headline(o) not in used]
+        return com_emoji((fresh or options or ['Produto'])[0], 'Curiosidade concreta')
+
+    def default_content(self, product_info: Dict, avoid_headlines: List[str] = ()) -> Dict:
+        return self._default_content(product_info, avoid_headlines)
+
+    def _default_content(self, product_info: Dict, avoid_headlines: List[str] = ()) -> Dict:
+        """Conteúdo padrão sem IA (desligada ou falhou): todos os campos saem do título do produto da Shopee."""
+        product_name = self._name(product_info)
+        caption = self.default_caption(product_info)
         return {
-            'cover_title': com_emoji(' '.join(product_name.split()[:5])[:40], 'Curiosidade concreta'),   # IA falhou
-            'description': fit_caption(f'{product_name} 👀 Confira os detalhes no link do produto.',
-                                       ['#ShopeeVideo', '#AchadosShopee', '#AchadosRelampagos']),
-            'hashtags': ['#ShopeeVideo', '#AchadosShopee', '#AchadosRelampagos'],
+            'cover_title': self.title_headline(product_info, list(avoid_headlines)),
+            'description': caption['description'],
+            'hashtags': caption['hashtags'],
+            'beneficio_principal': '',
+            'objecao': '',
             'seo_keywords': list(dict.fromkeys(
                 [w for w in product_name.lower().split() if len(w) > 2]
                 + ['shopee', 'achadinhos', 'achados', 'video', 'dicas', 'compras', 'novidade']

@@ -25,6 +25,16 @@ outros vendedores), com aprovação e agenda.
   pede: toque **✅ Pode seguir** para usar o mesmo link, ou responda com o link da variação certa.
   O link que você confirma ou reenvia não passa de novo pela conferência da IA.
 
+**Sem IA (20/12)** — os créditos da OpenAI acabaram (erro 429) e a conferência vídeo × anúncio passou a ser feita
+pela Ginga antes do envio. Com `USAR_IA=nao` (padrão): vídeo com link da Shopee na legenda segue direto para ✅ Editados,
+sem conferência e sem retenção por "diferença" (só retém sem link, link que não é da Shopee ou erro de download/
+processamento); vai só o link da legenda (nenhuma loja extra sem conferência); headline = título do produto; legenda
+padrão `#publi <título> 👀 …` terminando em `#publi`; o print das variações continua sendo pedido em Editados e vira o
+cartão da capa inteiro (sem recorte); a validação antes da Agenda não barra. **`/retidos`** mostra a PRÉVIA dos vídeos
+retidos pelo 429 (na ordem de chegada) e só reprocessa ao tocar **✅ Reprocessar** (os que já viraram post ou estão na
+fila não entram de novo). Para religar a IA: `USAR_IA=sim` (ou só `IA_CONFERENCIA=sim`) no `.env` e reiniciar.
+🎬 Prompts e prints de Oferta Relâmpago continuam dependendo da OpenAI.
+
 **Vídeos da Central Post TikTok** — o bot precisa estar no grupo do TikTok como **administrador**
 (sem permissões especiais). Mande **`/brutos`** uma vez dentro do tópico Brutos: a partir daí cada
 vídeo novo ali é copiado para 📥 Envios, onde o robô pede o link. Nada é escrito no grupo do TikTok.

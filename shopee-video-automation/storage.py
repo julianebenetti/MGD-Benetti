@@ -119,6 +119,12 @@ class Storage:
         with self.lock:
             return self._row(self.conn.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone())
 
+    def post_by_source(self, msg_id: int) -> Optional[Dict]:
+        """O post feito a partir de um vídeo de 📥 Envios (para não refazer/agendar duas vezes)."""
+        with self.lock:
+            return self._row(self.conn.execute("SELECT * FROM posts WHERE source_msg_id = ? ORDER BY id DESC LIMIT 1",
+                                               (msg_id,)).fetchone())
+
     def post_by_editados_msg(self, message_id: int) -> Optional[Dict]:
         with self.lock:
             rows = self.conn.execute("SELECT * FROM posts WHERE status = 'editado'").fetchall()

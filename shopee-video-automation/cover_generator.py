@@ -225,6 +225,32 @@ class CoverGenerator:
         card.save(out_path)
         return out_path
 
+    def print_card(self, image_path: str, out_path: str, label: str = 'Variações Disponíveis') -> Optional[str]:
+        """
+        Cartão sem IA (IA_VARIACOES=nao): o print das variações inteiro, reduzido à largura do cartão, com o título.
+        A capa ainda reduz o cartão se não couber entre a headline e o contador de views.
+        """
+        try:
+            pad = 16
+            font = ImageFont.truetype(str(CARD_FONT), 26)
+            font.set_variation_by_name('Regular')
+            label_h = font.getbbox(label)[3] + 12
+            inner = int(self.width * CARD_WIDTH_RATIO) - 2 * pad
+            shot = ImageOps.contain(Image.open(image_path).convert('RGB'), (inner, int(self.height * 0.30)),
+                                    Image.LANCZOS)
+            w = max(2 * pad + shot.width, int(font.getlength(label)) + 2 * pad)
+            h = pad + label_h + shot.height + pad
+            card = Image.new('RGB', (w, h), (255, 255, 255))
+            d = ImageDraw.Draw(card)
+            d.rectangle((0, 0, w - 1, h - 1), outline=(222, 222, 222), width=2)
+            d.text((pad, pad - 4), label, font=font, fill=(110, 110, 110))
+            card.paste(shot, (pad, pad + label_h))
+            card.save(out_path)
+            return out_path
+        except Exception as e:
+            logger.error(f'Erro ao montar o cartão do print das variações: {e}')
+            return None
+
     def generate(self, video_path: str, title: str, output_path: str,
                  card_path: Optional[str] = None) -> Optional[str]:
         """`video_path` deve ser o vídeo SEM o logo: a capa coloca o logo na posição segura da grade."""
