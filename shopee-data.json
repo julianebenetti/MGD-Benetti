@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797746699,
-  "updated_at_br": "20/12/2026 02:58",
+  "updated_at": 1797757449,
+  "updated_at_br": "20/12/2026 05:57",
   "period_days": 90,
-  "total_orders": 7902,
-  "total_conversions": 7588,
+  "total_orders": 7901,
+  "total_conversions": 7587,
   "orders": [
     {
       "ID do pedido": "261219A49U61FS",
@@ -35857,7 +35857,7 @@
     },
     {
       "ID do pedido": "261213Q79TDJVA",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 18:08:39",
       "Sub_id1": "",
       "Valor de Compra(R$)": "39.94",
@@ -35869,7 +35869,7 @@
       "Comissao total do pedido(R$)": "2.3964",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Camiseta Camisa Turma Mônica Cebolinha Cascão Magali Chico Bento Estampada Algodão Infantil Adulto",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "45863088916",
       "ID da loja": "1170107372",
       "Nome da loja": "Us Kids",
@@ -35877,7 +35877,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250798119870623",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -197527,31 +197527,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "243684337188201",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-21"
-    },
-    {
-      "ID do pedido": "260921KPUJX81U",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-21 08:09:44",
-      "Sub_id1": "31Jul26VIPcalcinhaalgodao",
-      "Valor de Compra(R$)": "20.85",
-      "Comissao liquida do afiliado(R$)": "0.7923",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "0.834",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "0.834",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Camiseta Feminina Felinos Fofinhos 100% Algodão Premium Pluz Size Lançamento 2026 Envio Rápido",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "23999356276",
-      "ID da loja": "1489393665",
-      "Nome da loja": "Hype & Co",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "243677383187478",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-21"
     }
