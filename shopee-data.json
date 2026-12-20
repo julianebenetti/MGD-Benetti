@@ -1,6 +1,6 @@
 {
-  "updated_at": 1797778920,
-  "updated_at_br": "20/12/2026 11:55",
+  "updated_at": 1797782416,
+  "updated_at_br": "20/12/2026 12:53",
   "period_days": 90,
   "total_orders": 8222,
   "total_conversions": 7896,
@@ -38232,7 +38232,7 @@
     },
     {
       "ID do pedido": "261214T2J9Q764",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 21:21:54",
       "Sub_id1": "13Dez26VEAPIXELConjCanelado-O4TM18XQRS4XH860-mgd",
       "Valor de Compra(R$)": "13.99",
@@ -38244,7 +38244,7 @@
       "Comissao total do pedido(R$)": "0.62955",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit Protetor de Porta do Carro 4 Peças Amortecedor Borracha Anti Colisão",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58269533210",
       "ID da loja": "1510599143",
       "Nome da loja": "Loja Coletiva",
@@ -38252,7 +38252,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250896114855729",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -41732,7 +41732,7 @@
     },
     {
       "ID do pedido": "261213S4QC4453",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 12:27:52",
       "Sub_id1": "03dez26veaconjuntoassimetrico",
       "Valor de Compra(R$)": "49.9",
@@ -41744,7 +41744,7 @@
       "Comissao total do pedido(R$)": "9.98",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Conjunto feminino Assimétrico Blusa e Short",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58204530402",
       "ID da loja": "447982967",
       "Nome da loja": "M&S FASHIONMODAS",
@@ -41752,7 +41752,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250864072895670",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
