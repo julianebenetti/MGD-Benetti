@@ -1,6 +1,6 @@
 {
-  "updated_at": 1797972740,
-  "updated_at_br": "22/12/2026 17:44",
+  "updated_at": 1797976560,
+  "updated_at_br": "22/12/2026 18:48",
   "period_days": 90,
   "total_orders": 8974,
   "total_conversions": 8597,
@@ -17407,7 +17407,7 @@
     },
     {
       "ID do pedido": "261220DT41M8PQ",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 14:05:30",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "26.55",
@@ -17419,7 +17419,7 @@
       "Comissao total do pedido(R$)": "0.7965",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Shorts Feminino Listrado Com Elástico,Casual Moderna Com armação",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58216004383",
       "ID da loja": "1361395747",
       "Nome da loja": "ELEV_MODAS",
@@ -17427,7 +17427,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251474729815831",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -23082,7 +23082,7 @@
     },
     {
       "ID do pedido": "261220BW1V7UKP",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 19:52:38",
       "Sub_id1": "19Dez26BBCPIXELTrioGamelasMadeiraV1-C2WU3N79XGC8PVME-mgd",
       "Valor de Compra(R$)": "17.63",
@@ -23094,7 +23094,7 @@
       "Comissao total do pedido(R$)": "0.5289",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Depilador Elétrico Facial e Corporal Recarregável Sem Fio maquinas ",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22795377488",
       "ID da loja": "1381918631",
       "Nome da loja": "máquinas shop",
@@ -23102,7 +23102,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251409158802775",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -25932,7 +25932,7 @@
     },
     {
       "ID do pedido": "261219B91V3G7F",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 13:54:44",
       "Sub_id1": "19Dez26VEAPIXELKitCalcinhasCinturaAltaV1-79MWN2R44UQNXCNL-mgd",
       "Valor de Compra(R$)": "19.99",
@@ -25944,7 +25944,7 @@
       "Comissao total do pedido(R$)": "0.5997",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 6 Carrinhos Filme Carros Relâmpago Mcqueen",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "11722417037",
       "ID da loja": "415966611",
       "Nome da loja": "on-line bras",
@@ -25952,7 +25952,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251387683828410",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -31307,7 +31307,7 @@
     },
     {
       "ID do pedido": "26121999QNPC3B",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-18 19:01:35",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV5-B8A9YVO5QJERZRMH-mgd",
       "Valor de Compra(R$)": "29.41",
@@ -31319,7 +31319,7 @@
       "Comissao total do pedido(R$)": "0.8823",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vibrador Feminino Sugador de Clitóris Formato de Rosa Língua Vibratória 10 Modos Recarregável",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58215371472",
       "ID da loja": "1754880876",
       "Nome da loja": "Afeto Secreto",
@@ -31327,7 +31327,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251319695826028",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-18"
     },
     {
@@ -32307,7 +32307,7 @@
     },
     {
       "ID do pedido": "2612188XV04TQX",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-18 15:47:09",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-IU2J2KWFO0NZ052O-mgd",
       "Valor de Compra(R$)": "27.89",
@@ -32319,7 +32319,7 @@
       "Comissao total do pedido(R$)": "0.8367",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Travesseiro Magnético ALTO ORTOPEDICO Massageador Confortável Infravermelho Terapêutico",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19598106131",
       "ID da loja": "419742906",
       "Nome da loja": "MyHome Utilidades",
@@ -32327,7 +32327,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251308029845365",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-18"
     },
     {
@@ -33382,7 +33382,7 @@
     },
     {
       "ID do pedido": "2612188Q6GQ40H",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-18 13:29:53",
       "Sub_id1": "13Dez26VEAPIXELvestidotomaracaia-JX53OPZCLFUTQKB1-mgd",
       "Valor de Compra(R$)": "18.81",
@@ -33394,7 +33394,7 @@
       "Comissao total do pedido(R$)": "0.73359",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Porta Escova De Dentes Com Tampa e Divisórias Transparente 20cm Para Pia Banheiro",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19734278467",
       "ID da loja": "420317632",
       "Nome da loja": "Magazine Três Marias",
@@ -33402,7 +33402,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251299792839740",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-18"
     },
     {
@@ -41657,7 +41657,7 @@
     },
     {
       "ID do pedido": "2612174UYNJMQM",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 00:44:52",
       "Sub_id1": "16Dez26VIPPIXELCortadorGramaSemFioV4-V7JCFMG5HA0VN5CH-mgd",
       "Valor de Compra(R$)": "21.76",
@@ -41669,7 +41669,7 @@
       "Comissao total do pedido(R$)": "0.6528",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Protetores De Calcanhar Para Fascite Plantar (2 Peças) – Almofadas Aliviar Dores No E Pressão Protetor",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58207206143",
       "ID da loja": "1737953340",
       "Nome da loja": "Casa&Tech Shop",
@@ -41677,7 +41677,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251167492809699",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
@@ -48482,7 +48482,7 @@
     },
     {
       "ID do pedido": "2612161YW114TH",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 21:16:59",
       "Sub_id1": "13Dez26VEAPIXELConjCanelado-WADF3SS7TBJNZASF-mgd",
       "Valor de Compra(R$)": "86.31",
@@ -48494,7 +48494,7 @@
       "Comissao total do pedido(R$)": "2.5893",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Gel Base Pink - PFM Beauty",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58259976401",
       "ID da loja": "1755567232",
       "Nome da loja": "PFM Beauty",
@@ -48502,7 +48502,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251068619899163",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -52082,7 +52082,7 @@
     },
     {
       "ID do pedido": "261215W0WENYEA",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 01:30:20",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "89.9",
@@ -52094,7 +52094,7 @@
       "Comissao total do pedido(R$)": "2.697",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Berço para Bonecas Meu Soninho Rosa Brinquedo Infantil Cama de Boneca Acessório para Faz de Conta",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "20099773438",
       "ID da loja": "1533542165",
       "Nome da loja": "Família Feliz Store",
@@ -52102,7 +52102,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250997420891574",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -53082,7 +53082,7 @@
     },
     {
       "ID do pedido": "261215VQH7961J",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 22:42:26",
       "Sub_id1": "13Dez26VEAPIXELvestidolongo-9N3WSLJFGENTSA7X-mgd",
       "Valor de Compra(R$)": "83.48",
@@ -53094,7 +53094,7 @@
       "Comissao total do pedido(R$)": "8.01408",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Câmera Digital Crianças Mini Filmadora Portátil Tira Fotos Vídeos Interativa",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19499323599",
       "ID da loja": "1274831822",
       "Nome da loja": "Carinho e Cuidado",
@@ -53102,12 +53102,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250987346802477",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
       "ID do pedido": "261215VQH7961J",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 22:42:26",
       "Sub_id1": "13Dez26VEAPIXELvestidolongo-9N3WSLJFGENTSA7X-mgd",
       "Valor de Compra(R$)": "83.48",
@@ -53119,7 +53119,7 @@
       "Comissao total do pedido(R$)": "8.01408",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Câmera Digital Crianças Mini Filmadora Portátil Tira Fotos Vídeos Interativa",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19499323599",
       "ID da loja": "1274831822",
       "Nome da loja": "Carinho e Cuidado",
@@ -53127,7 +53127,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250987346802477",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -63982,7 +63982,7 @@
     },
     {
       "ID do pedido": "261213QGRX5V0T",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 20:58:10",
       "Sub_id1": "12dez26veapixeltriofeminino",
       "Valor de Compra(R$)": "77.98",
@@ -63994,7 +63994,7 @@
       "Comissao total do pedido(R$)": "2.3394",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "1- Lâmpada de Emergência LED 50W Bivolt – Dura 6h sem Energia, Portátil, Recarregável",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23599493516",
       "ID da loja": "384070425",
       "Nome da loja": "INFINITY MAX IMPORTS",
@@ -64002,7 +64002,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250808290806755",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -66557,7 +66557,7 @@
     },
     {
       "ID do pedido": "261212PB0CRU4J",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 09:42:18",
       "Sub_id1": "",
       "Valor de Compra(R$)": "49.99",
@@ -66569,7 +66569,7 @@
       "Comissao total do pedido(R$)": "3.44931",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Calça Alfaiataria Feminina Reta Cintura Alta com Bolsos Elegante Social Casual Chic",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58210560252",
       "ID da loja": "1601669332",
       "Nome da loja": "KWFASHION",
@@ -66577,7 +66577,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250767738805834",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -68807,7 +68807,7 @@
     },
     {
       "ID do pedido": "261211M1EFT7DT",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-11 11:45:54",
       "Sub_id1": "PIXEL",
       "Valor de Compra(R$)": "24.9",
@@ -68819,7 +68819,7 @@
       "Comissao total do pedido(R$)": "3.237",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Suporte Com Rodinhas Para Vaso De Plantas, Botijão de Gás",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58209797645",
       "ID da loja": "974152778",
       "Nome da loja": "Beethoven Agropet",
@@ -68827,7 +68827,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250688754852429",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-11"
     },
     {
@@ -71582,7 +71582,7 @@
     },
     {
       "ID do pedido": "261210GP6V0901",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-10 03:46:49",
       "Sub_id1": "08Dez26VEAvestidopluspreto",
       "Valor de Compra(R$)": "62.99",
@@ -71594,7 +71594,7 @@
       "Comissao total do pedido(R$)": "1.8897",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Short Jeans Preto Plus Size Feminino Cintura Alta com Lycra Moda Verão Confortavel",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "55950899228",
       "ID da loja": "1497459023",
       "Nome da loja": "Boutique Jeans Bras",
@@ -71602,7 +71602,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250573608826289",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-10"
     },
     {
