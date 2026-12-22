@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797969414,
-  "updated_at_br": "22/12/2026 16:49",
+  "updated_at": 1797972740,
+  "updated_at_br": "22/12/2026 17:44",
   "period_days": 90,
-  "total_orders": 8975,
-  "total_conversions": 8598,
+  "total_orders": 8974,
+  "total_conversions": 8597,
   "orders": [
     {
       "ID do pedido": "261222HNE9FJ3S",
@@ -3682,27 +3682,27 @@
     },
     {
       "ID do pedido": "261222GXN03H13",
-      "Status do Pedido": "UNPAID",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-12-21 20:04:33",
       "Sub_id1": "19Dez26BBCPIXELAparadorBuffetMonzaV1-T9Z8X9AFJUFHG44O-mgd",
-      "Valor de Compra(R$)": "1013.06",
-      "Comissao liquida do afiliado(R$)": "28.87221",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "3.00%",
       "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "30.3918",
+      "Comissao Shopee(R$)": "0",
       "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "30.3918",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Guarda Roupa Casal 8 Portas 4 Gavetas Paris Espresso Móveis Branco Branco",
-      "Status do item do afiliado": "UNPAID",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "22692986612",
       "ID da loja": "855489892",
       "Nome da loja": "MadeiraMadeira",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251582672825962",
-      "conversionStatus": "UNPAID",
+      "conversionStatus": "CANCELLED",
       "data": "2026-12-21"
     },
     {
@@ -17957,7 +17957,7 @@
     },
     {
       "ID do pedido": "261220DS0W8TR4",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 13:45:50",
       "Sub_id1": "19Dez26BBCPIXELConjuntoJantarNiraV1-YWL7CD0WHY8RACG1-mgd",
       "Valor de Compra(R$)": "173.75",
@@ -17969,7 +17969,7 @@
       "Comissao total do pedido(R$)": "7.2975",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Controle GameSir T4 Nova Lite Sem Fio para PC Switch Android iOS Celular Steam com Hall Effect",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58261864970",
       "ID da loja": "1793507407",
       "Nome da loja": "NovaPeak Brand Oficial",
@@ -17977,7 +17977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251473550842034",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -22632,7 +22632,7 @@
     },
     {
       "ID do pedido": "261220BYKP4M0N",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 20:38:24",
       "Sub_id1": "18Dez26BBCPIXELAdesivoAcoEscovadoV1-63BZM2PKZ9PUB7B8-mgd",
       "Valor de Compra(R$)": "11.99",
@@ -22644,7 +22644,7 @@
       "Comissao total do pedido(R$)": "0.50358",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 2 Facas Multiuso Cutelo e Faca de Frutas para Cozinha Churrasco Carnes Legumes e Verduras",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58274314358",
       "ID da loja": "422733977",
       "Nome da loja": "reidobarato.com",
@@ -22652,7 +22652,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251411903873072",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -43907,7 +43907,7 @@
     },
     {
       "ID do pedido": "261217457Q54UA",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 17:57:46",
       "Sub_id1": "03dez26veaconjuntoassimetrico",
       "Valor de Compra(R$)": "36.9",
@@ -43919,7 +43919,7 @@
       "Comissao total do pedido(R$)": "1.107",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kits de lenços umedecidas lisa ( Variações)",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23298155445",
       "ID da loja": "697167143",
       "Nome da loja": "HCBABYS COMERCIO ONLINE LTDA",
@@ -43927,7 +43927,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251143066824586",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -44157,7 +44157,7 @@
     },
     {
       "ID do pedido": "26121743102EKV",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 17:18:13",
       "Sub_id1": "03dez26veaconjuntoassimetrico",
       "Valor de Compra(R$)": "55.9",
@@ -44169,7 +44169,7 @@
       "Comissao total do pedido(R$)": "2.3478",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Conjunto Feminino Plus Size Short e Blusa Confortável Algodão Premium 44 ao 54 GG G1 G2 G3",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58211963030",
       "ID da loja": "1754117403",
       "Nome da loja": "LookMaior",
@@ -44177,7 +44177,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251140693817505",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -48457,7 +48457,7 @@
     },
     {
       "ID do pedido": "26121620F3U2PV",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 21:27:06",
       "Sub_id1": "13Dez26VEAPIXELConjCanelado-K6DMT2LQUPVQ79B1-mgd",
       "Valor de Compra(R$)": "32.9",
@@ -48469,7 +48469,7 @@
       "Comissao total do pedido(R$)": "0.987",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Bolsa feminina com Design Moderno e Sofisticado, lançamento a temporal",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22099695653",
       "ID da loja": "1923031409",
       "Nome da loja": "SAMARIANA BAGS",
@@ -48477,7 +48477,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251069226825520",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -58207,7 +58207,7 @@
     },
     {
       "ID do pedido": "261214T7XHX174",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 22:58:14",
       "Sub_id1": "12Dez26VEAPIXELTubinhoVermelho-IMB24HC0717T6JXU-mgd",
       "Valor de Compra(R$)": "49.99",
@@ -58219,7 +58219,7 @@
       "Comissao total do pedido(R$)": "1.4997",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vestido Feminino Curto Elegante com Drapeado e Amarração Lateral Alça Fina para Festa Natal Réveillon Ano Novo",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58273134590",
       "ID da loja": "1026307394",
       "Nome da loja": "KLM Modas",
@@ -58227,7 +58227,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250901894830204",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -64132,7 +64132,7 @@
     },
     {
       "ID do pedido": "261213QEVG41SK",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 20:24:23",
       "Sub_id1": "",
       "Valor de Compra(R$)": "16.48",
@@ -64144,7 +64144,7 @@
       "Comissao total do pedido(R$)": "0.4944",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Shampoo Alecrim Kinse 1 litro | Fortalece o Crescimento Capilar.",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58266304964",
       "ID da loja": "352743705",
       "Nome da loja": "JULYBEL COSMÉTICOS",
@@ -64152,12 +64152,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250806262803339",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
       "ID do pedido": "261213QEVG41SJ",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 20:24:23",
       "Sub_id1": "",
       "Valor de Compra(R$)": "14.9",
@@ -64169,7 +64169,7 @@
       "Comissao total do pedido(R$)": "0.447",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Máscara de Hidratação Bomba Uso Diário 1Kg - Intense Byoung",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58255892285",
       "ID da loja": "1634314398",
       "Nome da loja": "Cia Botânica Cosméticos",
@@ -64177,7 +64177,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250806262803339",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -70057,7 +70057,7 @@
     },
     {
       "ID do pedido": "261211JG9C3TPD",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-10 21:06:10",
       "Sub_id1": "",
       "Valor de Compra(R$)": "11.99",
@@ -70069,7 +70069,7 @@
       "Comissao total do pedido(R$)": "1.0791",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "8 Protetores De Quina Silicone Mesa Segurança Para Crianças E Bebes Proteção Anti-colisão",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23792675212",
       "ID da loja": "1007379684",
       "Nome da loja": "NEW WORD MAGAZINE",
@@ -70077,7 +70077,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250635969856483",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-10"
     },
     {
@@ -70757,7 +70757,7 @@
     },
     {
       "ID do pedido": "261210HW500X40",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-10 15:23:41",
       "Sub_id1": "",
       "Valor de Compra(R$)": "884",
@@ -70769,7 +70769,7 @@
       "Comissao total do pedido(R$)": "26.52",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Cabeçote Novo EA111 1.6 8V Para Polo Golf Gol Fox Voyage , Kombi 1.4",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "55465809357",
       "ID da loja": "1842140981",
       "Nome da loja": "ataaa.br",
@@ -70777,7 +70777,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250615421867100",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-10"
     },
     {
@@ -71632,7 +71632,7 @@
     },
     {
       "ID do pedido": "261210GK78MJN0",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-10 02:53:20",
       "Sub_id1": "",
       "Valor de Compra(R$)": "48.78",
@@ -71644,7 +71644,7 @@
       "Comissao total do pedido(R$)": "1.4634",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Balde com Escorredor 14 Litros Plástico para Limpeza Lavagem de Roupas Casa Cozinha Área de Serviço",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "55818813967",
       "ID da loja": "1334035695",
       "Nome da loja": "Shop Mais Commerce",
@@ -71652,7 +71652,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250570400857775",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-10"
     },
     {
@@ -74582,7 +74582,7 @@
     },
     {
       "ID do pedido": "261209DV33MXV0",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-09 00:54:05",
       "Sub_id1": "",
       "Valor de Compra(R$)": "44.98",
@@ -74594,7 +74594,7 @@
       "Comissao total do pedido(R$)": "2.42892",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vitamina B12 Metilcobalamina 8 Magnésios 60/120 Cápsulas 500mg | Complexo Mineral Fórmula Avançada",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58273784313",
       "ID da loja": "387834581",
       "Nome da loja": "VitaPlus Natural",
@@ -74602,7 +74602,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250476845865870",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-09"
     },
     {
@@ -81182,27 +81182,27 @@
     },
     {
       "ID do pedido": "26120782KRNVWT",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-12-06 17:34:49",
       "Sub_id1": "",
-      "Valor de Compra(R$)": "25.46",
-      "Comissao liquida do afiliado(R$)": "0.72561",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "3.00%",
       "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "0.7638",
+      "Comissao Shopee(R$)": "0",
       "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "0.7638",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Par 2 Rodinha Roda Aspirador De Pó Compativel Mondial Turbo Cycle AP35 AP36 AP-35 AP-36 AP 36 AP 35",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "58203891734",
       "ID da loja": "348636304",
       "Nome da loja": "Kavex",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250277688809927",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "CANCELLED",
       "data": "2026-12-06"
     },
     {
@@ -90007,7 +90007,7 @@
     },
     {
       "ID do pedido": "2612040EE89U87",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-03 16:45:10",
       "Sub_id1": "",
       "Valor de Compra(R$)": "53.99",
@@ -90019,7 +90019,7 @@
       "Comissao total do pedido(R$)": "8.6384",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Vestido Midi Romântico com Caimento Perfeito  com Elastex nas Costas e Detalhe frontal  e tem Bojo",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23399678469",
       "ID da loja": "443562640",
       "Nome da loja": "GRL Store",
@@ -90027,7 +90027,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250015510856127",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-03"
     },
     {
@@ -91307,7 +91307,7 @@
     },
     {
       "ID do pedido": "261203V465KAES",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-03 03:09:34",
       "Sub_id1": "",
       "Valor de Compra(R$)": "22.23",
@@ -91319,7 +91319,7 @@
       "Comissao total do pedido(R$)": "0.6669",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Sabão Cremoso Daxx HIGI Calcinha 300ml Original!",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23898624158",
       "ID da loja": "1366719951",
       "Nome da loja": "Distribuidora Direta 1",
@@ -91327,12 +91327,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249966574848901",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-03"
     },
     {
       "ID do pedido": "261203V465KAER",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-03 03:09:34",
       "Sub_id1": "",
       "Valor de Compra(R$)": "18.55",
@@ -91344,7 +91344,7 @@
       "Comissao total do pedido(R$)": "1.6695",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Sérum Clareador de Manchas Facial Revita Beauty - 30ml",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22794327721",
       "ID da loja": "1220447560",
       "Nome da loja": "Vision Express",
@@ -91352,7 +91352,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "249966574848901",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-03"
     },
     {
@@ -224352,31 +224352,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "243906846163228",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-23"
-    },
-    {
-      "ID do pedido": "260924T07CDYYM",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-23 20:13:22",
-      "Sub_id1": "31Jul26VIPcalcinhaalgodao",
-      "Valor de Compra(R$)": "48.3",
-      "Comissao liquida do afiliado(R$)": "2.7531",
-      "Taxa de comissao Shopee do item": "6.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "2.898",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "2.898",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Absorvente Geriátrico/Pós Parto Operatório/ Incontinência Security Pacote com 50 Unid",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "22492857026",
-      "ID da loja": "1158087793",
-      "Nome da loja": "FAST FRALDAS",
-      "Quantidade": "2",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "243893601125921",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-23"
     }
