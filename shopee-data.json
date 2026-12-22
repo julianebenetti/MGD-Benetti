@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797924746,
-  "updated_at_br": "22/12/2026 04:25",
+  "updated_at": 1797933260,
+  "updated_at_br": "22/12/2026 06:47",
   "period_days": 90,
-  "total_orders": 8596,
-  "total_conversions": 8236,
+  "total_orders": 8595,
+  "total_conversions": 8235,
   "orders": [
     {
       "ID do pedido": "261221F42NKUHW",
@@ -16282,7 +16282,7 @@
     },
     {
       "ID do pedido": "261219B8G4QAXF",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 13:44:48",
       "Sub_id1": "18Dez26BBCPIXELPainelRipadoNogueiraV1-RYYYOJIJT0MIQRC2-mgd",
       "Valor de Compra(R$)": "11.99",
@@ -16294,7 +16294,7 @@
       "Comissao total do pedido(R$)": "0.3597",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Fita Autoadesiva Impermeavel Vedaçao Multiuso Cozinha Parede Pia Banheiro Casa Reparo Decoraçao 3.2mx2.2cm",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19297194680",
       "ID da loja": "399802573",
       "Nome da loja": "lujia",
@@ -16302,7 +16302,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251387088880560",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -41757,7 +41757,7 @@
     },
     {
       "ID do pedido": "2612150XS4HRUP",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 11:24:15",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-569ZPG74G4I1R4OX-mgd",
       "Valor de Compra(R$)": "54.9",
@@ -41769,7 +41769,7 @@
       "Comissao total do pedido(R$)": "18.117",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "50 unid - Tapete Higiênico PetCharm Slim -Tamanho 50cm x 60cm Para Cachorros",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18899838992",
       "ID da loja": "908280603",
       "Nome da loja": "Pet Charm",
@@ -41777,7 +41777,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251033055896704",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -43482,7 +43482,7 @@
     },
     {
       "ID do pedido": "261215VMK7D69N",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 21:49:52",
       "Sub_id1": "12Dez26VEAPIXELVestidoBabado-OS956KA1TGRWCATR-mgd",
       "Valor de Compra(R$)": "27.85",
@@ -43494,7 +43494,7 @@
       "Comissao total do pedido(R$)": "0.8355",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vestido Feminino Curto alça fina Canelado com Babado, Drapeado e Abertura na Perna Moda Gringa Verão",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58204194976",
       "ID da loja": "1662504376",
       "Nome da loja": "VTR ATELIE",
@@ -43502,7 +43502,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250984192814988",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -43532,7 +43532,7 @@
     },
     {
       "ID do pedido": "261215VMK7D69K",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 21:49:52",
       "Sub_id1": "12Dez26VEAPIXELVestidoBabado-OS956KA1TGRWCATR-mgd",
       "Valor de Compra(R$)": "19.73",
@@ -43544,7 +43544,7 @@
       "Comissao total do pedido(R$)": "0.5919",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 2 Camisetas Infantil Blusinhas Manga Curta Meninas 100% Algodão 30.1 Verão",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "12729236350",
       "ID da loja": "301085762",
       "Nome da loja": "FUN KIDS ",
@@ -43552,7 +43552,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250984192814988",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -44732,7 +44732,7 @@
     },
     {
       "ID do pedido": "261215V6J7D9WD",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 17:38:47",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "63.08",
@@ -44744,7 +44744,7 @@
       "Comissao total do pedido(R$)": "4.54176",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Bermuda Nude Bolso Faca Bege Menino Infantil Envio Imediato",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22496256438",
       "ID da loja": "592516310",
       "Nome da loja": "Miguel Moda Infantil",
@@ -44752,7 +44752,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250969126888086",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -214877,31 +214877,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "243859361164044",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-23"
-    },
-    {
-      "ID do pedido": "260923RU8XFGDT",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-23 09:12:05",
-      "Sub_id1": "31Jul26VIPcalcinhaalgodao",
-      "Valor de Compra(R$)": "298.99",
-      "Comissao liquida do afiliado(R$)": "27.26789",
-      "Taxa de comissao Shopee do item": "6.00%",
-      "Taxa de comissao do vendedor do item": "3.60%",
-      "Comissao Shopee(R$)": "17.9394",
-      "Comissao do vendedor(R$)": "10.76364",
-      "Comissao total do pedido(R$)": "28.70304",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Kit Mochila de Rodinhas para Menina com Lancheira Térmica e Estojo",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "58261614671",
-      "ID da loja": "1782917788",
-      "Nome da loja": "Perfect for you.br",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "243853925157097",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-23"
     }
