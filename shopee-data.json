@@ -1,9 +1,9 @@
 {
-  "updated_at": 1797902226,
-  "updated_at_br": "21/12/2026 22:09",
+  "updated_at": 1797907282,
+  "updated_at_br": "21/12/2026 23:34",
   "period_days": 90,
-  "total_orders": 8600,
-  "total_conversions": 8240,
+  "total_orders": 8599,
+  "total_conversions": 8239,
   "orders": [
     {
       "ID do pedido": "261221F42NKUHW",
@@ -282,27 +282,27 @@
     },
     {
       "ID do pedido": "261221F1CR5NY4",
-      "Status do Pedido": "UNPAID",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-12-21 01:48:17",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV6-56CNIV0CQMKSBOO3-mgd",
-      "Valor de Compra(R$)": "35.88",
-      "Comissao liquida do afiliado(R$)": "4.77204",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "8.00%",
       "Taxa de comissao do vendedor do item": "6.00%",
-      "Comissao Shopee(R$)": "2.8704",
-      "Comissao do vendedor(R$)": "2.1528",
-      "Comissao total do pedido(R$)": "5.0232",
+      "Comissao Shopee(R$)": "0",
+      "Comissao do vendedor(R$)": "0",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Abafador Protetor para Cães, Redução de Ruído e Proteção Auditiva, Alívio de Ansiedade para Pets",
-      "Status do item do afiliado": "UNPAID",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "58267050112",
       "ID da loja": "1296343026",
       "Nome da loja": "  InfinitLar",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251516897826652",
-      "conversionStatus": "UNPAID",
+      "conversionStatus": "CANCELLED",
       "data": "2026-12-21"
     },
     {
@@ -1657,7 +1657,7 @@
     },
     {
       "ID do pedido": "261221EQ7MK8RX",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 22:46:28",
       "Sub_id1": "19Dez26BBCPIXELTabuaMadeiraTampaVidroV2-MDNQ2Q3TQNKV81J6-mgd",
       "Valor de Compra(R$)": "22.99",
@@ -1669,7 +1669,7 @@
       "Comissao total do pedido(R$)": "0.6897",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "cropped top corselet feminino morcego tomara que caia corset anira com bojo bico v suplex",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19097739010",
       "ID da loja": "1135784494",
       "Nome da loja": "MODAS RICHARD",
@@ -1677,7 +1677,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251505988880846",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -9657,7 +9657,7 @@
     },
     {
       "ID do pedido": "261220DJ5TSA8X",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 11:43:20",
       "Sub_id1": "19Dez26BBCPIXELTabuaMadeiraTampaVidroV2-EDEBJHZK6MZ4XVY1-mgd",
       "Valor de Compra(R$)": "29.9",
@@ -9669,7 +9669,7 @@
       "Comissao total do pedido(R$)": "0.897",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "【Kit Super Valor com 60 Unidades】Pasta Catálogo A4 com Envelopes de Plástico - Artefato Essencial para Organização de Do",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58200936486",
       "ID da loja": "1631031652",
       "Nome da loja": "JOHNY111",
@@ -9677,7 +9677,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251466199814426",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -13957,7 +13957,7 @@
     },
     {
       "ID do pedido": "261220BQ3M1T21",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 18:06:15",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV6-4R53ATXHNJIPXUW1-mgd",
       "Valor de Compra(R$)": "22.86",
@@ -13969,7 +13969,7 @@
       "Comissao total do pedido(R$)": "1.30302",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Pulseira Silicone Samsung Galaxy Watch FE 7 6 5 4 5 Pro Classic 40mm 44mm 45mm 46mm 47mm Ajustável",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58261161857",
       "ID da loja": "1163417262",
       "Nome da loja": "Loja MM Utilidades",
@@ -13977,7 +13977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251402774877211",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -15907,7 +15907,7 @@
     },
     {
       "ID do pedido": "261219B9GRY03M",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 14:03:04",
       "Sub_id1": "19Dez26VIPPIXELMassageadorJoelhoV1-2FC3NLUM2C2XUUIJ-mgd",
       "Valor de Compra(R$)": "64.99",
@@ -15919,7 +15919,7 @@
       "Comissao total do pedido(R$)": "1.9497",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Massageador Elétrico para Pescoço e Ombros 4D com Função Aquecimento Uso Relaxante",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58218899982",
       "ID da loja": "629805123",
       "Nome da loja": "Papala Home Store",
@@ -15927,7 +15927,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251388183856720",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -27557,7 +27557,7 @@
     },
     {
       "ID do pedido": "2612186SVAS1WP",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 19:12:32",
       "Sub_id1": "13Dez26VEAPIXELvestidolaise-E7DEH6YPWH3Z4DIB-mgd",
       "Valor de Compra(R$)": "63.68",
@@ -27569,7 +27569,7 @@
       "Comissao total do pedido(R$)": "2.67456",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "KIT 4 Regata Feminina Ribana Básicas Estilosa Alça Grossa Casual Canelada Baby Tee Moda Verão",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58273789327",
       "ID da loja": "1498286183",
       "Nome da loja": "Fluê Concept",
@@ -27577,7 +27577,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251233952805978",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
@@ -29507,7 +29507,7 @@
     },
     {
       "ID do pedido": "26121766F97EMA",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 13:25:14",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV3-CU6VA6JA2F9A2VDB-mgd",
       "Valor de Compra(R$)": "65.63",
@@ -29519,7 +29519,7 @@
       "Comissao total do pedido(R$)": "1.9689",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 4 Camiseta Masculina 100% Algodão Básica Varias Cores Lisa Gola Redonda Camisa Ideal Para Todas Ocasião",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58220546802",
       "ID da loja": "403400997",
       "Nome da loja": "VilelaStoree",
@@ -29527,7 +29527,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251213113879768",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
@@ -35707,7 +35707,7 @@
     },
     {
       "ID do pedido": "2612163PYVRN8U",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 13:42:51",
       "Sub_id1": "13Dez26VEAPIXELvestidolaise-RAZ5ANHSKOHAK0CK-mgd",
       "Valor de Compra(R$)": "41.67",
@@ -35719,7 +35719,7 @@
       "Comissao total do pedido(R$)": "1.2501",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Antipulgas Simparic 10mg - Cães De 2,6 A 5kg - 1 Comprimido",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22297512628",
       "ID da loja": "1182703116",
       "Nome da loja": "Super Pett",
@@ -35727,7 +35727,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251127771896318",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -37182,7 +37182,7 @@
     },
     {
       "ID do pedido": "2612162FBVRERT",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 01:53:44",
       "Sub_id1": "",
       "Valor de Compra(R$)": "106.2",
@@ -37194,7 +37194,7 @@
       "Comissao total do pedido(R$)": "6.372",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "5 Metros Limitação de Jardim Divisor Canteiro Separador De Grama",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23899125691",
       "ID da loja": "1643067533",
       "Nome da loja": "MADETOP a Beleza Da Natureza",
@@ -37202,7 +37202,7 @@
       "buyerType": "NEW",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251085224868166",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -37957,7 +37957,7 @@
     },
     {
       "ID do pedido": "261216271B402P",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 23:24:41",
       "Sub_id1": "13Dez26VEAPIXELvestidolongo-0HC45T9DTE3AEL8Y-mgd",
       "Valor de Compra(R$)": "22.54",
@@ -37969,7 +37969,7 @@
       "Comissao total do pedido(R$)": "1.89336",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Super Acidificante Controle de pH YouShine 300g Máscara Capilar Cabelos Mais Fortes",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22493966438",
       "ID da loja": "511419479",
       "Nome da loja": "GLOW DESCONTOS",
@@ -37977,7 +37977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251076280881204",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -55932,7 +55932,7 @@
     },
     {
       "ID do pedido": "261212PR99BHBT",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 13:39:55",
       "Sub_id1": "PIXEL",
       "Valor de Compra(R$)": "14.99",
@@ -55944,7 +55944,7 @@
       "Comissao total do pedido(R$)": "0.4497",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "5/10/20 PÇS Gancho de Parede Adesivo Multiuso Para Pendurar Quadros Utensílios De Cozinha Banheiros Parafuso",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58221611917",
       "ID da loja": "1298353671",
       "Nome da loja": "Loong store",
@@ -55952,7 +55952,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250781995857692",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -56982,7 +56982,7 @@
     },
     {
       "ID do pedido": "261212NKF0VY7S",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 02:40:59",
       "Sub_id1": "09Dez26VEAtubinhovermelho",
       "Valor de Compra(R$)": "198.21",
@@ -56994,7 +56994,7 @@
       "Comissao total do pedido(R$)": "5.9463",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vestido Infantil Feminino Malha Correntinha com Pingente de Metal",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58222369998",
       "ID da loja": "1933281255",
       "Nome da loja": "Xulelê",
@@ -57002,7 +57002,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250742459868882",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -58557,7 +58557,7 @@
     },
     {
       "ID do pedido": "261211MAY90511",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-11 14:36:22",
       "Sub_id1": "PIXEL",
       "Valor de Compra(R$)": "56.9",
@@ -58569,7 +58569,7 @@
       "Comissao total do pedido(R$)": "18.777",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Tapete Higiênico PetCharm Slim  -Tamanho 50cm x 60cm Para Cachorros",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "51252186509",
       "ID da loja": "908280603",
       "Nome da loja": "Pet Charm",
@@ -58577,7 +58577,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250698981816821",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-11"
     },
     {
@@ -63857,7 +63857,7 @@
     },
     {
       "ID do pedido": "261209F2410HRS",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-09 12:14:38",
       "Sub_id1": "",
       "Valor de Compra(R$)": "155.01",
@@ -63869,7 +63869,7 @@
       "Comissao total do pedido(R$)": "29.4519",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Kit 4 Base Suportes Vaso e Botijão  Madeira Tratada Rodinhas 360° 30 X 30 Cm, com Verniz imbuia e Suporta até 80 kg",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58262651354",
       "ID da loja": "1518199980",
       "Nome da loja": "keviraekombina",
@@ -63877,7 +63877,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250517678849712",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-09"
     },
     {
@@ -78382,7 +78382,7 @@
     },
     {
       "ID do pedido": "2612041GD3SVEQ",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-04 02:52:59",
       "Sub_id1": "",
       "Valor de Compra(R$)": "36.63",
@@ -78394,7 +78394,7 @@
       "Comissao total do pedido(R$)": "1.0989",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "VESTIDO DUNA Feminino Curto Babado Alças Finas Soltinho Elegante Confortável",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58268035325",
       "ID da loja": "1593782418",
       "Nome da loja": "MARIMODASS",
@@ -78402,7 +78402,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250051979800309",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-04"
     },
     {
@@ -214977,31 +214977,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "243830849101082",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-23"
-    },
-    {
-      "ID do pedido": "260923R0WBT5DR",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-23 01:20:20",
-      "Sub_id1": "31Jul26VIPcalcinhaalgodao",
-      "Valor de Compra(R$)": "453.74",
-      "Comissao liquida do afiliado(R$)": "17.24212",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "18.1496",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "18.1496",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Bicicleta Infantil Aro 16 Ravok Meninos e Meninas com Rodinhas 3 a 7 Anos",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "23197970680",
-      "ID da loja": "345640871",
-      "Nome da loja": "Ravok",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "243825619190680",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-23"
     }
