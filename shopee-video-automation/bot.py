@@ -1407,7 +1407,7 @@ class Bot:
     def job_replan(self, thread: Optional[int]):
         """
         Refaz os horários de todos os posts agendados (depois de uma pausa, ou com /reorganizar): em ordem, nos
-        próximos lotes livres (horários da audiência, 20 por dia). Os que já estão com a LiA ou esperando você não mudam.
+        próximos lotes livres (AGENDA_HORARIOS, 30 por dia desde 22/12). Os que já estão com a LiA ou esperando você não mudam.
         """
         now = scheduler.now()
         since = (now - timedelta(days=2)).isoformat()
@@ -3809,6 +3809,16 @@ class Bot:
         if self.db.get_meta('agenda_lotes') != '3':   # uma vez: a agenda passa para os horários da audiência (20/dia)
             self.db.set_meta('agenda_lotes', '3')
             self.submit(('replan', AGENDA))
+        grade = ','.join(f'{h}:{n}' for h, n in scheduler.SLOTS)
+        if self.db.get_meta('agenda_grade') != grade:   # grade nova (22/12: 30/dia): avisa, sem mexer no que já está agendado
+            antiga = self.db.get_meta('agenda_grade') or scheduler.OLD_DEFAULT_SLOTS
+            self.db.set_meta('agenda_grade', grade)
+            agendados = len([p for p in self.db.scheduled() if p['scheduled_at']])
+            self.tg.send_text(AGENDA, f"🗓️ <b>Grade da Agenda atualizada</b>\nAntes: {html.escape(antiga)}\nAgora: "
+                                      f"{', '.join(f'{h}h:{n}' for h, n in scheduler.SLOTS)} · "
+                                      f"<b>{scheduler.POSTS_PER_DAY} por dia</b>\nOs {agendados} vídeo(s) já agendados "
+                                      "continuam nos horários deles (nada foi reagendado). A grade nova vale para os que "
+                                      "você aprovar a partir de agora; /reorganizar redistribui todos, se quiser.")
         if self.lia and self.db.get_meta('lia_retro_feito') != '2':   # uma vez: acerta os vídeos antigos
             self.db.set_meta('lia_retro_feito', '2')
             self.submit(('lia_retro',))

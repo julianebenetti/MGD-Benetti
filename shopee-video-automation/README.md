@@ -259,9 +259,9 @@ no horário da agenda: `LIA_ENVIAR=aprovar`. Para só mandar e você tocar em Pu
 | CTA | Laranja Shopee com letra branca e sombra (aparece em vídeo claro ou escuro), na área segura da tela cheia: longe do corte lateral (~9% de cada lado), dos botões da direita e do card do produto |
 | Logo no vídeo | 11% da borda esquerda e 12% do topo: inteiro na tela cheia (o app corta as laterais) e abaixo da seta/busca |
 | Compliance | Sem preço, sem falsa escassez, sem inventar características, avaliações ou descontos |
-| Agenda | **20 vídeos por dia nos horários da audiência** (Relatório de Vendas do Shopee Vídeo, novembro: pico das 21h à meia-noite, depois 15–18h): lotes às **11h (2), 14h (4), 17h (3), 20h (4), 21h (4) e 22h (3)**, com minuto quebrado sorteado por dia (ex.: 20:13). O mesmo produto até 3 vezes no dia, nunca no mesmo lote nem em lotes vizinhos (`AGENDA_MESMO_PRODUTO_DIA`). Os já postados contam no limite do dia. **`/reorganizar`** refaz os horários (feito sozinho uma vez ao atualizar). `AGENDA_HORARIOS` muda ("hora:quantidade", ex.: `11:2,14:4,17:3,20:4,21:4,22:3`) |
+| Agenda | **30 vídeos por dia** (desde 22/12; antes 20/dia em 11h:2, 14h:4, 17h:3, 20h:4, 21h:4, 22h:3): 10 lotes de 3 às **7h, 9h, 11h, 13h, 15h, 17h, 19h, 20h, 21h e 22h**, com a noite (pico de audiência das 21h à meia-noite) com lotes de hora em hora, com minuto quebrado sorteado por dia (ex.: 20:13). O mesmo produto até 3 vezes no dia, nunca no mesmo lote nem em lotes vizinhos (`AGENDA_MESMO_PRODUTO_DIA`). Os já postados contam no limite do dia. **`/reorganizar`** refaz os horários. Mudar a grade não reagenda o que já está na Agenda: vale para o que for aprovado depois (o robô avisa na ⏰ Agenda). `AGENDA_HORARIOS` muda ("hora:quantidade", ex.: `7:3,9:3,11:3,13:3,15:3,17:3,19:3,20:3,21:3,22:3`) |
 
-Ajustes no `.env`: `LINKS_POR_VIDEO`, `AGENDA_HORARIOS` (ex.: `11:2,14:4,17:3,20:4,21:4,22:3`). `AGENDA_LOTES`, `AGENDA_POR_LOTE` e `AGENDA_POSTS_POR_DIA` não valem mais.
+Ajustes no `.env`: `LINKS_POR_VIDEO`, `AGENDA_HORARIOS` (ex.: `7:3,9:3,11:3,13:3,15:3,17:3,19:3,20:3,21:3,22:3`). `AGENDA_LOTES`, `AGENDA_POR_LOTE` e `AGENDA_POSTS_POR_DIA` não valem mais.
 
 ## Instalação no VPS
 

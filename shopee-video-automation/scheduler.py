@@ -1,6 +1,6 @@
 """
 Agenda em lotes pelo horário da audiência (Relatório de Vendas do Shopee Vídeo, 01–30/11: a maior parte assiste das
-21h à meia-noite; depois 15–18h, 12–15h e 18–21h; madrugada quase nada). 20 vídeos por dia, mais lotes e maiores à
+21h à meia-noite; depois 15–18h, 12–15h e 18–21h; madrugada quase nada). 30 vídeos por dia desde 22/12 (antes 20), com lotes de hora em hora à
 noite. Cada lote tem um horário quebrado (ex.: 20:13, nunca 20:00), o mesmo para os vídeos dele; o mesmo produto até
 3 vezes no dia, nunca no mesmo lote nem em lotes vizinhos.
 """
@@ -16,7 +16,9 @@ TZ = ZoneInfo(os.getenv('AGENDA_TIMEZONE', 'America/Sao_Paulo'))
 # 11h (pico 12–15h), 14h (15–18h, o 2º maior), 17h (18–21h) e três lotes à noite (21h–meia-noite, o maior pico).
 # AGENDA_HORARIOS no .env muda (ex.: "11:2,14:4,17:3,20:4,21:4,22:3"). Os antigos AGENDA_LOTES/AGENDA_POR_LOTE/
 # AGENDA_POSTS_POR_DIA (lotes iguais) não valem mais: eram 30/dia, 9h–20h, sem lote depois das 21h.
-DEFAULT_SLOTS = '11:2,14:4,17:3,20:4,21:4,22:3'
+# 22/12: 30 por dia em 10 lotes de 3, das 7h às 22h (antes: '11:2,14:4,17:3,20:4,21:4,22:3' = 20/dia em 6 lotes)
+DEFAULT_SLOTS = '7:3,9:3,11:3,13:3,15:3,17:3,19:3,20:3,21:3,22:3'
+OLD_DEFAULT_SLOTS = '11:2,14:4,17:3,20:4,21:4,22:3'
 
 
 def _slots(raw: str) -> List[tuple]:

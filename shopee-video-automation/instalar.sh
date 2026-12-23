@@ -63,6 +63,9 @@ sed -i 's/^LIA_MAX_LINKS=2$/LIA_MAX_LINKS=1/' .env
 # 5 links por vídeo (todos vão para a LiA); .env antigos vinham com 3
 sed -i 's/^LINKS_POR_VIDEO=3$/LINKS_POR_VIDEO=5/' .env
 
+# Agenda 22/12: 30 por dia (10 lotes de 3, 7h–22h). Só troca a grade antiga padrão (20/dia); uma grade sua fica.
+sed -i 's/^AGENDA_HORARIOS=11:2,14:4,17:3,20:4,21:4,22:3$/AGENDA_HORARIOS=7:3,9:3,11:3,13:3,15:3,17:3,19:3,20:3,21:3,22:3/' .env
+
 if ! grep -q '^TELEGRAM_TOPIC_ENVIOS=[0-9]' .env || ! grep -q '^TELEGRAM_TOPIC_PENDENCIAS=[0-9]' .env \
    || ! grep -q '^TELEGRAM_TOPIC_RELATORIO=[0-9]' .env || ! grep -q '^TELEGRAM_TOPIC_IDEIAS=[0-9]' .env \
    || ! grep -q '^TELEGRAM_TOPIC_PROMPTS=[0-9]' .env || ! grep -q '^TELEGRAM_TOPIC_PACK=[0-9]' .env; then
@@ -92,3 +95,4 @@ $SUDO systemctl daemon-reload
 $SUDO systemctl enable --now $SERVICE
 $SUDO systemctl restart $SERVICE
 echo "✅ Robô ligado. Logs: journalctl -u $SERVICE -n 50"
+.venv/bin/python -c "from dotenv import load_dotenv; load_dotenv('.env'); import scheduler as s; print('🗓️ Agenda:', ', '.join(f'{h}h:{n}' for h, n in s.SLOTS), '| teto por dia:', s.POSTS_PER_DAY)" 2>/dev/null || true

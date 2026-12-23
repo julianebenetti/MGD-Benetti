@@ -208,7 +208,7 @@ class AutomationTester:
         from datetime import datetime
         import scheduler
 
-        start = datetime(2026, 10, 13, 8, 0, tzinfo=scheduler.TZ)
+        start = datetime(2026, 10, 13, 6, 0, tzinfo=scheduler.TZ)   # antes do 1º lote (7h)
         posts = []
         for i in range(40):
             key = 'A' if i < 3 else f'P{i}'
@@ -229,7 +229,7 @@ class AutomationTester:
             per_day[start.date().isoformat()] == scheduler.POSTS_PER_DAY,
             all(n <= scheduler.BATCH_SIZES[datetime.fromisoformat(k).hour] for k, n in per_slot.items()),
             len(set(first_day)) == len(scheduler.SLOTS),
-            periods.count('noite') > periods.count('tarde') > periods.count('manhã'),
+            periods.count('noite') >= periods.count('tarde') >= periods.count('manhã') and periods.count('noite') > periods.count('manhã'),
             all(t.minute % 5 for t in times),
         ]
         if all(checks):
