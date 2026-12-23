@@ -3476,6 +3476,79 @@ vazio. **Verificado desagrupando o 3711: 2 testes falham.**
 
 Suíte em **640 testes**, `conciliar.js` íntegro.
 
+### O extrato de agosto apareceu, e o agendado que inventava cobertura (23/12)
+A Juliane mandou um XLS do Itaú que parecia mais um — e era **o extrato de
+agosto que faltava desde 31/08**: 59 linhas em agosto, onde a base tinha 12.
+Período real **01/07 a 01/09**.
+
+**Ele quase apagou quatro meses.** `janelaDe` monta a janela do arquivo pela
+última data que ele contém — e este traz quatro Pix **agendados** para 25/12,
+28/12 e 05/01. Com isso ele reivindicava cobertura até janeiro, e a mesclagem
+por janela (corrigida horas antes) teria trocado set a dez inteiros pelas **4
+linhas** que ele tem nesses meses.
+
+**Agendamento não é cobertura:** o arquivo não enxerga aquele dia, só sabe que
+existe uma ordem. É a mesma regra que `extratoCobreAte()` já aplica desde 09/09,
+agora na mesma pergunta num segundo lugar. O corte é a **data de emissão do
+próprio arquivo**, não `hoje()` — assim a janela de um extrato não muda conforme
+o tempo passa e os agendados viram passado.
+
+**E os agendados vinham triplicados.** A poda de sobreposição tira o que cai
+*dentro* da janela de um arquivo mais novo, e agendado fica *fora* de toda
+janela por definição — então cada arquivo que os lista trazia a sua cópia, e a
+gravada antes era preservada por estar fora da janela. Dedup nas duas frentes,
+com a contagem sendo o **máximo que um único arquivo reporta**, nunca a soma: se
+um extrato lista dois Pix iguais no mesmo dia, os dois existem.
+
+Agosto foi de 12 para **40 lançamentos**. Faltam ainda os dias 1 a 21.
+
+### "O ciclo em aberto tem de contar" (23/12)
+Ela corrigiu uma decisão minha: *"o extrato em aberto deve ser considerado, pois
+é referente a próxima fatura que vencerá, o que já está sendo gasto na fatura"*.
+Está certa, e a dashboard já tratava assim o Itaú — `situacao: 'aberta'` existe e
+os ciclos abertos do 0442 e do 4846 estão na base. O Bradesco ficava de fora só
+porque o leitor recusava o documento.
+
+**Três coisas precisaram mudar, e duas delas eram erro meu:**
+
+1. **O leitor recusava por não achar um campo, e eu disse que o documento não
+   fechava.** Ele fecha. Quando **nenhum** bloco imprime subtotal, o documento
+   ainda se prova: `soma dos saldos anteriores + soma de todos os itens` tem de
+   dar o total declarado — 3.367,94 + 957,32 + 30,38 + 296,88 = **4.652,52**, ao
+   centavo. Aí o subtotal de cada bloco é derivado, e o que se deriva é conferido
+   contra um número que o documento **imprime**. É a mesma disciplina do saldo
+   anterior deduzido: derivar só vale se com o valor derivado o documento fechar.
+2. **O ciclo não se deduz do calendário.** A regra era "o que vence no próximo
+   dia 15 depois da data do extrato", e ela supõe que a fatura fecha no dia do
+   vencimento. O Bradesco fecha antes: o extrato de 23/12 convive com a fatura de
+   28/12 **já fechada**. Quem responde é a última fatura fechada já lida — o
+   ciclo aberto é o **depois** dela. O documento confirma sozinho: o saldo
+   anterior do extrato é 3.367,94, o total do documento de dezembro.
+3. **O dia do vencimento saiu do código.** Estava fixo em 15 e o Bradesco mudou
+   para 28; agora é lido da última fatura fechada.
+
+Entrou **Jan/27 do Bradesco: R$ 4.652,52** (3987 R$ 4.325,26 · 8960 R$ 296,88 ·
+3711 R$ 30,38), vencendo 28/01. Desse total, R$ 3.367,94 é dezembro rolando — só
+**R$ 1.284,58 é gasto novo**.
+
+**E isso expôs uma confusão entre duas perguntas.** O alerta do celular
+descartava da lista de vencimentos a fatura cujo saldo já rolou — e sumia com
+uma cobrança real de R$ 3.367,94 a cinco dias do vencimento. *Quanto se deve* e
+*o que vence* são perguntas diferentes: o desconto do saldo rolado existe para o
+**total** não contar a mesma dívida duas vezes, e é isso que o bloco de
+"pagamento parado" faz. A lista de vencimentos mostra o que vence.
+
+**No Bradesco o desconto nem seria prova de nada:** o `saldo_anterior` da fatura
+seguinte é o **total** da anterior, paga ou não — Nov/26 foi quitada por débito
+automático e aparece inteira no saldo de Dez/26.
+
+**Três testes tiveram de aprender coisas novas**, todos por a dashboard ter
+crescido, nenhum por defeito: o grupo de cobrança pode ter **mais de dois**
+números (o 8960 entrou), e a suíte fixa o ano, então mês de outro ano não pode
+ser cobrado da tela — que não o renderiza por desenho.
+
+Suíte em **641 testes**, `conciliar.js` íntegro.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

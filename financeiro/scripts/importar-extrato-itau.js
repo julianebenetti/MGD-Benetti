@@ -767,11 +767,32 @@ extratos.forEach(e => { e.conferencia = conferirSaldos(e); });
 // Quem manda no periodo que cobre e o extrato mais novo. O mais antigo so
 // contribui com o que esta fora da janela dele — o comeco do mes que o novo nao
 // alcanca, e os agendamentos mais distantes que o novo ainda nao lista.
+// A data em que o proprio arquivo foi emitido, em AAAA-MM-DD.
+function dataDeEmissao(e) {
+  const m = String(e.emitidoEm || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+}
+
 function janelaDe(e) {
-  const datas = e.itens.map(t => t.data).sort();
+  // O extrato lista, junto com o que ja saiu, o que esta AGENDADO para depois.
+  // Agendamento nao e cobertura: o arquivo nao enxerga aquele dia, so sabe que
+  // existe uma ordem. Quem responde "ate onde este arquivo enxerga" e a linha
+  // que JA MOVIMENTOU a conta — a mesma regra de `extratoCobreAte()` (09/09),
+  // aqui aplicada a mesma pergunta num segundo lugar.
+  //
+  // Sem isto, o extrato de jul-ago emitido em 23/12 reivindicava janela ate
+  // 05/01 por causa de quatro Pix agendados, e levava junto set a dez inteiros,
+  // que ele nao conhece — 4 linhas no lugar de 118.
+  //
+  // O corte e a data de EMISSAO do arquivo, nao `hoje()`: assim a janela de um
+  // extrato nao muda conforme o tempo passa e os agendados viram passado.
+  const emitido = dataDeEmissao(e);
+  const movimentadas = e.itens.map(t => t.data).filter(d => !emitido || d <= emitido);
+  const datas = (movimentadas.length ? movimentadas : e.itens.map(t => t.data)).sort();
   if (!datas.length) return null;
   const ini = e.periodo ? e.periodo[0] : datas[0];
-  const fim = e.periodo && e.periodo[1] > datas[datas.length - 1] ? e.periodo[1] : datas[datas.length - 1];
+  const ultima = datas[datas.length - 1];
+  const fim = e.periodo && e.periodo[1] > ultima ? e.periodo[1] : ultima;
   return [ini < datas[0] ? ini : datas[0], fim];
 }
 // A janela de cada arquivo, medida ANTES da poda de sobreposicao abaixo — a
@@ -799,7 +820,35 @@ extratos.forEach(e => {
   if (antes !== e.itens.length) superpostos.push({ arquivo: e.arquivo, n: antes - e.itens.length });
 });
 
-const todos = extratos.flatMap(e => e.itens);
+// **Agendado listado por mais de um arquivo e um fato so.**
+//
+// A poda de sobreposicao acima tira o que cai DENTRO da janela de um arquivo
+// mais novo — e agendado fica FORA de toda janela por definicao, porque janela
+// e ate onde o arquivo enxerga. Resultado: os quatro Pix de 25/12, 28/12 e
+// 05/01 vinham uma vez por arquivo que os listava, triplicados.
+//
+// A contagem e o MAXIMO que um unico arquivo reporta, nunca a soma: se um
+// extrato lista dois Pix iguais no mesmo dia, os dois existem de verdade.
+const foraDeJanela = d => !janelasDosArquivos.some(([a, b]) => d >= a && d <= b);
+const chaveDoItem = t => [t.data, Number(t.valor).toFixed(2),
+                          String(t.descricao || '').trim().toLowerCase()].join('|');
+const maxPorChave = {};
+extratos.forEach(e => {
+  const c = {};
+  e.itens.forEach(t => {
+    if (!foraDeJanela(t.data)) return;
+    const k = chaveDoItem(t);
+    c[k] = (c[k] || 0) + 1;
+  });
+  Object.entries(c).forEach(([k, n]) => { maxPorChave[k] = Math.max(maxPorChave[k] || 0, n); });
+});
+const usadas = {};
+const todos = extratos.flatMap(e => e.itens).filter(t => {
+  if (!foraDeJanela(t.data)) return true;
+  const k = chaveDoItem(t);
+  usadas[k] = (usadas[k] || 0) + 1;
+  return usadas[k] <= (maxPorChave[k] || 1);
+});
 
 if (!todos.length) {
   console.error('Nenhum lançamento encontrado.');
@@ -1022,8 +1071,15 @@ if (!janelasDosArquivos.length) {
   process.exit(1);
 }
 const dentroDaJanela = d => janelasDosArquivos.some(([a, b]) => d >= a && d <= b);
+// Fora da janela sobra o AGENDADO, que e previsao, nao fato — e a importacao
+// renova a previsao. Se o arquivo novo lista o mesmo Pix, o que estava gravado
+// e a leitura velha do mesmo agendamento: manter os dois o contaria duas vezes.
+const chaveDaLinha = t => [t.data, Number(t.valor).toFixed(2),
+                           String(t.descricao || '').trim().toLowerCase()].join('|');
+const chavesQueChegaram = new Set(transacoes.map(chaveDaLinha));
 const preservadas = anteriores.filter(t =>
-  t.origem !== 'extrato_itau' || !dentroDaJanela(t.data));
+  t.origem !== 'extrato_itau'
+  || (!dentroDaJanela(t.data) && !chavesQueChegaram.has(chaveDaLinha(t))));
 const substituidas = anteriores.length - preservadas.length;
 
 const finais = [...preservadas, ...transacoes].sort((a, b) => {

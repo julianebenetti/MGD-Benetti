@@ -110,7 +110,10 @@ def ler(pdf, mes_alvo=None, venc_iso=None, dia_venc=15):
                   f"total do documento, que e o que a itemizacao reproduz")
             b['subtotal'] = total_documento
             b['subtotal_trocado_pelo_total_do_documento'] = True
-    if total_documento is not None and len(blocos) > 1:
+    # Quando NENHUM bloco imprime subtotal nao ha divergencia a denunciar: ha
+    # campo faltando, e o bloco seguinte tenta derivar. Avisar aqui diria que o
+    # documento esta errado quando quem nao leu foi o leitor.
+    if total_documento is not None and len(blocos) > 1 and any(b['subtotal'] is not None for b in blocos):
         soma_sub = round(sum(b['subtotal'] or 0 for b in blocos), 2)
         if abs(soma_sub - total_documento) > 0.02:
             print(f"  ! a soma dos subtotais ({soma_sub:.2f}) nao da o total do "
@@ -167,6 +170,32 @@ def ler(pdf, mes_alvo=None, venc_iso=None, dia_venc=15):
                 b['saldo_anterior_deduzido'] = True
                 print(f"  ! {b['cartao']}: saldo anterior nao vem no extrato, deduzido da "
                       f"ultima fatura fechada ({deduzido:.2f}) — com ele o bloco fecha")
+    # **Quando NENHUM bloco imprime subtotal, o documento ainda pode se provar.**
+    #
+    # Se `soma dos saldos anteriores + soma de todos os itens` da o total
+    # declarado, cada bloco fecha por construcao e o subtotal de cada um e
+    # `saldo anterior + soma dele`. O que se deriva e conferido contra um numero
+    # que o documento IMPRIME — e a mesma disciplina do saldo anterior deduzido
+    # logo acima: derivar so vale se com o valor derivado o documento fechar.
+    #
+    # Isto nasceu do extrato de 23/12, em que recusar o documento inteiro por
+    # nao achar um campo deixava de fora o ciclo que ela vai pagar:
+    # 3.367,94 + 957,32 + 30,38 + 296,88 = 4.652,52, ao centavo.
+    if total_documento is not None and blocos and all(b['subtotal'] is None for b in blocos):
+        soma_geral = round(sum(b.get('saldo_anterior', 0.0) for b in blocos)
+                           + sum(i['valor'] for b in blocos for i in b['itens']), 2)
+        if abs(soma_geral - total_documento) < 0.02:
+            print(f"  ! nenhum bloco imprime subtotal; a soma dos blocos da o total "
+                  f"declarado ({total_documento:.2f}) ao centavo, entao o subtotal de "
+                  f"cada um e derivado — conferido contra o que o documento imprime")
+            for b in blocos:
+                b['subtotal'] = round(b.get('saldo_anterior', 0.0)
+                                      + sum(i['valor'] for i in b['itens']), 2)
+                b['subtotal_derivado_do_documento'] = True
+        else:
+            print(f"  ! nenhum bloco imprime subtotal e a soma deles ({soma_geral:.2f}) "
+                  f"nao da o total declarado ({total_documento:.2f}) — nao da para derivar")
+
     for b in blocos:
         b.setdefault('saldo_anterior', 0.0)
         soma = round(sum(i['valor'] for i in b['itens']), 2)
@@ -177,10 +206,67 @@ def ler(pdf, mes_alvo=None, venc_iso=None, dia_venc=15):
         b['soma_compras'] = round(sum(i['valor'] for i in b['itens'] if i['valor'] > 0), 2)
     return blocos
 
+# O dia do vencimento NAO e constante: o Bradesco mudou do dia 15 para o dia 28
+# entre out e nov/26, e o leitor continuou deduzindo o ciclo pelo "proximo dia
+# 15" — apontou 15/01/2027 para um ciclo que vence 28/01. Quem sabe o dia e a
+# ultima fatura fechada que ja foi lida.
+def dia_de_vencimento_atual(padrao=15):
+    try:
+        fechadas = json.load(open('/tmp/bradesco.json', encoding='utf-8'))
+    except Exception:
+        return padrao
+    # O vencimento vem como DD/MM/AAAA, que NAO ordena como texto: '28/12/2026'
+    # viria antes de '15/09/2026' por comecar com 1. Ordena pelo ISO.
+    def iso(v):
+        p = str(v).split('/')
+        return f'{p[2]}-{p[1]}-{p[0]}' if len(p) == 3 else ''
+    venc = sorted((f.get('vencimento') or '') for f in fechadas if f.get('vencimento'))
+    venc = sorted(venc, key=iso)
+    if not venc:
+        return padrao
+    try:
+        return int(str(venc[-1]).split('/')[0])
+    except Exception:
+        return padrao
+
+
+# **Qual ciclo este extrato e a previa nao se deduz do calendario.**
+#
+# A regra antiga era "o que vence no proximo dia N depois da data do extrato", e
+# ela supoe que a fatura fecha no dia do vencimento. O Bradesco fecha antes: o
+# extrato de 23/12 convive com a fatura de 28/12 JA FECHADA, entao o que esta
+# enchendo e o ciclo seguinte, nao aquele.
+#
+# Quem responde e a fatura fechada mais recente que ja foi lida: o ciclo em
+# aberto e o DEPOIS dela. E o documento confirma por conta propria — o saldo
+# anterior do extrato de 23/12 e 3.367,94, exatamente o total do documento de
+# dezembro.
+def ciclo_depois_da_ultima_fechada():
+    try:
+        fechadas = json.load(open('/tmp/bradesco.json', encoding='utf-8'))
+    except Exception:
+        return None, None
+    def iso(v):
+        p = str(v).split('/')
+        return f'{p[2]}-{p[1]}-{p[0]}' if len(p) == 3 else ''
+    vencs = sorted((f.get('vencimento') or '' for f in fechadas if f.get('vencimento')), key=iso)
+    if not vencs:
+        return None, None
+    d, mm, aa = (int(x) for x in str(vencs[-1]).split('/'))
+    mm += 1
+    if mm > 12:
+        mm, aa = 1, aa + 1
+    return f'{MES[mm-1]}/{str(aa)[2:]}', f'{aa}-{mm:02d}-{d:02d}'
+
+
 if __name__ == '__main__':
     todos = []
+    dia = dia_de_vencimento_atual()
+    mes_alvo, venc_iso = ciclo_depois_da_ultima_fechada()
+    if mes_alvo:
+        print(f"  ciclo em aberto = o seguinte a ultima fatura fechada lida: {mes_alvo}, vence {venc_iso}")
     for pdf in [a for a in sys.argv[1:] if a.endswith('.pdf')]:
-        for b in ler(pdf):
+        for b in ler(pdf, mes_alvo=mes_alvo, venc_iso=venc_iso, dia_venc=dia):
             todos.append(b)
             print(f"{b['cartao']} {b['mes']} n={len(b['itens']):3d} saldo_ant={b['saldo_anterior']:8.2f} "
                   f"soma={b['soma_itens']:9.2f} subtotal={b['subtotal']} "

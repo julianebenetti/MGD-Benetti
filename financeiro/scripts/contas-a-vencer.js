@@ -443,7 +443,19 @@ const ateOndeSabe = extratoCobreAte();
 const compromissos = [];
 
 mesesDaJanela().forEach(mes => {
-  faturasDeCobranca(faturas.filter(f => f.mes === mes && !jaRolouInteira(f))).forEach(f => compromissos.push({
+  // **"Quanto se deve" e "o que vence" sao perguntas diferentes.**
+  //
+  // O desconto do saldo que rolou existe para o TOTAL nao contar a mesma divida
+  // duas vezes, e e isso que o bloco de "pagamento parado" faz, fora da janela.
+  // Aqui a pergunta e outra: que contas vencem nestes dias. A fatura do
+  // Bradesco vence 28/12 e esta em aberto — ela vence, e ela aparece, mesmo que
+  // o ciclo seguinte ja carregue o saldo dela.
+  //
+  // No Bradesco isso nem seria prova de nada: o `saldo_anterior` da fatura
+  // seguinte e o TOTAL da anterior, paga ou nao (Nov/26 foi quitada e aparece
+  // inteira no saldo de Dez). Descartar por ele sumia com uma cobranca real de
+  // R$ 3.367,94 a cinco dias do vencimento.
+  faturasDeCobranca(faturas.filter(f => f.mes === mes)).forEach(f => compromissos.push({
     quando: f.vencimento,
     // Mesmo rótulo da tabela de vencimentos, para o alerta e a tela nomearem
     // a mesma fatura do mesmo jeito.

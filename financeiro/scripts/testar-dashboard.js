@@ -1809,7 +1809,10 @@ function noEscopo(mv) {
       const meses = [...new Set((dados.faturas_cartao || [])
         .filter(f => f.cartao === v.final)
         .map(f => f.mes))]
-        .filter(m => (dados.faturas_cartao || []).some(f => f.cartao === fisico && f.mes === m));
+        .filter(m => (dados.faturas_cartao || []).some(f => f.cartao === fisico && f.mes === m))
+        // A suíte fixa o ano, e a tela só renderiza o ano fixado: cobrar dela
+        // um mês de outro ano é pedir o que ela não mostra por desenho.
+        .filter(m => noEscopo(m));
 
       // Cartão agrupado que ainda não teve fatura IMPORTADA não é defeito: o
       // 8960 apareceu em 23/12 só no extrato em aberto, que foi recusado por
@@ -1817,7 +1820,11 @@ function noEscopo(mv) {
       // dado que ainda não chegou — a âncora em dado vivo que este projeto já
       // documenta cinco vezes. Quem impede o bloco de passar vazio é o guarda
       // global depois do laço.
-      const temFaturaPropria = (dados.faturas_cartao || []).some(f => f.cartao === v.final);
+      // "Tem fatura" vale dentro do ano que a suíte fixou: o 8960 só tem
+      // Jan/27, e a tela, presa a 2026, não tem como mostrá-la. Exigir mês em
+      // comum aí seria cobrar da tela o que ela não renderiza por desenho.
+      const temFaturaPropria = (dados.faturas_cartao || [])
+        .some(f => f.cartao === v.final && noEscopo(f.mes));
       if (temFaturaPropria) {
         ok(`Cartão virtual ${v.final} e o físico ${fisico} têm fatura no mesmo mês`,
            meses.length > 0, meses.join(', ') || 'nenhum mês em comum');
@@ -1848,8 +1855,13 @@ function noEscopo(mv) {
          }).join(' | '));
 
       for (const mes of meses) {
+        // O grupo pode ter MAIS de dois números: o 8960 entrou em 23/12 e o
+        // documento passou a cobrar três. Comparar só o par deixaria de fora o
+        // terceiro e a soma nunca bateria.
+        const doGrupo = new Set([fisico, ...(config.cartoes || [])
+          .filter(c => c.agrupa_cobranca_com === fisico).map(c => c.final)]);
         const partes = (dados.faturas_cartao || [])
-          .filter(f => f.mes === mes && (f.cartao === v.final || f.cartao === fisico));
+          .filter(f => f.mes === mes && doGrupo.has(f.cartao));
         const somaAberto = Math.round(partes.reduce((s, f) => s + Math.max(0, f.em_aberto || 0), 0) * 100) / 100;
         const somaTotal  = Math.round(partes.reduce((s, f) => s + (f.total_fatura || 0), 0) * 100) / 100;
 
