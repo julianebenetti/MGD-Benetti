@@ -82964,6 +82964,14 @@
         "prev|contabilidade stima": "pagar"
       },
       "atualizado_em": "2026-12-23T19:33:24"
+    },
+    "Jan/27": {
+      "orcamento": null,
+      "itens": {
+        "fatura|0442|Jan/27": "adiar"
+      },
+      "atualizado_em": "2026-12-23T20:01:23",
+      "observacao": "Ela respondeu \"deixar para depois\" em 23/12, ao ser avisada de que a marca de Dez/26 nao alcancava nada: o saldo de dezembro do 0442 (R$ 9.190,95) ja tinha rolado inteiro para esta fatura. O 3794 nao foi marcado porque ja entra como \"adiar\" por pagamento_suspenso."
     }
   }
 }
