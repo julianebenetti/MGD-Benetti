@@ -3515,11 +3515,55 @@
     // data, é a contradição: se o mês tem holerite com provento e o extrato
     // daquele mês não traz o crédito correspondente, falta arquivo, não falta
     // pagamento. Enquanto isso for verdade, a conferência não acusa ninguém.
+    //
+    // A contradição sozinha não basta, e agosto/26 provou: ela se apagou no
+    // instante em que o crédito do dia 25 foi recuperado de um extrato antigo,
+    // com 23 dias do mês ainda faltando. Guarda que some quando parte do dado
+    // volta deixa o mês pela metade parecendo inteiro — e aí a tela passa a
+    // dizer que ela não pagou conta que o arquivo nunca teve como mostrar.
+    //
+    // O segundo sinal é o período que os arquivos declararam cobrir, gravado
+    // pelo importador em `cobertura.extrato_itau`. Mês inteiramente FORA dessa
+    // cobertura é desconhecido, não incompleto: os extratos de jan a jul
+    // entraram antes de isto existir, e acusá-los seria inventar defeito.
     function extratoIncompletoNoMes(mes) {
+      return !!motivoDoExtratoIncompleto(mes);
+    }
+
+    function motivoDoExtratoIncompleto(mes) {
       const doMes = transacoesSemFiltroDeAno().filter(t => t.mes_vencimento === mes);
       const temHolerite = doMes.some(t => t.origem === 'holerite_elektro' && t.natureza === 'receita');
-      if (!temHolerite) return false;
-      return !doMes.some(t => t.origem === 'extrato_itau' && /Crédito do salário/i.test(t.descricao || ''));
+      if (temHolerite && !doMes.some(t => t.origem === 'extrato_itau' && /Crédito do salário/i.test(t.descricao || '')))
+        return 'o mês tem holerite mas o extrato dele não traz o crédito do salário — faltam linhas no meio do arquivo, não só no fim';
+      return buracoNaCoberturaDoMes(mes);
+    }
+
+    // Devolve a frase do que falta, ou null quando o mês está coberto inteiro
+    // (ou quando não há como saber).
+    function buracoNaCoberturaDoMes(mes) {
+      const janelas = ((dadosGlobais.cobertura || {}).extrato_itau) || [];
+      if (!janelas.length || !mes || mes === MES_A_CONFIRMAR) return null;
+      const [m, a] = String(mes).split('/');
+      const i = MES_ORDEM.indexOf(m);
+      if (i < 0 || !a) return null;
+      const ano = 2000 + Number(a);
+      const dd = n => String(n).padStart(2, '0');
+      const ini = `${ano}-${dd(i + 1)}-01`;
+      const fim = `${ano}-${dd(i + 1)}-${dd(new Date(ano, i + 1, 0).getDate())}`;
+      // Mês que ainda não terminou não é julgado: o extrato não tem como cobrir
+      // dia que não aconteceu.
+      if (fim >= new Date().toISOString().slice(0, 10)) return null;
+      if (janelas.some(([x, y]) => x <= ini && y >= fim)) return null;
+      const tocam = janelas.filter(([x, y]) => y >= ini && x <= fim);
+      if (!tocam.length) return null;
+      const br = d => d.split('-').reverse().join('/');
+      const comeco = tocam.map(([x]) => (x < ini ? ini : x)).sort()[0];
+      const termino = tocam.map(([, y]) => (y > fim ? fim : y)).sort().pop();
+      const faltas = [];
+      if (comeco > ini) faltas.push(`os dias até ${br(comeco)}`);
+      if (termino < fim) faltas.push(`os dias depois de ${br(termino)}`);
+      if (!faltas.length) return null;
+      return `o extrato importado não cobre o mês inteiro — faltam ${faltas.join(' e ')}, que não vieram em arquivo nenhum`;
     }
 
     function conferirPlano(mes, compromissos) {
@@ -5920,7 +5964,7 @@
         pend.push({
           nivel: 'critico',
           o_que: `Extrato de ${m} incompleto`,
-          porque: 'o mês tem holerite mas o extrato dele não traz o crédito do salário — faltam linhas no meio do arquivo, não só no fim',
+          porque: motivoDoExtratoIncompleto(m),
           efeito: `o gasto de ${m} está subestimado, e o fechamento do plano não consegue dizer se as contas do mês saíram`,
           acao: `Reexporte o extrato fechado de ${m} e importe de novo`
         });

@@ -774,6 +774,14 @@ function janelaDe(e) {
   const fim = e.periodo && e.periodo[1] > datas[datas.length - 1] ? e.periodo[1] : datas[datas.length - 1];
   return [ini < datas[0] ? ini : datas[0], fim];
 }
+// A janela de cada arquivo, medida ANTES da poda de sobreposicao abaixo — a
+// poda corta `e.itens`, e depois dela `janelaDe` devolveria um periodo menor
+// do que o arquivo de fato cobre.
+//
+// E a uniao dessas janelas que a mesclagem pode substituir. Ver o comentario
+// dela, no fim do arquivo.
+const janelasDosArquivos = extratos.map(janelaDe).filter(Boolean);
+
 const ordemEmissao = e => {
   const m = String(e.emitidoEm || '').match(/(\d{2})\/(\d{2})\/(\d{4})(?:\D+(\d{2}):(\d{2}))?/);
   return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4] || '00'}:${m[5] || '00'}` : '';
@@ -995,11 +1003,27 @@ if (semRegra.length) {
 const base = fs.existsSync(ARQUIVO) ? JSON.parse(fs.readFileSync(ARQUIVO, 'utf8')) : {};
 const anteriores = (base.fluxo_mensal || {}).transacoes || [];
 
-// Substitui so o que veio de extrato, e so nos meses relidos: fatura e holerite
-// do mesmo mes ficam de pe.
-const mesesLidos = new Set(transacoes.map(t => t.mes_vencimento));
+// **A mesclagem respeita a janela dos arquivos, nao o mes inteiro.**
+//
+// Substituir o mes todo apaga o que esta fora do que o arquivo cobre. Foi o que
+// aconteceu com agosto/26: o extrato de 26/08 a 25/10 entrou e levou junto os
+// dias 1 a 25 de agosto, que ja estavam gravados e que ele nao tem como
+// conhecer — 25 dias sumiram sem ninguem notar, salario e contas incluidos.
+//
+// O importador do Bradesco foi corrigido assim em 22/09; este nao. Mesma regra
+// agora: cada arquivo diz o periodo que cobre, e so dentro dele o que esta
+// gravado e trocado.
+//
+// Fatura e holerite do mesmo periodo continuam de pe: o filtro so alcanca
+// `origem === 'extrato_itau'`.
+if (!janelasDosArquivos.length) {
+  console.error('\nNenhum arquivo declarou o periodo que cobre — sem isso a mesclagem');
+  console.error('nao sabe o que pode trocar, e trocar demais apaga dado bom. Nada gravado.');
+  process.exit(1);
+}
+const dentroDaJanela = d => janelasDosArquivos.some(([a, b]) => d >= a && d <= b);
 const preservadas = anteriores.filter(t =>
-  t.origem !== 'extrato_itau' || !mesesLidos.has(t.mes_vencimento));
+  t.origem !== 'extrato_itau' || !dentroDaJanela(t.data));
 const substituidas = anteriores.length - preservadas.length;
 
 const finais = [...preservadas, ...transacoes].sort((a, b) => {
@@ -1015,7 +1039,7 @@ const finais = [...preservadas, ...transacoes].sort((a, b) => {
 //
 // Avisar é o mínimo. Quem decide se vale virar regra é quem está importando.
 const perdidas = anteriores.filter(t =>
-  t.origem === 'extrato_itau' && mesesLidos.has(t.mes_vencimento)
+  t.origem === 'extrato_itau' && dentroDaJanela(t.data)
   && t.categoria !== 'nao_classificado' && t.classificado_por !== 'regra_extrato');
 if (perdidas.length) {
   console.log(`\n⚠️  ${perdidas.length} lançamento(s) destes meses estavam classificados à mão, sem regra.`);
@@ -1026,9 +1050,43 @@ if (perdidas.length) {
 }
 
 console.log(`\nMesclagem: ${substituidas} lançamentos de extrato substituídos, ${preservadas.length} preservados`);
+console.log(`   janela coberta pelos arquivos: ${janelasDosArquivos.map(([a, b]) => `${a} a ${b}`).join(' · ')}`);
+console.log('   fora dela, nada do que já estava gravado foi tocado.');
 console.log(`Total após a mesclagem: ${finais.length} lançamentos`);
 
+// A cobertura e a resposta simetrica de `extratoCobreAte()`: "a partir de
+// quando este extrato enxerga". Sem ela, a dashboard nao tem como distinguir
+// "neste dia nao houve movimento" de "este dia nunca veio em arquivo nenhum".
+//
+// Agosto/26 mostrou o custo disso. A guarda que marcava o mes como incompleto
+// era a contradicao "tem holerite e o extrato nao tem o credito do salario" —
+// e ela se apagou sozinha no instante em que o credito do dia 25 foi
+// recuperado, com 23 dias do mes ainda faltando. Guarda que some quando parte
+// do dado volta nao protege o mes pela metade.
+//
+// Acumula: cobertura e conhecimento, nao foto da ultima importacao. Reimportar
+// so dezembro nao pode apagar a memoria de que setembro ja foi coberto.
+function unirIntervalos(lista) {
+  const ord = lista.filter(x => x && x[0] && x[1]).map(([a, b]) => [a, b])
+    .sort((x, y) => x[0].localeCompare(y[0]));
+  const out = [];
+  ord.forEach(([a, b]) => {
+    const ult = out[out.length - 1];
+    // Junta tambem o que so encosta: um arquivo que termina em 21/09 e o
+    // seguinte comecando em 22/09 cobrem o periodo sem buraco entre eles.
+    const diaSeguinte = ult ? new Date(new Date(ult[1] + 'T00:00:00').getTime() + 864e5)
+      .toISOString().slice(0, 10) : null;
+    if (ult && a <= diaSeguinte) { if (b > ult[1]) ult[1] = b; }
+    else out.push([a, b]);
+  });
+  return out;
+}
+
 if (aplicar) {
+  const cobertura = { ...(base.cobertura || {}) };
+  cobertura.extrato_itau = unirIntervalos([...(cobertura.extrato_itau || []), ...janelasDosArquivos]);
+  base.cobertura = cobertura;
+  console.log(`   cobertura acumulada do extrato: ${cobertura.extrato_itau.map(([a, b]) => `${a} a ${b}`).join(' · ')}`);
   base.fluxo_mensal = { ...(base.fluxo_mensal || {}), transacoes: finais };
   fs.writeFileSync(ARQUIVO, JSON.stringify(base, null, 2), 'utf8');
   console.log(`\n✅ Gravado em ${ARQUIVO}\n`);

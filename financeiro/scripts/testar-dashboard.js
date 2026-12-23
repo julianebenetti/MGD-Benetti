@@ -3063,6 +3063,74 @@ function noEscopo(mv) {
      `antes: ${JSON.stringify(planoOriginal || null).slice(0, 80)} · depois: ${JSON.stringify(planoDepois).slice(0, 80)}`);
 
   // ---------------------------------------------------------------
+  // Extrato que cobre so parte do mes (23/12)
+  //
+  // A guarda antiga era so a contradicao "tem holerite e nao tem o credito do
+  // salario". Ela se apagou sozinha quando o credito de 25/08 foi recuperado de
+  // um extrato antigo, com 23 dias de agosto ainda faltando — e nesse estado a
+  // tela voltaria a dizer que ela nao pagou conta que o arquivo nunca teve como
+  // mostrar.
+  //
+  // A cobertura e INJETADA em memoria, nao lida do arquivo: amarrar o teste a
+  // agosto estar furado faria ele ficar vermelho no dia em que ela importasse
+  // o extrato que falta. E a quinta vez que esse defeito aparece na suite.
+  // Nada e gravado no servidor.
+  console.log('\n▸ Extrato que cobre só parte do mês');
+
+  const cob = await pagina.evaluate(() => {
+    const original = dadosGlobais.cobertura;
+    const MES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    // Um mes que ja terminou e que tem lancamento de extrato — o mecanismo so
+    // julga mes fechado, entao e nele que ele pode ser exercitado.
+    const hoje = new Date().toISOString().slice(0, 10);
+    const alvo = mesesDisponiveis().filter(m => {
+      const [mm, aa] = String(m).split('/');
+      const i = MES.indexOf(mm);
+      if (i < 0 || !aa) return false;
+      const ano = 2000 + Number(aa);
+      const fim = `${ano}-${String(i+1).padStart(2,'0')}-${new Date(ano, i+1, 0).getDate()}`;
+      return fim < hoje && transacoesSemFiltroDeAno()
+        .some(t => t.origem === 'extrato_itau' && t.mes_vencimento === m);
+    }).pop();
+    if (!alvo) { dadosGlobais.cobertura = original; return { alvo: null }; }
+    const [mm, aa] = alvo.split('/');
+    const i = MES.indexOf(mm), ano = 2000 + Number(aa);
+    const p2 = n => String(n).padStart(2, '0');
+    const ini = `${ano}-${p2(i+1)}-01`;
+    const fim = `${ano}-${p2(i+1)}-${p2(new Date(ano, i+1, 0).getDate())}`;
+    const meio = `${ano}-${p2(i+1)}-10`;
+
+    dadosGlobais.cobertura = { extrato_itau: [[meio, '2099-12-31']] };
+    const parcial = { incompleto: extratoIncompletoNoMes(alvo), motivo: motivoDoExtratoIncompleto(alvo) };
+
+    dadosGlobais.cobertura = { extrato_itau: [['2000-01-01', '2099-12-31']] };
+    const inteiro = extratoIncompletoNoMes(alvo);
+
+    dadosGlobais.cobertura = { extrato_itau: [['1990-01-01', '1990-12-31']] };
+    const fora = extratoIncompletoNoMes(alvo);
+
+    dadosGlobais.cobertura = original;
+    return { alvo, ini, fim, parcial, inteiro, fora, devolvida: JSON.stringify(dadosGlobais.cobertura) === JSON.stringify(original) };
+  });
+
+  ok('Existe mês fechado com extrato para o mecanismo ser exercitado',
+     !!cob.alvo, 'nenhum mês serve — a asserção abaixo passaria vazia');
+  if (cob.alvo) {
+    ok('Mês coberto só em parte pelo extrato é dado como incompleto',
+       cob.parcial.incompleto === true, `${cob.alvo}: ${JSON.stringify(cob.parcial)}`);
+    ok('E a tela diz que faltam dias, não que falta o crédito do salário',
+       /não cobre o mês inteiro/.test(cob.parcial.motivo || ''), String(cob.parcial.motivo));
+    ok('Mês coberto inteiro não é acusado de incompleto',
+       cob.inteiro === false, `${cob.alvo}: ${cob.inteiro}`);
+    // Nao saber e diferente de saber que falta. Os extratos de jan a jul
+    // entraram antes de a cobertura existir; acusa-los seria inventar defeito.
+    ok('Mês inteiramente fora da cobertura é desconhecido, não incompleto',
+       cob.fora === false, `${cob.alvo}: ${cob.fora}`);
+  }
+  ok('A suíte devolve a cobertura que estava na memória',
+     cob.devolvida !== false, 'a cobertura ficou com o valor injetado pelo teste');
+
+  // ---------------------------------------------------------------
   // O servidor recusa a gravacao que esvazia o arquivo (23/12)
   //
   // A tela grava `dadosGlobais` INTEIRO de volta. Com a aba aberta durante um

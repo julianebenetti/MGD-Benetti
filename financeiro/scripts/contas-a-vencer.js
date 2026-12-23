@@ -398,10 +398,35 @@ const extratoCobreAte = () => {
     .map(t => t.data).sort();
   return datas.length ? datas[datas.length - 1] : null;
 };
+// A contradicao "tem holerite e nao tem o credito do salario" nao basta
+// sozinha: ela se apaga no instante em que o credito e recuperado de um extrato
+// antigo, com o resto do mes ainda faltando (agosto/26). O segundo sinal e o
+// periodo que os arquivos declararam cobrir, gravado pelo importador. Mes
+// inteiramente fora da cobertura e desconhecido, nao incompleto.
+const buracoNaCoberturaDoMes = mes => {
+  const janelas = ((dados.cobertura || {}).extrato_itau) || [];
+  if (!janelas.length || !mes) return null;
+  const [m, a] = String(mes).split('/');
+  const i = MES_ORDEM.indexOf(m);
+  if (i < 0 || !a) return null;
+  const ano = 2000 + Number(a);
+  const dd = n => String(n).padStart(2, '0');
+  const ini = `${ano}-${dd(i + 1)}-01`;
+  const fim = `${ano}-${dd(i + 1)}-${dd(new Date(ano, i + 1, 0).getDate())}`;
+  if (fim >= HOJE) return null;
+  if (janelas.some(([x, y]) => x <= ini && y >= fim)) return null;
+  const tocam = janelas.filter(([x, y]) => y >= ini && x <= fim);
+  if (!tocam.length) return null;
+  const comeco = tocam.map(([x]) => (x < ini ? ini : x)).sort()[0];
+  const termino = tocam.map(([, y]) => (y > fim ? fim : y)).sort().pop();
+  return (comeco > ini || termino < fim) ? `${comeco} a ${termino}` : null;
+};
 const extratoIncompletoNoMes = mes => {
   const doMes = transacoes.filter(t => t.mes_vencimento === mes);
-  if (!doMes.some(t => t.origem === 'holerite_elektro' && t.natureza === 'receita')) return false;
-  return !doMes.some(t => t.origem === 'extrato_itau' && /Crédito do salário/i.test(t.descricao || ''));
+  const temHolerite = doMes.some(t => t.origem === 'holerite_elektro' && t.natureza === 'receita');
+  if (temHolerite && !doMes.some(t => t.origem === 'extrato_itau' && /Crédito do salário/i.test(t.descricao || '')))
+    return true;
+  return !!buracoNaCoberturaDoMes(mes);
 };
 
 // Os meses que a janela toca — ela pode atravessar a virada do mês.

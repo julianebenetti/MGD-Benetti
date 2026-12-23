@@ -61760,6 +61760,31 @@
         "carga_id": "extrato_nubank_pj"
       },
       {
+        "id": "ext_Ago26_0001",
+        "data": "2026-08-24",
+        "tipo": "saida",
+        "natureza": "despesa",
+        "descricao": "Oferta à igreja",
+        "descricao_original": "PIX TRANSF IGREJA 23/08",
+        "valor": 50,
+        "pessoa": "Família",
+        "ambito": "pessoal",
+        "categoria": "doacao",
+        "classificado_por": "regra_extrato",
+        "nota_classificacao": null,
+        "conta_origem": "Itaú ag. 0642 c/c 000806-4",
+        "conta_destino": "Terceiros",
+        "status": "confirmado",
+        "origem": "extrato_itau",
+        "mes_vencimento": "Ago/26",
+        "mes_referencia": "Ago/26",
+        "data_vencimento_fatura": "2026-08-24",
+        "eh_parcelada": false,
+        "parcela_numero": null,
+        "parcela_total": null,
+        "carga_id": "extrato_itau_2026"
+      },
+      {
         "id": "folha_Ago26_001",
         "data": "2026-08-25",
         "tipo": "entrada",
@@ -62192,7 +62217,82 @@
         "carga_id": "holerites_elektro_2026"
       },
       {
-        "id": "ext_Ago26_0001",
+        "id": "ext_Ago26_0002",
+        "data": "2026-08-25",
+        "tipo": "entrada",
+        "natureza": "transferencia",
+        "descricao": "Crédito do salário (já lançado pelo holerite)",
+        "descricao_original": "REMUNERACAO/SALARIO",
+        "valor": 2834.19,
+        "pessoa": "Juliane",
+        "ambito": "pessoal",
+        "categoria": "salario_ja_lancado",
+        "classificado_por": "regra_extrato",
+        "nota_classificacao": "O holerite lança o provento bruto e cada desconto. Contar o crédito de novo dobraria a renda.",
+        "conta_origem": "Itaú ag. 0642 c/c 000806-4",
+        "conta_destino": "Itaú (conta corrente)",
+        "status": "confirmado",
+        "origem": "extrato_itau",
+        "mes_vencimento": "Ago/26",
+        "mes_referencia": "Ago/26",
+        "data_vencimento_fatura": "2026-08-25",
+        "eh_parcelada": false,
+        "parcela_numero": null,
+        "parcela_total": null,
+        "carga_id": "extrato_itau_2026"
+      },
+      {
+        "id": "ext_Ago26_0003",
+        "data": "2026-08-25",
+        "tipo": "saida",
+        "natureza": "despesa",
+        "descricao": "Locker de guarda-móveis",
+        "descricao_original": "PIX TRANSF APE25/08",
+        "valor": 223,
+        "pessoa": "Família",
+        "ambito": "pessoal",
+        "categoria": "casa",
+        "classificado_por": "regra_extrato",
+        "nota_classificacao": null,
+        "conta_origem": "Itaú ag. 0642 c/c 000806-4",
+        "conta_destino": "Terceiros",
+        "status": "confirmado",
+        "origem": "extrato_itau",
+        "mes_vencimento": "Ago/26",
+        "mes_referencia": "Ago/26",
+        "data_vencimento_fatura": "2026-08-25",
+        "eh_parcelada": false,
+        "parcela_numero": null,
+        "parcela_total": null,
+        "carga_id": "extrato_itau_2026"
+      },
+      {
+        "id": "ext_Ago26_0004",
+        "data": "2026-08-25",
+        "tipo": "saida",
+        "natureza": "divida_parcelada",
+        "descricao": "Pagamento do empréstimo da mãe (Cenira)",
+        "descricao_original": "PIX TRANSF CENIRA 25/08",
+        "valor": 646,
+        "pessoa": "Juliane",
+        "ambito": "pessoal",
+        "categoria": "emprestimo_familiar",
+        "classificado_por": "regra_extrato",
+        "nota_classificacao": "Parcela de empréstimo: quita dívida com a mãe, não é consumo novo.",
+        "conta_origem": "Itaú ag. 0642 c/c 000806-4",
+        "conta_destino": "Terceiros",
+        "status": "confirmado",
+        "origem": "extrato_itau",
+        "mes_vencimento": "Ago/26",
+        "mes_referencia": "Ago/26",
+        "data_vencimento_fatura": "2026-08-25",
+        "eh_parcelada": false,
+        "parcela_numero": null,
+        "parcela_total": null,
+        "carga_id": "extrato_itau_2026"
+      },
+      {
+        "id": "ext_Ago26_0005",
         "data": "2026-08-26",
         "tipo": "saida",
         "natureza": "despesa",
@@ -62217,7 +62317,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Ago26_0002",
+        "id": "ext_Ago26_0006",
         "data": "2026-08-26",
         "tipo": "saida",
         "natureza": "despesa",
@@ -62242,7 +62342,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Ago26_0003",
+        "id": "ext_Ago26_0007",
         "data": "2026-08-27",
         "tipo": "saida",
         "natureza": "despesa",
@@ -62267,7 +62367,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Ago26_0004",
+        "id": "ext_Ago26_0008",
         "data": "2026-08-28",
         "tipo": "saida",
         "natureza": "despesa",
@@ -62292,7 +62392,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Ago26_0005",
+        "id": "ext_Ago26_0009",
         "data": "2026-08-28",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -62317,7 +62417,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Ago26_0006",
+        "id": "ext_Ago26_0010",
         "data": "2026-08-28",
         "tipo": "entrada",
         "natureza": "transferencia",
@@ -62342,7 +62442,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Ago26_0007",
+        "id": "ext_Ago26_0011",
         "data": "2026-08-28",
         "tipo": "entrada",
         "natureza": "receita",
@@ -62367,7 +62467,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Ago26_0008",
+        "id": "ext_Ago26_0012",
         "data": "2026-08-31",
         "tipo": "saida",
         "natureza": "despesa",
@@ -66466,7 +66566,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Set26_0001",
+        "id": "ext_Set26_0013",
         "data": "2026-09-01",
         "tipo": "entrada",
         "natureza": "receita",
@@ -66491,7 +66591,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0002",
+        "id": "ext_Set26_0014",
         "data": "2026-09-01",
         "tipo": "saida",
         "natureza": "divida_parcelada",
@@ -66542,7 +66642,7 @@
         "carga_id": "extrato_bradesco_cc_2026"
       },
       {
-        "id": "ext_Set26_0003",
+        "id": "ext_Set26_0015",
         "data": "2026-09-02",
         "tipo": "entrada",
         "natureza": "receita",
@@ -66567,7 +66667,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0004",
+        "id": "ext_Set26_0016",
         "data": "2026-09-02",
         "tipo": "saida",
         "natureza": "despesa",
@@ -66592,7 +66692,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0005",
+        "id": "ext_Set26_0017",
         "data": "2026-09-03",
         "tipo": "entrada",
         "natureza": "receita",
@@ -66753,7 +66853,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Set26_0006",
+        "id": "ext_Set26_0018",
         "data": "2026-09-04",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -66778,7 +66878,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0007",
+        "id": "ext_Set26_0019",
         "data": "2026-09-04",
         "tipo": "entrada",
         "natureza": "receita",
@@ -66861,7 +66961,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Set26_0008",
+        "id": "ext_Set26_0020",
         "data": "2026-09-08",
         "tipo": "entrada",
         "natureza": "receita",
@@ -66886,7 +66986,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0009",
+        "id": "ext_Set26_0021",
         "data": "2026-09-08",
         "tipo": "saida",
         "natureza": "despesa",
@@ -66911,7 +67011,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0010",
+        "id": "ext_Set26_0022",
         "data": "2026-09-09",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -66936,7 +67036,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0011",
+        "id": "ext_Set26_0023",
         "data": "2026-09-09",
         "tipo": "saida",
         "natureza": "despesa",
@@ -66961,7 +67061,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0012",
+        "id": "ext_Set26_0024",
         "data": "2026-09-09",
         "tipo": "entrada",
         "natureza": "receita",
@@ -66986,7 +67086,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0013",
+        "id": "ext_Set26_0025",
         "data": "2026-09-10",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67036,7 +67136,7 @@
         "carga_id": "extrato_bradesco_cc_2026"
       },
       {
-        "id": "ext_Set26_0014",
+        "id": "ext_Set26_0026",
         "data": "2026-09-14",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -67061,7 +67161,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0015",
+        "id": "ext_Set26_0027",
         "data": "2026-09-14",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67086,7 +67186,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0016",
+        "id": "ext_Set26_0028",
         "data": "2026-09-14",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67111,7 +67211,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0017",
+        "id": "ext_Set26_0029",
         "data": "2026-09-14",
         "tipo": "entrada",
         "natureza": "receita",
@@ -67136,7 +67236,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0018",
+        "id": "ext_Set26_0030",
         "data": "2026-09-14",
         "tipo": "entrada",
         "natureza": "receita",
@@ -67161,7 +67261,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0019",
+        "id": "ext_Set26_0031",
         "data": "2026-09-14",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67236,7 +67336,7 @@
         "carga_id": "extrato_bradesco_cc_2026"
       },
       {
-        "id": "ext_Set26_0020",
+        "id": "ext_Set26_0032",
         "data": "2026-09-15",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -67261,7 +67361,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0021",
+        "id": "ext_Set26_0033",
         "data": "2026-09-15",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67286,7 +67386,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0022",
+        "id": "ext_Set26_0034",
         "data": "2026-09-15",
         "tipo": "entrada",
         "natureza": "receita",
@@ -67311,7 +67411,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0023",
+        "id": "ext_Set26_0035",
         "data": "2026-09-15",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -67336,7 +67436,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0024",
+        "id": "ext_Set26_0036",
         "data": "2026-09-15",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67361,7 +67461,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0025",
+        "id": "ext_Set26_0037",
         "data": "2026-09-16",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67428,7 +67528,7 @@
         "carga_id": "extrato_nubank_pj"
       },
       {
-        "id": "ext_Set26_0026",
+        "id": "ext_Set26_0038",
         "data": "2026-09-18",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67453,7 +67553,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0027",
+        "id": "ext_Set26_0039",
         "data": "2026-09-18",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -67478,7 +67578,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0028",
+        "id": "ext_Set26_0040",
         "data": "2026-09-18",
         "tipo": "entrada",
         "natureza": "receita",
@@ -67644,7 +67744,7 @@
         "carga_id": "extrato_nubank_pj"
       },
       {
-        "id": "ext_Set26_0029",
+        "id": "ext_Set26_0041",
         "data": "2026-09-21",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67669,7 +67769,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0030",
+        "id": "ext_Set26_0042",
         "data": "2026-09-21",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67694,7 +67794,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0031",
+        "id": "ext_Set26_0043",
         "data": "2026-09-22",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67719,7 +67819,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0032",
+        "id": "ext_Set26_0044",
         "data": "2026-09-23",
         "tipo": "entrada",
         "natureza": "receita",
@@ -67744,7 +67844,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0033",
+        "id": "ext_Set26_0045",
         "data": "2026-09-23",
         "tipo": "saida",
         "natureza": "despesa",
@@ -67769,7 +67869,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0034",
+        "id": "ext_Set26_0046",
         "data": "2026-09-23",
         "tipo": "saida",
         "natureza": "despesa",
@@ -68172,7 +68272,7 @@
         "carga_id": "holerites_elektro_2026"
       },
       {
-        "id": "ext_Set26_0035",
+        "id": "ext_Set26_0047",
         "data": "2026-09-25",
         "tipo": "entrada",
         "natureza": "transferencia",
@@ -68197,7 +68297,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0036",
+        "id": "ext_Set26_0048",
         "data": "2026-09-25",
         "tipo": "saida",
         "natureza": "despesa",
@@ -68222,7 +68322,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0037",
+        "id": "ext_Set26_0049",
         "data": "2026-09-25",
         "tipo": "saida",
         "natureza": "divida_parcelada",
@@ -68247,7 +68347,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0038",
+        "id": "ext_Set26_0050",
         "data": "2026-09-28",
         "tipo": "saida",
         "natureza": "despesa",
@@ -68272,7 +68372,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0039",
+        "id": "ext_Set26_0051",
         "data": "2026-09-28",
         "tipo": "saida",
         "natureza": "despesa",
@@ -68297,7 +68397,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0040",
+        "id": "ext_Set26_0052",
         "data": "2026-09-28",
         "tipo": "saida",
         "natureza": "despesa",
@@ -68322,7 +68422,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0041",
+        "id": "ext_Set26_0053",
         "data": "2026-09-28",
         "tipo": "saida",
         "natureza": "despesa",
@@ -68347,7 +68447,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0042",
+        "id": "ext_Set26_0054",
         "data": "2026-09-28",
         "tipo": "entrada",
         "natureza": "receita",
@@ -68372,7 +68472,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0043",
+        "id": "ext_Set26_0055",
         "data": "2026-09-29",
         "tipo": "entrada",
         "natureza": "receita",
@@ -68397,7 +68497,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Set26_0044",
+        "id": "ext_Set26_0056",
         "data": "2026-09-29",
         "tipo": "entrada",
         "natureza": "emprestimo",
@@ -73838,7 +73938,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Out26_0045",
+        "id": "ext_Out26_0057",
         "data": "2026-10-01",
         "tipo": "saida",
         "natureza": "divida_parcelada",
@@ -73864,7 +73964,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0046",
+        "id": "ext_Out26_0058",
         "data": "2026-10-01",
         "tipo": "entrada",
         "natureza": "receita",
@@ -73889,7 +73989,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0047",
+        "id": "ext_Out26_0059",
         "data": "2026-10-02",
         "tipo": "saida",
         "natureza": "despesa",
@@ -73914,7 +74014,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0048",
+        "id": "ext_Out26_0060",
         "data": "2026-10-05",
         "tipo": "saida",
         "natureza": "despesa",
@@ -73939,7 +74039,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0049",
+        "id": "ext_Out26_0061",
         "data": "2026-10-05",
         "tipo": "entrada",
         "natureza": "receita",
@@ -73964,7 +74064,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0050",
+        "id": "ext_Out26_0062",
         "data": "2026-10-05",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74055,7 +74155,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Out26_0051",
+        "id": "ext_Out26_0063",
         "data": "2026-10-07",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -74080,7 +74180,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0052",
+        "id": "ext_Out26_0064",
         "data": "2026-10-07",
         "tipo": "entrada",
         "natureza": "receita",
@@ -74138,7 +74238,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Out26_0053",
+        "id": "ext_Out26_0065",
         "data": "2026-10-09",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74497,7 +74597,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Out26_0054",
+        "id": "ext_Out26_0066",
         "data": "2026-10-13",
         "tipo": "entrada",
         "natureza": "transferencia",
@@ -74522,7 +74622,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0055",
+        "id": "ext_Out26_0067",
         "data": "2026-10-13",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74547,7 +74647,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0056",
+        "id": "ext_Out26_0068",
         "data": "2026-10-13",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74572,7 +74672,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0057",
+        "id": "ext_Out26_0069",
         "data": "2026-10-13",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74597,7 +74697,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0058",
+        "id": "ext_Out26_0070",
         "data": "2026-10-13",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74622,7 +74722,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0059",
+        "id": "ext_Out26_0071",
         "data": "2026-10-13",
         "tipo": "entrada",
         "natureza": "transferencia",
@@ -74647,7 +74747,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0060",
+        "id": "ext_Out26_0072",
         "data": "2026-10-15",
         "tipo": "entrada",
         "natureza": "receita",
@@ -74672,7 +74772,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0061",
+        "id": "ext_Out26_0073",
         "data": "2026-10-15",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74697,7 +74797,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0062",
+        "id": "ext_Out26_0074",
         "data": "2026-10-15",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -74722,7 +74822,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0063",
+        "id": "ext_Out26_0075",
         "data": "2026-10-15",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74747,7 +74847,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0064",
+        "id": "ext_Out26_0076",
         "data": "2026-10-15",
         "tipo": "entrada",
         "natureza": "receita",
@@ -74772,7 +74872,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0065",
+        "id": "ext_Out26_0077",
         "data": "2026-10-15",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74797,7 +74897,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0066",
+        "id": "ext_Out26_0078",
         "data": "2026-10-16",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74822,7 +74922,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0067",
+        "id": "ext_Out26_0079",
         "data": "2026-10-16",
         "tipo": "entrada",
         "natureza": "receita",
@@ -74847,7 +74947,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0068",
+        "id": "ext_Out26_0080",
         "data": "2026-10-16",
         "tipo": "saida",
         "natureza": "despesa",
@@ -74971,7 +75071,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Out26_0069",
+        "id": "ext_Out26_0081",
         "data": "2026-10-19",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -74996,7 +75096,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0070",
+        "id": "ext_Out26_0082",
         "data": "2026-10-19",
         "tipo": "saida",
         "natureza": "despesa",
@@ -75021,7 +75121,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0071",
+        "id": "ext_Out26_0083",
         "data": "2026-10-19",
         "tipo": "saida",
         "natureza": "despesa",
@@ -75046,7 +75146,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0072",
+        "id": "ext_Out26_0084",
         "data": "2026-10-19",
         "tipo": "entrada",
         "natureza": "receita",
@@ -75071,7 +75171,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0073",
+        "id": "ext_Out26_0085",
         "data": "2026-10-19",
         "tipo": "entrada",
         "natureza": "receita",
@@ -75096,7 +75196,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0074",
+        "id": "ext_Out26_0086",
         "data": "2026-10-20",
         "tipo": "saida",
         "natureza": "despesa",
@@ -75121,7 +75221,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0075",
+        "id": "ext_Out26_0087",
         "data": "2026-10-20",
         "tipo": "saida",
         "natureza": "despesa",
@@ -75146,7 +75246,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0076",
+        "id": "ext_Out26_0088",
         "data": "2026-10-22",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -75171,7 +75271,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0077",
+        "id": "ext_Out26_0089",
         "data": "2026-10-22",
         "tipo": "entrada",
         "natureza": "transferencia",
@@ -75196,7 +75296,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0078",
+        "id": "ext_Out26_0090",
         "data": "2026-10-22",
         "tipo": "entrada",
         "natureza": "receita",
@@ -75221,7 +75321,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0079",
+        "id": "ext_Out26_0091",
         "data": "2026-10-22",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -75246,7 +75346,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0080",
+        "id": "ext_Out26_0092",
         "data": "2026-10-23",
         "tipo": "entrada",
         "natureza": "receita",
@@ -75271,7 +75371,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0081",
+        "id": "ext_Out26_0093",
         "data": "2026-10-26",
         "tipo": "saida",
         "natureza": "divida_parcelada",
@@ -75296,7 +75396,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0082",
+        "id": "ext_Out26_0094",
         "data": "2026-10-26",
         "tipo": "saida",
         "natureza": "despesa",
@@ -75321,7 +75421,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0083",
+        "id": "ext_Out26_0095",
         "data": "2026-10-26",
         "tipo": "entrada",
         "natureza": "receita",
@@ -75346,7 +75446,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0084",
+        "id": "ext_Out26_0096",
         "data": "2026-10-26",
         "tipo": "saida",
         "natureza": "despesa",
@@ -75371,7 +75471,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0085",
+        "id": "ext_Out26_0097",
         "data": "2026-10-28",
         "tipo": "saida",
         "natureza": "despesa",
@@ -75396,7 +75496,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0086",
+        "id": "ext_Out26_0098",
         "data": "2026-10-28",
         "tipo": "entrada",
         "natureza": "receita",
@@ -75421,7 +75521,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Out26_0087",
+        "id": "ext_Out26_0099",
         "data": "2026-10-29",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77241,7 +77341,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Nov26_0088",
+        "id": "ext_Nov26_0100",
         "data": "2026-11-03",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77266,7 +77366,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0089",
+        "id": "ext_Nov26_0101",
         "data": "2026-11-03",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77291,7 +77391,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0090",
+        "id": "ext_Nov26_0102",
         "data": "2026-11-03",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77316,7 +77416,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0091",
+        "id": "ext_Nov26_0103",
         "data": "2026-11-03",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77341,7 +77441,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0092",
+        "id": "ext_Nov26_0104",
         "data": "2026-11-03",
         "tipo": "saida",
         "natureza": "divida_parcelada",
@@ -77367,7 +77467,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0093",
+        "id": "ext_Nov26_0105",
         "data": "2026-11-03",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -77392,7 +77492,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0094",
+        "id": "ext_Nov26_0106",
         "data": "2026-11-04",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77417,7 +77517,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0095",
+        "id": "ext_Nov26_0107",
         "data": "2026-11-05",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77442,7 +77542,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0096",
+        "id": "ext_Nov26_0108",
         "data": "2026-11-05",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77467,7 +77567,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0097",
+        "id": "ext_Nov26_0109",
         "data": "2026-11-05",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77492,7 +77592,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0098",
+        "id": "ext_Nov26_0110",
         "data": "2026-11-05",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77550,7 +77650,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Nov26_0099",
+        "id": "ext_Nov26_0111",
         "data": "2026-11-09",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77575,7 +77675,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0100",
+        "id": "ext_Nov26_0112",
         "data": "2026-11-09",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77600,7 +77700,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0101",
+        "id": "ext_Nov26_0113",
         "data": "2026-11-10",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77625,7 +77725,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0102",
+        "id": "ext_Nov26_0114",
         "data": "2026-11-10",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77650,7 +77750,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0103",
+        "id": "ext_Nov26_0115",
         "data": "2026-11-12",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77675,7 +77775,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0104",
+        "id": "ext_Nov26_0116",
         "data": "2026-11-13",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77700,7 +77800,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0105",
+        "id": "ext_Nov26_0117",
         "data": "2026-11-13",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77725,7 +77825,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0106",
+        "id": "ext_Nov26_0118",
         "data": "2026-11-16",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77750,7 +77850,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0107",
+        "id": "ext_Nov26_0119",
         "data": "2026-11-16",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77775,7 +77875,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0108",
+        "id": "ext_Nov26_0120",
         "data": "2026-11-16",
         "tipo": "entrada",
         "natureza": "estorno",
@@ -77800,7 +77900,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0109",
+        "id": "ext_Nov26_0121",
         "data": "2026-11-17",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77825,7 +77925,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0110",
+        "id": "ext_Nov26_0122",
         "data": "2026-11-17",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77850,7 +77950,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0111",
+        "id": "ext_Nov26_0123",
         "data": "2026-11-17",
         "tipo": "saida",
         "natureza": "despesa",
@@ -77974,7 +78074,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Nov26_0112",
+        "id": "ext_Nov26_0124",
         "data": "2026-11-19",
         "tipo": "entrada",
         "natureza": "receita",
@@ -77999,7 +78099,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0113",
+        "id": "ext_Nov26_0125",
         "data": "2026-11-23",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -78024,7 +78124,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0114",
+        "id": "ext_Nov26_0126",
         "data": "2026-11-23",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78049,7 +78149,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0115",
+        "id": "ext_Nov26_0127",
         "data": "2026-11-23",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78074,7 +78174,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0116",
+        "id": "ext_Nov26_0128",
         "data": "2026-11-23",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78099,7 +78199,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0117",
+        "id": "ext_Nov26_0129",
         "data": "2026-11-25",
         "tipo": "entrada",
         "natureza": "receita",
@@ -78124,7 +78224,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0118",
+        "id": "ext_Nov26_0130",
         "data": "2026-11-25",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78149,7 +78249,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0119",
+        "id": "ext_Nov26_0131",
         "data": "2026-11-25",
         "tipo": "saida",
         "natureza": "divida_parcelada",
@@ -78174,7 +78274,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0120",
+        "id": "ext_Nov26_0132",
         "data": "2026-11-26",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78199,7 +78299,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0121",
+        "id": "ext_Nov26_0133",
         "data": "2026-11-26",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78224,7 +78324,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0122",
+        "id": "ext_Nov26_0134",
         "data": "2026-11-30",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78249,7 +78349,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0123",
+        "id": "ext_Nov26_0135",
         "data": "2026-11-30",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78274,7 +78374,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0124",
+        "id": "ext_Nov26_0136",
         "data": "2026-11-30",
         "tipo": "saida",
         "natureza": "despesa",
@@ -78299,7 +78399,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Nov26_0125",
+        "id": "ext_Nov26_0137",
         "data": "2026-11-30",
         "tipo": "entrada",
         "natureza": "receita",
@@ -80009,7 +80109,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Dez26_0126",
+        "id": "ext_Dez26_0138",
         "data": "2026-12-01",
         "tipo": "saida",
         "natureza": "divida_parcelada",
@@ -80035,7 +80135,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0127",
+        "id": "ext_Dez26_0139",
         "data": "2026-12-01",
         "tipo": "entrada",
         "natureza": "receita",
@@ -80060,7 +80160,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0128",
+        "id": "ext_Dez26_0140",
         "data": "2026-12-02",
         "tipo": "entrada",
         "natureza": "receita",
@@ -80085,7 +80185,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0129",
+        "id": "ext_Dez26_0141",
         "data": "2026-12-02",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80110,7 +80210,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0130",
+        "id": "ext_Dez26_0142",
         "data": "2026-12-03",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80135,7 +80235,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0131",
+        "id": "ext_Dez26_0143",
         "data": "2026-12-04",
         "tipo": "entrada",
         "natureza": "receita",
@@ -80160,7 +80260,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0132",
+        "id": "ext_Dez26_0144",
         "data": "2026-12-04",
         "tipo": "saida",
         "natureza": "transferencia",
@@ -80185,7 +80285,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0133",
+        "id": "ext_Dez26_0145",
         "data": "2026-12-04",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80210,7 +80310,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0134",
+        "id": "ext_Dez26_0146",
         "data": "2026-12-07",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80235,7 +80335,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0135",
+        "id": "ext_Dez26_0147",
         "data": "2026-12-07",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80260,7 +80360,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0136",
+        "id": "ext_Dez26_0148",
         "data": "2026-12-07",
         "tipo": "entrada",
         "natureza": "receita",
@@ -80285,7 +80385,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0137",
+        "id": "ext_Dez26_0149",
         "data": "2026-12-07",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80343,7 +80443,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Dez26_0138",
+        "id": "ext_Dez26_0150",
         "data": "2026-12-09",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80368,7 +80468,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0139",
+        "id": "ext_Dez26_0151",
         "data": "2026-12-09",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80393,7 +80493,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0140",
+        "id": "ext_Dez26_0152",
         "data": "2026-12-09",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80418,7 +80518,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0141",
+        "id": "ext_Dez26_0153",
         "data": "2026-12-09",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80443,7 +80543,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0142",
+        "id": "ext_Dez26_0154",
         "data": "2026-12-10",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80468,7 +80568,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0143",
+        "id": "ext_Dez26_0155",
         "data": "2026-12-11",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80493,7 +80593,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0144",
+        "id": "ext_Dez26_0156",
         "data": "2026-12-11",
         "tipo": "entrada",
         "natureza": "receita",
@@ -80518,7 +80618,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0145",
+        "id": "ext_Dez26_0157",
         "data": "2026-12-14",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80543,7 +80643,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0146",
+        "id": "ext_Dez26_0158",
         "data": "2026-12-15",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80568,7 +80668,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0147",
+        "id": "ext_Dez26_0159",
         "data": "2026-12-17",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80692,7 +80792,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Dez26_0148",
+        "id": "ext_Dez26_0160",
         "data": "2026-12-21",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80717,7 +80817,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0149",
+        "id": "ext_Dez26_0161",
         "data": "2026-12-21",
         "tipo": "entrada",
         "natureza": "receita",
@@ -80742,7 +80842,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0150",
+        "id": "ext_Dez26_0162",
         "data": "2026-12-21",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80767,7 +80867,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0151",
+        "id": "ext_Dez26_0163",
         "data": "2026-12-21",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80792,7 +80892,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0152",
+        "id": "ext_Dez26_0164",
         "data": "2026-12-21",
         "tipo": "entrada",
         "natureza": "transferencia",
@@ -80817,7 +80917,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0153",
+        "id": "ext_Dez26_0165",
         "data": "2026-12-21",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80842,7 +80942,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0154",
+        "id": "ext_Dez26_0166",
         "data": "2026-12-21",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80867,7 +80967,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0155",
+        "id": "ext_Dez26_0167",
         "data": "2026-12-23",
         "tipo": "entrada",
         "natureza": "receita",
@@ -80892,7 +80992,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0156",
+        "id": "ext_Dez26_0168",
         "data": "2026-12-25",
         "tipo": "saida",
         "natureza": "divida_parcelada",
@@ -80917,7 +81017,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0157",
+        "id": "ext_Dez26_0169",
         "data": "2026-12-28",
         "tipo": "saida",
         "natureza": "despesa",
@@ -80942,7 +81042,7 @@
         "carga_id": "extrato_itau_2026"
       },
       {
-        "id": "ext_Dez26_0158",
+        "id": "ext_Dez26_0170",
         "data": "2026-12-28",
         "tipo": "saida",
         "natureza": "despesa",
@@ -81671,7 +81771,7 @@
         "ambito": "pessoal"
       },
       {
-        "id": "ext_Jan27_0159",
+        "id": "ext_Jan27_0171",
         "data": "2027-01-05",
         "tipo": "saida",
         "natureza": "despesa",
@@ -82903,6 +83003,14 @@
       "pago_fonte": "rótulo da fatura (não há fatura seguinte para conferir)"
     }
   ],
+  "cobertura": {
+    "extrato_itau": [
+      [
+        "2026-08-22",
+        "2027-01-05"
+      ]
+    ]
+  },
   "plano_do_mes": {
     "Set/26": {
       "orcamento": 3600,
