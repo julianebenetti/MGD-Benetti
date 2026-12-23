@@ -132,7 +132,10 @@ não é dado gravado em lugar nenhum do sistema.
 - 7 abas: Painel, Lançamentos, Para Onde Vai, Cartão & Faturas, Dívidas &
   Patrimônio, Fluxo de Caixa, Imposto de Renda. Importar / Configurações /
   Editor ficam no menu **⚡ Ferramentas**.
-- Escopo: **somente 2026** (`ANO_DASHBOARD` em `public/index.html`).
+- Escopo: **um ano por vez, escolhido no seletor de ano** do topo (`anoDashboard`
+  em `public/index.html`, estado e não constante desde 23/12). Hoje existem 2026 e
+  2027; os anos saem do próprio dado, então 2028 aparece sozinho quando chegar.
+  O IRPF só calcula o ano-calendário que `regras-irpf.json` declara cobrir.
 - O mês usado em tudo é `mes_vencimento` (regime de caixa) — quando o dinheiro
   sai da conta, não quando a compra foi feita.
 
