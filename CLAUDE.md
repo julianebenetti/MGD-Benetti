@@ -2471,6 +2471,84 @@ salário compensar.
 
 `conciliar.js` íntegro, suíte em **475 testes**.
 
+### O formato mais usado era o único sem conferência de saldo (23/12)
+A Juliane mandou os **extratos mensais fechados** de set, out e nov em PDF e,
+em seguida, o **extrato diário em XLS de 23/12**. O XLS resolveu sozinho: ele
+cobre **01/09/2026 a 05/01/2027** — quatro meses num arquivo, no formato nativo
+que o importador já lia. Os três PDFs mensais ficam versionados como segunda
+fonte; **construir um leitor para eles seria trabalho para obter um dado que o
+XLS já dá melhor.**
+
+**E foi o XLS que expôs o buraco: `conferirSaldos` nunca rodava nele.**
+`lerExtratoXls` devolvia `saldos: null` e o dado estava no arquivo o tempo todo
+— 59 linhas de `SALDO TOTAL DISPONÍVEL DIA` na quinta coluna, lidas e jogadas
+fora. Ou seja: o formato que ela mais usa era o único **sem** a guarda que
+recusa gravar leitura errada, a mesma que já achou um estorno de R$ 1.300,00
+sumindo no PDF. Verificado dos dois lados: com um valor corrompido de propósito
+a conferência acusa 4 intervalos e nomeia o dia; sem coletar os saldos, nada é
+conferido.
+
+**No primeiro uso ela acusou R$ 1.889,14 em 21/12 — e a culpa era da regra, não
+do dado.** `conferirSaldos` tratava o último saldo como o "saldo em conta" do
+topo do PDF, que **já abate o que está agendado**. No XLS isso não vale: lá o
+último saldo é um `SALDO TOTAL DISPONÍVEL DIA` como qualquer outro, do último
+dia que movimentou, e ele não sabe nada do que vem depois. A soma varria o
+salário de 23/12 e os quatro Pix agendados para dentro de um saldo que fecha
+antes deles. A conta do dia bate ao centavo (−410,03 + 318,05 = −91,98).
+`saldoFinalIncluiAgendado` separa os dois; os três PDFs já versionados
+continuam fechando.
+
+**158 lançamentos importados**, set a dez, com os **58 intervalos de saldo
+fechando**.
+
+**Três regras que a truncagem derrubava, e uma natureza errada:**
+
+- **`TOKIO MARIN`** — o extrato corta o "E" final de `TOKIO MARINE` e o seguro
+  do carro (R$ 285,97) caía em `nao_classificado`. Sexta vez que essa mesma
+  truncagem aparece.
+- **`PAG BOLETO SEM PARAR`** — existia só a forma Pix da regra.
+- **`EST SANASA`** — o estorno da conta de água (R$ 141,85, debitada e
+  devolvida em 16/11) não tinha regra nenhuma.
+- **E o estorno entrou POSITIVO.** A suíte acusou na hora: *"estorno positivo só
+  existe para cancelar crédito de parcelamento"*. Estava certa — os outros 85
+  estornos da base são negativos, que é o que faz a devolução **abater** o gasto
+  em vez de somar. O importador do extrato gravava `Math.abs()` sem exceção;
+  agora trata `estorno` como o importador do holerite já tratava.
+
+**Lançamento fora de 2026 agora é recusado e DITO.** O extrato traz um Pix
+agendado para 05/01/2027 (Claro, R$ 157,80). Gravado, ele cria um mês `Jan/27`
+que nenhuma tela mostra — invisível, mas somando por fora: foi exatamente o que
+fez o seletor de âmbito divergir da tela em R$ 157,80. Fica de fora com aviso,
+e volta quando a dashboard abrir 2027.
+
+**Quatro testes ficaram vermelhos sem nada estar quebrado, e três eram a mesma
+armadilha de sempre** — a âncora em dado vivo, que este arquivo já documenta
+três vezes:
+
+1. *"Meses além das faturas importadas contêm só parcelas futuras"* — a premissa
+   valia enquanto o extrato nunca passava das faturas. Agora passa: Dez/26 tem
+   22 lançamentos de conta legítimos. Passou a olhar só o lançamento **de
+   cartão**, que é onde a ausência da fatura seria defeito de verdade.
+2. *"Cenira vem marcada como compromisso fixo"* (×2) — o Pix de dezembro virou
+   lançamento real e ela saiu da projeção de **Out/26**, que o teste fixava.
+   Agora procura o mês em que a conta está projetada.
+3. *"Boleto de cartão bate com a fatura correspondente"* — **este não era teste
+   preso a dado vivo, era achado real.** O teste aceitava qualquer fatura
+   daquele mês, e comparou o boleto do Amazon de 23/11 (**R$ 337,34**) com a
+   fatura do Azul (R$ 8.302,80), a única de novembro na base. A fatura tem de
+   ser a do mesmo cartão — e a do **0013 de novembro nunca foi importada**.
+
+Suíte em **538 testes**, `conciliar.js` íntegro.
+
+**O que ficou em aberto:**
+
+1. **Faturas de novembro e dezembro de todos os cartões.** O boleto de 23/11
+   prova que a do 0013 existe e saltou de R$ 193,08 para **R$ 337,34**.
+2. **Holerites de out, nov e dez** — 5 créditos de salário contam como receita
+   sem o detalhe dos descontos (R$ 12.468,53).
+3. **33 lançamentos sem regra, R$ 5.819,43**, entre eles o `PIX TRANSF COLEGIO`
+   de R$ 2.637,00 e o `CRED CONSIGNAD` de −R$ 253,61 que volta no dia seguinte.
+
 ### A fatura que não traz dado novo, e o leitor dizendo por que recusou (25/10)
 Logo depois, a Juliane mandou mais uma: a fatura do **3794 de 01/10**, que já
 estava gravada desde 21/09. Arquivo diferente dos dois anteriores (md5 próprio),

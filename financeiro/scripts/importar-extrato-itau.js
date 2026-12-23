@@ -197,6 +197,16 @@ const REGRAS = [
   // --- contas de casa em débito automático ---
   { padrao: /^DA CPFL/i,   natureza: 'despesa', categoria: 'utilidades', pessoa: 'Família', descricao: 'CPFL — energia elétrica' },
   { padrao: /^DA SANASA/i, natureza: 'despesa', categoria: 'utilidades', pessoa: 'Família', descricao: 'Sanasa — água' },
+  {
+    // `EST SANASA` e o ESTORNO da conta de agua -- a conta foi debitada e
+    // devolvida no mesmo dia (16/11/26, R$ 141,85). Como `estorno`, ela abate
+    // o gasto onde ele foi contado, que e o que a base ja faz com devolucao;
+    // como receita inflaria a renda, e sem regra nenhuma ficava invisivel.
+    // Presa na ENTRADA: dinheiro SAINDO para a Sanasa e a conta, nao o estorno.
+    padrao: /^EST SANASA/i, entrada: true,
+    natureza: 'estorno', categoria: 'utilidades', pessoa: 'Família',
+    descricao: 'Estorno da conta de água (Sanasa)',
+  },
   { padrao: /^DA CLARO/i,  natureza: 'despesa', categoria: 'utilidades', pessoa: 'Família', descricao: 'Claro — telefone e internet' },
   { padrao: /^DA PM CAMP/i, natureza: 'despesa', categoria: 'imposto_municipal', pessoa: 'Família', descricao: 'Prefeitura de Campinas' },
 
@@ -367,7 +377,7 @@ const REGRAS = [
   },
   // Lote de reclassificação do "não classificado" do extrato (Juliane, 29/08).
   {
-    padrao: /PIX QRS SEM PARAR/i,
+    padrao: /(PIX QRS|PAG BOLETO) SEM PARAR/i,
     natureza: 'despesa', categoria: 'transporte', pessoa: 'Família',
     descricao: 'Sem Parar — pedágio',
   },
@@ -414,7 +424,10 @@ const REGRAS = [
   // para a fatura. Quando o seguro e pago por boleto no extrato, a regra precisa
   // existir aqui tambem.
   {
-    padrao: /(PAG BOLETO )?TOKIO MARINE/i,
+    // O extrato corta a descricao e entrega `PIX QRS TOKIO MARIN`, sem o "E"
+    // final -- a mesma truncagem que ja derrubou outras regras. Casar ate o
+    // "MARIN" cobre as tres formas (boleto, Pix e o nome inteiro).
+    padrao: /TOKIO MARIN/i,
     natureza: 'despesa', categoria: 'seguro', pessoa: 'Família',
     descricao: 'Seguro do carro (Tokio Marine)',
     nota: 'Mesma regra que já valia para a fatura do cartão (Juliane, 23/08).',
@@ -599,10 +612,18 @@ function conferirSaldos(e) {
   const falhas = [];
   for (let i = 1; i < ordem.length; i++) {
     const de = ordem[i - 1], ate = ordem[i];
-    // O ultimo saldo do extrato e o "saldo em conta" do topo: o Itau ja abate
-    // nele o que esta agendado para depois da data. Fechar esse intervalo so
-    // com o que ja liquidou acusaria uma diferenca do tamanho dos agendamentos.
-    const ultimo = i === ordem.length - 1;
+    // O ultimo saldo do PDF e o "saldo em conta" do topo: o Itau ja abate nele
+    // o que esta agendado para depois da data. Fechar esse intervalo so com o
+    // que ja liquidou acusaria uma diferenca do tamanho dos agendamentos.
+    //
+    // No XLS isso NAO vale, e a diferenca importa: la o ultimo saldo e um
+    // "SALDO TOTAL DISPONIVEL DIA" como qualquer outro, do ultimo dia que
+    // movimentou -- ele nao sabe nada do que vem depois. Tratar os dois igual
+    // acusou R$ 1.889,14 de diferenca em 21/12/2026 num arquivo perfeito: a
+    // soma varria o salario de 23/12 e os quatro Pix agendados para dentro de
+    // um saldo que fecha antes deles. A conta do dia bate ao centavo
+    // (-410,03 + 318,05 = -91,98), e era a regra que estava errada, nao o dado.
+    const ultimo = i === ordem.length - 1 && e.saldoFinalIncluiAgendado !== false;
     const mov = e.itens
       .filter(t => t.data > de.data && (ultimo || t.data <= ate.data))
       .reduce((s, t) => s + t.valor, 0);
@@ -637,8 +658,21 @@ function lerExtratoXls(caminho) {
     // mas se escapar viraria despesa gigante.
     .filter(x => x.valor !== 0 && !/^SALDO/i.test(x.descricao));
 
+  // O XLS traz o saldo do dia na QUINTA coluna ("SALDO TOTAL DISPONIVEL DIA",
+  // mais o "SALDO ANTERIOR" que abre o arquivo), e ele era lido e jogado fora:
+  // `saldos` voltava null e `conferirSaldos` nao tinha o que conferir.
+  //
+  // Isso deixava o formato MAIS usado como o unico sem a guarda que recusa
+  // gravar leitura errada -- a mesma guarda que ja achou um estorno de
+  // R$ 1.300,00 sumindo no PDF. O dado sempre esteve no arquivo.
+  const saldos = linhas
+    .filter(l => ehData(l[0]) && String(l[4]).trim() && /^SALDO/i.test(String(l[1]).trim()))
+    .map(l => ({ data: String(l[0]).trim().split('/').reverse().join('-'), valor: dinheiro(l[4]) }));
+
   const emitidoEm = (cabecalho.match(/Atualiza[çc][ãa]o:?\s*\|?\s*(\d{2}\/\d{2}\/\d{4}[^\n|]*)/i) || [])[1] || null;
-  return { arquivo: path.basename(caminho), agencia, conta, emitidoEm, itens, saldos: null, periodo: null };
+  return { arquivo: path.basename(caminho), agencia, conta, emitidoEm, itens,
+           saldos: saldos.length > 1 ? saldos : null, periodo: null,
+           saldoFinalIncluiAgendado: false };
 }
 
 // ---------- reclassificar o que já está gravado ----------
@@ -787,7 +821,7 @@ if (superpostos.length) {
 }
 console.log('');
 
-const transacoes = [];
+let transacoes = [];
 const semRegra = [];
 let seq = 0;
 
@@ -828,9 +862,16 @@ todos.sort((a, b) => a.data.localeCompare(b.data)).forEach(item => {
     natureza,
     // O valor fica sempre positivo, como no resto da dashboard: o sentido vem
     // do tipo e da natureza, nao do sinal.
+    //
+    // UMA excecao, e ela e a convencao da base inteira: ESTORNO fica NEGATIVO,
+    // como os 85 que ja existem (cartao, extrato e holerite). E o que faz a
+    // devolucao ABATER o gasto na categoria em que ele foi contado, em vez de
+    // somar. O `EST SANASA` de 16/11/26 entrou positivo na primeira versao e a
+    // suite acusou na hora: "estorno positivo so existe para cancelar credito
+    // de parcelamento".
     descricao: r ? r.descricao : item.descricao,
     descricao_original: item.descricao,
-    valor: Math.abs(item.valor),
+    valor: natureza === 'estorno' ? -Math.abs(item.valor) : Math.abs(item.valor),
     pessoa: r ? r.pessoa : 'Juliane',
     ambito: r && r.pessoa === 'Benetti UP' ? 'empresa' : 'pessoal',
     categoria: r ? r.categoria : 'nao_classificado',
@@ -868,6 +909,18 @@ todos.sort((a, b) => a.data.localeCompare(b.data)).forEach(item => {
 
 // ---------- relatório ----------
 
+// O extrato lista o Pix agendado para depois da virada do ano, e a dashboard
+// so enxerga 2026 (`ANO_DASHBOARD`). Gravar um lancamento de 2027 cria um mes
+// `Jan/27` que nenhuma tela mostra: ele nao aparece em lugar nenhum, mas entra
+// nas somas por fora e faz o seletor de ambito divergir da tela (foi o que
+// aconteceu com os R$ 157,80 da Claro agendada para 05/01/2027).
+//
+// Fica de fora e e DITO, em vez de entrar invisivel. Quando a dashboard abrir
+// 2027, reimportar o mesmo arquivo traz os agendados junto.
+const ANO_DA_DASHBOARD = '2026';
+const foraDoAno = transacoes.filter(t => t.data.slice(0, 4) !== ANO_DA_DASHBOARD);
+if (foraDoAno.length) transacoes = transacoes.filter(t => t.data.slice(0, 4) === ANO_DA_DASHBOARD);
+
 const por = n => transacoes.filter(t => t.natureza === n);
 const soma = arr => Math.round(arr.reduce((s, t) => s + t.valor, 0) * 100) / 100;
 
@@ -887,6 +940,12 @@ transacoes.forEach(t => {
   g[k] = g[k] || { n: 0, soma: 0, natureza: t.natureza, categoria: t.categoria };
   g[k].n++; g[k].soma += t.valor;
 });
+if (foraDoAno.length) {
+  console.log(`${foraDoAno.length} lançamento(s) fora de ${ANO_DA_DASHBOARD} ficaram de fora — a dashboard só enxerga esse ano:`);
+  foraDoAno.forEach(t => console.log(
+    `   ${t.data.split('-').reverse().join('/')}  ${brl(t.valor).padStart(12)}  ${t.descricao_original || t.descricao}`));
+  console.log('   Reimporte este arquivo quando a dashboard abrir o ano seguinte.\n');
+}
 if (salarioSemHolerite.length) {
   console.log(`${salarioSemHolerite.length} crédito(s) de salário contam como receita: o holerite do mês não foi importado.`);
   salarioSemHolerite.forEach(x =>

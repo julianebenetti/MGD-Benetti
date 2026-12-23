@@ -262,10 +262,17 @@ function noEscopo(mv) {
      divergentes.length === 0,
      divergentes.map(f => `${f.cartao} ${f.mes}: ${contar(f)} gravados x ${f.lancamentos} declarados`).join(' | '));
 
+  // So o lancamento de CARTAO. A premissa original -- "mes sem fatura so pode
+  // ter parcela futura" -- valia enquanto o extrato nunca passava das faturas.
+  // Em 23/12 ele passou: o extrato alcanca dezembro e as faturas de dezembro
+  // ainda nao chegaram, entao Dez/26 tem 22 lancamentos de conta legitimos.
+  // Lancamento de extrato num mes sem fatura nao e sinal de nada; o que
+  // continuaria sendo defeito e compra de cartao sem a fatura que a cobra.
   const projetadas = mesesReais.filter(m => !FATURAS_IMPORTADAS.includes(m));
+  const doCartaoNoMes = m => escopo.filter(t => t.mes_vencimento === m && veioDoCartao(t));
   ok('Meses além das faturas importadas contêm só parcelas futuras',
-     projetadas.every(m => escopo.filter(t => t.mes_vencimento === m).every(t => t.eh_parcelada)),
-     projetadas.map(m => `${m}: ${escopo.filter(t => t.mes_vencimento === m).length} lanç.`).join(' | ') || 'nenhum');
+     projetadas.every(m => doCartaoNoMes(m).every(t => t.eh_parcelada)),
+     projetadas.map(m => `${m}: ${doCartaoNoMes(m).length} lanç. de cartão`).join(' | ') || 'nenhum');
 
   const semAno = todas.filter(t => t.mes_vencimento !== A_CONFIRMAR && !/\/\d{2}$/.test(t.mes_vencimento));
   igual('Mês de fatura sempre no formato Mmm/AA', semAno.length, 0);
@@ -1691,10 +1698,18 @@ function noEscopo(mv) {
        fixos.length ? fixos.map(c => c.descricao).join(' · ') : 'nenhum');
 
     for (const c of fixos) {
-      const visto = await pagina.evaluate(({ chave, m }) => {
-        const r = (recorrentesFaltandoEm(m) || []).find(x => x.chave === chave);
-        return r && { inadiavel: !!r.inadiavel, adiada: !!r.adiada, detalhe: r.descricao };
-      }, { chave: c.chave, m: 'Out/26' });
+      // Procura o mes em que a conta esta PROJETADA, em vez de fixar Out/26.
+      // Quando o extrato de 23/12 chegou, o Pix de dezembro para a Cenira virou
+      // lancamento real e ela saiu da projecao de outubro -- e dois testes
+      // ficaram vermelhos sem nada estar quebrado. E a mesma armadilha que este
+      // arquivo ja documenta tres vezes: a ancora em dado vivo, nao no mecanismo.
+      const visto = await pagina.evaluate(({ chave, meses }) => {
+        for (const m of meses) {
+          const r = (recorrentesFaltandoEm(m) || []).find(x => x.chave === chave);
+          if (r) return { mes: m, inadiavel: !!r.inadiavel, adiada: !!r.adiada, detalhe: r.descricao };
+        }
+        return null;
+      }, { chave: c.chave, meses: mesesParaProcurar(todosLancamentos) });
 
       ok(`"${c.descricao}" vem marcada como compromisso fixo`,
          !!(visto && visto.inadiavel), JSON.stringify(visto));
@@ -2013,11 +2028,24 @@ function noEscopo(mv) {
     const dup = todosLancamentos.filter(t => t.origem === 'extrato_itau' &&
       (/^Cart[\u00e3a]o\s/i.test(t.descricao || '') ||
        /bradescard/i.test((t.descricao || '') + ' ' + (t.descricao_original || ''))));
-    const casam = dup.filter(t => (dados.faturas_cartao || []).some(f =>
-      f.mes === t.mes_vencimento && Math.abs((f.cobrado || 0) - t.valor) < 0.01));
+    // So da para julgar o boleto do mes cuja fatura ja foi importada. O extrato
+    // de 23/12 trouxe o boleto de dezembro e a fatura de dezembro nao chegou:
+    // acusar dupla contagem ali seria acusar por falta de arquivo, que e
+    // exatamente o que o resto desta base se proibe de fazer.
+    // A fatura tem de ser a DO MESMO CARTAO. A primeira versao aceitava
+    // qualquer fatura daquele mes, e em Nov/26 isso comparou o boleto do Amazon
+    // (R$ 337,34) com a fatura do Azul (R$ 8.302,80) -- a unica de novembro na
+    // base. O boleto do Bradescard paga o 0013, e so a fatura dele responde.
+    const CARTAO_DO_BOLETO = '0013';
+    const faturaDoCartaoNoMes = t => (dados.faturas_cartao || [])
+      .filter(f => f.cartao === CARTAO_DO_BOLETO && f.mes === t.mes_vencimento);
+    const julgaveis = dup.filter(t => faturaDoCartaoNoMes(t).length);
+    const casam = julgaveis.filter(t => faturaDoCartaoNoMes(t)
+      .some(f => Math.abs((f.cobrado || 0) - t.valor) < 0.01));
     ok('Boleto de cartão no extrato bate com a fatura correspondente (seria dupla contagem)',
-       dup.length === 0 || casam.length === dup.length,
-       `${casam.length} de ${dup.length} casam com uma fatura`);
+       julgaveis.length === 0 || casam.length === julgaveis.length,
+       `${casam.length} de ${julgaveis.length} casam com uma fatura`
+       + (dup.length > julgaveis.length ? ` (${dup.length - julgaveis.length} sem a fatura do 0013 daquele mês importada, fora do julgamento)` : ''));
   }
 
   // --- Painel não deve abrir no balde "A confirmar" ---
