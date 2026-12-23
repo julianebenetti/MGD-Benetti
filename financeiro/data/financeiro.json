@@ -82955,6 +82955,15 @@
       },
       "atualizado_em": "2026-10-05T15:55:10",
       "observacao": "Decisoes da Juliane em 23/09/2026, atualizado em 04/10 com o extrato e as faturas fechadas.\n\nORCAMENTO: R$ 14.213,84. Tres mudancas desde 23/09, duas para cima e uma para baixo:\n  (+) R$   742,97 — a fatura FECHADA do Visa Bradesco (lida em 05/10) diz R$ 2.967,57, nao os\n      R$ 2.224,60 que eu tinha lido dos screenshots de 22/09: 3987 R$ 2.711,31 + o virtual 3711\n      R$ 256,26, e a soma dos dois subtotais bate com o total declarado. O numero que ela falou em\n      23/09 — \"quase 3k\" — estava certo; a minha leitura e que era parcial, foto de ciclo em aberto.\n      O 3711 tambem saiu de \"sem itemizacao\": os 8 lancamentos dele agora existem, e o R$ 144,24 que\n      veio da memoria dela foi substituido por documento.\n  (-) R$ 1.121,71 — a escola do Luca (agosto + setembro) FOI PAGA em 23/09, um dia antes do vencimento\n      reemitido. Dois Pix \"PIX QRS SERVICO SOC\" de R$ 563,68 e R$ 558,03 no extrato, que batem ao\n      centavo com cada boleto do carne. Saiu do caixa de SETEMBRO, nao de outubro. As duas dividas\n      (escola_luca_ago_2026 e escola_luca_set_2026) foram encerradas com montante 0.\n  (+) R$   681,72 — a fatura fechada do Infinite 0442 veio R$ 1.604,01, nao os R$ 922,29 da foto de\n      ciclo aberto. Eu tinha estimado ~R$ 1.330,42 contando a 1a parcela do parcelamento (R$ 408,13);\n      faltou contar os R$ 87,04 de encargos e as compras do fim do ciclo.\n\nSEGUNDA VIA somada aqui no orcamento, porque o plano tem uma linha por conta por mes:\n  condominio de setembro         R$   623,43  (nao pago — conferido no extrato de 04/10)\n  escola da Valentina, agosto    R$ 1.408,92  (boleto real, com multa e mora ate 24/09)\n  escola da Valentina, setembro  R$ 1.394,66  (ESTIMADO: mesmo valor de documento, 14 dias de mora)\n  ajuste da Valentina de outubro R$    84,50  (a linha prevista usa a mediana dos precos COM desconto)\n  = R$ 3.511,51 fora das linhas da tela.\n\nDISPONIVEL: o quadro melhorou muito. A conta fechou 04/10 em +R$ 6.573,73 (estava -R$ 1.061,35 em 22/09),\nporque entraram R$ 9.000,00 da Benetti UP em 23/09 — que e exatamente o aporte que este plano pressupunha.\nCom o salario de 25/10 (R$ 2.656,60) da R$ 9.230,33, e faltam ~R$ 4.240,54 em vez dos R$ 9.303,83 de antes.\n\nCONTINUA ESTIMATIVA: a Valentina de setembro e a de outubro. So os boletos dela resolvem."
+    },
+    "Dez/26": {
+      "orcamento": null,
+      "itens": {
+        "fatura|3794|Dez/26": "adiar",
+        "fatura|0442|Dez/26": "adiar",
+        "prev|contabilidade stima": "pagar"
+      },
+      "atualizado_em": "2026-12-23T19:33:24"
     }
   }
 }
