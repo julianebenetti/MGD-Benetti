@@ -3444,6 +3444,38 @@ importador: ele falha e nomeia o mês.** Suíte em **638 testes**, `conciliar.js
 Em aberto do Bradesco hoje: **R$ 3.367,94** (3987 R$ 3.337,56 + 3711 R$ 30,38),
 vencendo **28/12**.
 
+### O sétimo cartão, e o extrato que eu disse que não fechava (23/12)
+A Juliane confirmou que o **8960** é dela. Ele apareceu pela primeira vez no
+extrato EM ABERTO de 23/12, com 4 lançamentos e R$ 296,88, e **nunca saiu em
+fatura fechada nenhuma**. São 7 cartões agora, não 6.
+
+**Que ele é cobrado junto com o 3987 não é suposição — a aritmética do documento
+prova:** saldo anterior 3.367,94 (que é o total do documento de dezembro:
+3.337,56 + 30,38) + 957,32 do 3987 + 30,38 do 3711 + 296,88 do 8960 =
+**R$ 4.652,52**, o total declarado, ao centavo. Cadastrado com
+`agrupa_cobranca_com: '3987'`.
+
+**E isso corrige o que eu disse horas antes.** Registrei que o extrato em aberto
+"não fecha" porque o leitor não achou os subtotais impressos por cartão. O
+documento fecha; o que falhou foi a leitura de um campo. A diferença importa:
+*"o documento está inconsistente"* e *"não consegui ler um campo dele"* levam a
+ações opostas — a primeira manda pedir outro PDF, a segunda manda consertar o
+leitor. **Recusar continuou certo** (sem subtotal não há contra o que conferir
+bloco a bloco), mas o motivo que eu dei estava errado.
+
+**O que continua sem resposta sobre o 8960:** que produto é, se tem anuidade, e
+desde quando existe. Nenhuma fatura fechada dele chegou.
+
+**Um teste ficou vermelho sem nada estar quebrado, pela sexta vez.** *"Cartão
+virtual X e o físico Y têm fatura no mesmo mês"* exigia mês em comum de **todo**
+cartão agrupado — e o 8960 não tem fatura importada nenhuma, porque o único
+documento que o menciona foi recusado. Agora a asserção só vale para o cartão
+que **tem** fatura própria, e um guarda global novo (*"existe par de cartões
+cobrados juntos com fatura no mesmo mês"*) é quem impede o bloco de passar
+vazio. **Verificado desagrupando o 3711: 2 testes falham.**
+
+Suíte em **640 testes**, `conciliar.js` íntegro.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

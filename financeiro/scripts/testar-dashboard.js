@@ -1801,6 +1801,8 @@ function noEscopo(mv) {
        virtuais.length ? virtuais.map(c => `${c.final} → ${c.agrupa_cobranca_com}`).join(' · ')
                        : 'nenhum — os testes de cobrança agrupada não provam nada');
 
+    let paresComMesEmComum = 0;
+
     for (const v of virtuais) {
       const fisico = v.agrupa_cobranca_com;
       // Meses em que os dois números têm fatura: são esses que provam a junção.
@@ -1809,8 +1811,18 @@ function noEscopo(mv) {
         .map(f => f.mes))]
         .filter(m => (dados.faturas_cartao || []).some(f => f.cartao === fisico && f.mes === m));
 
-      ok(`Cartão virtual ${v.final} e o físico ${fisico} têm fatura no mesmo mês`,
-         meses.length > 0, meses.join(', ') || 'nenhum mês em comum');
+      // Cartão agrupado que ainda não teve fatura IMPORTADA não é defeito: o
+      // 8960 apareceu em 23/12 só no extrato em aberto, que foi recusado por
+      // não fechar. Exigir mês em comum dele deixaria a suíte vermelha por um
+      // dado que ainda não chegou — a âncora em dado vivo que este projeto já
+      // documenta cinco vezes. Quem impede o bloco de passar vazio é o guarda
+      // global depois do laço.
+      const temFaturaPropria = (dados.faturas_cartao || []).some(f => f.cartao === v.final);
+      if (temFaturaPropria) {
+        ok(`Cartão virtual ${v.final} e o físico ${fisico} têm fatura no mesmo mês`,
+           meses.length > 0, meses.join(', ') || 'nenhum mês em comum');
+      }
+      if (meses.length) paresComMesEmComum++;
 
       // Um documento, um débito: os dois números são quitados pelo mesmo
       // pagamento. Se um consta pago e o outro em aberto, a base se contradiz
@@ -1870,6 +1882,12 @@ function noEscopo(mv) {
         igual(`${mes}: a fatura cobrada soma os dois blocos (total)`, visto.total, somaTotal, 0.02);
       }
     }
+
+    // Sem nenhum par com mês em comum, todas as asserções acima passariam
+    // vazias e o agrupamento poderia sumir sem ninguém notar.
+    ok('Existe par de cartões cobrados juntos com fatura no mesmo mês',
+       paresComMesEmComum > 0,
+       `${paresComMesEmComum} par(es) — nenhum mês em comum prova a junção`);
   }
 
   // --- Conta adiada com data para acertar ---

@@ -316,6 +316,15 @@
       "virtual": true,
       "observacao": "Cartao virtual gerado pela Juliane no app do Bradesco para compra online, confirmado por ela em 23/09/2026. Roda junto com o 3987 (os dois tem compra nos mesmos dias) e e cobrado no MESMO documento, com um vencimento e um debito so. A leitura continua por numero, porque a fatura imprime um subtotal por bloco; o que se junta e a cobranca. Pagamento retomado em 23/09/2026, confirmado pela Juliane. A fatura sai por DEBITO AUTOMATICO da conta corrente Bradesco (ag. 2389, c/c 555440-3) todo dia 15 — sai sozinha, marcada ou nao, entao mante-la como \"pagamento parado\" escondia do planejamento um dinheiro que ia sair de qualquer jeito.",
       "agrupa_cobranca_com": "3987"
+    },
+    {
+      "final": "8960",
+      "nome": "Bradesco 8960",
+      "descricao": "Cartão Bradesco cobrado no mesmo documento do 3987",
+      "cor": "#cc092f",
+      "pagamento_suspenso": false,
+      "agrupa_cobranca_com": "3987",
+      "observacao": "Apareceu pela primeira vez no extrato EM ABERTO de 23/12/2026, com 4 lançamentos e R$ 296,88 — nunca saiu em fatura fechada nenhuma. Confirmado por ela em 23/12 que o cartão é dela. Que ele é cobrado junto com o 3987 não é suposição: a aritmética do documento fecha ao centavo com os três blocos (saldo anterior 3.367,94 + 957,32 do 3987 + 30,38 do 3711 + 296,88 deste = 4.652,52, o total declarado). O que NÃO se sabe: que produto é, se tem anuidade, e desde quando existe — nenhuma fatura fechada dele chegou ainda."
     }
   ],
   "contas_recorrentes": [
