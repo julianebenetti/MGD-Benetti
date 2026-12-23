@@ -3260,6 +3260,130 @@ guarda agora impede o estrago, mas a aba velha continua sendo uma aba sem dados.
 
 Suíte em **599 testes**, `conciliar.js` íntegro.
 
+### A mesclagem que apagou 25 dias de agosto, e a guarda que se apagou junto (23/12)
+A Juliane perguntou se todos os dados do ano estavam na dashboard, se faltava
+coisa e se tudo fechava. Medindo, apareceu um buraco que ninguém tinha visto:
+**o extrato do Itaú de agosto tinha só os dias 26 a 31.** De 1 a 25/08 não
+existia nada — nem salário, nem condomínio, nem escola. Agosto aparecia com
+R$ 6.989 de consumo onde os meses vizinhos têm R$ 12 a 18 mil.
+
+**A causa não era arquivo faltando, era o importador.** A mesclagem substituía
+o **mês inteiro** (`mesesLidos.has(t.mes_vencimento)`). Quando o extrato de
+26/08 a 25/10 entrou, ele apagou os dias 1 a 25 de agosto que já estavam
+gravados e que aquele arquivo não tem como conhecer.
+
+É exatamente o defeito corrigido no importador do **Bradesco** em 22/09 — e que
+nunca foi levado para o do Itaú. **Nona vez que uma regra vive num importador e
+falta no outro.** Agora cada arquivo diz o período que cobre (`janelaDe`, que já
+existia para podar sobreposição) e só dentro dele o gravado é trocado.
+
+Reimportando os três extratos guardados, **voltaram 4 lançamentos de 24 e
+25/08**, entre eles o crédito do salário de R$ 2.834,19.
+
+**E a recuperação expôs o segundo defeito, que é mais sutil e mais perigoso.**
+A guarda que marcava agosto como incompleto era a contradição *"o mês tem
+holerite e o extrato não traz o crédito do salário"* — e ela **se apagou no
+instante em que o crédito do dia 25 voltou**, com 23 dias do mês ainda
+faltando. Guarda que some quando parte do dado volta deixa o mês pela metade
+parecendo inteiro, e aí a tela volta a dizer que ela não pagou conta que o
+arquivo nunca teve como mostrar.
+
+**`cobertura.extrato_itau`**: o período que os arquivos declararam cobrir,
+gravado pelo importador e acumulado (cobertura é conhecimento, não foto da
+última importação). É a resposta **simétrica** de `extratoCobreAte()` — a
+partir de quando o extrato enxerga.
+
+- **Mês fechado que a cobertura toca pela metade é incompleto**, e a tela diz o
+  que falta: *"faltam os dias até 22/08"*, em vez do motivo antigo que deixou
+  de ser verdade.
+- **Mês inteiramente fora da cobertura é DESCONHECIDO, não incompleto.** Os
+  extratos de jan a jul entraram antes de isto existir; acusá-los seria inventar
+  defeito. Não saber é um resultado.
+- **Mês que ainda não terminou não é julgado**: o extrato não tem como cobrir
+  dia que não aconteceu.
+
+5 testes, com a cobertura **injetada em memória** em vez de presa a agosto estar
+furado — amarrar o teste ao defeito o deixaria vermelho no dia em que ela
+importasse o extrato que falta. É a quinta vez que essa armadilha aparece.
+**Verificado desligando a guarda: 2 falham.**
+
+**O que a auditoria mostrou de resto**, e é tranquilizador: nenhuma dupla
+contagem, as 55 faturas reconciliam, todo líquido de holerite bate ao centavo
+com o crédito no banco, e **nenhum buraco na numeração de parcelas** — que é o
+sintoma clássico de fatura não importada. Sem classificação: 215 lançamentos,
+R$ 16.867,64 sobre R$ 388.678,06 de despesa no ano, **4,3%**.
+
+**Três faturas estão marcadas como quitadas sem terem sido**, cada uma provada
+pelo saldo anterior da seguinte: 4846 Mar/26 (R$ 45,00), 4846 Abr/26 (R$ 89,40)
+e **3794 Jul/26 (R$ 5.217,46** — pagou R$ 8.155,89 de R$ 13.373,35). É o defeito
+do rótulo "Fatura Paga" documentado em 22/09, que não alcançou essas três. Não
+muda a dívida de hoje, muda o histórico de quanto ela pagou em cada mês. **Em
+aberto.**
+
+**O Azul não tem fatura de Jun/26 e isso NÃO é fatura perdida:** o vencimento
+mudou do dia 20 para o dia 1º nesse período, maio deixou saldo zero e julho
+começa em zero. A cadeia fecha.
+
+### A conta do Mercado Pago: o credor confisca na fonte (23/12)
+A Juliane mandou os extratos de set a dez da conta Mercado Pago dela (pessoa
+física) — a pendência que este arquivo pede desde 31/08. **Quinta fonte, e a
+mais estranha das cinco: a conta nunca guarda dinheiro.**
+
+Nos 13 movimentos, sem exceção: entra dinheiro e **sai no mesmo dia** como
+`Débito por dívida — Empréstimos Mercado Pago`. O saldo volta a R$ 0,00 sempre.
+
+**Isso corrige o que este arquivo afirma desde 31/08.** Os 3 empréstimos do
+Mercado Pago constam como *"não estão sendo pagos"*, decisão dela — e eles
+**estão** sendo pagos, só que não por ela: **R$ 655,78 entre setembro e
+dezembro**, tomados na fonte. É parte da explicação do número que surpreendeu na
+mesma semana: a dívida do Mercado Pago cresceu só R$ 1.036,33 em cinco meses de
+atraso, porque isto abatia por baixo. **O saldo cadastrado não muda** — veio dos
+prints do app de 23/12, que já refletem os confiscos.
+
+**As duas pontas têm naturezas e âmbitos diferentes, de propósito:**
+
+| | natureza | âmbito | por quê |
+|---|---|---|---|
+| entrada (Kiwify, Mercado Livre) | `receita` / `receita_afiliados` | **empresa** | é receita do negócio de afiliados, confirmado por ela |
+| saída (o confisco) | `divida_parcelada` | **pessoal** | abate empréstimo pessoal dela |
+
+**A entrada vai para o âmbito empresa porque o IRPF só olha
+`ambito === 'pessoal'`** — é isso que impede receita de afiliados de inflar o
+rendimento tributável dela. Mesmo tratamento, e mesmo motivo, do PIX da CSRA
+Brasil já documentado: a Benetti UP é a única empresa cadastrada aqui e não vale
+criar um terceiro âmbito. **Perguntado a ela antes, como aquele bloco manda.**
+
+Dinheiro do negócio quitando conta pessoal já é padrão nesta base (a Benetti UP
+pagou R$ 16.855 dos mesmos empréstimos) — aqui acontece sozinho, no mesmo dia.
+
+**`extrato_mercado_pago` entrou em `ORIGENS_DE_OUTRO_CAIXA`** nos três lugares
+que têm cópia da regra (tela, `contas-a-vencer.js` e o recálculo independente da
+suíte, que **falhou com razão** em todos os 12 meses antes disso). Nada ali sai
+da conta do Itaú.
+
+`scripts/importar-extrato-mercadopago.js`, com a disciplina dos outros: **duas
+conferências** (saldo inicial + movimentos = saldo final, e a soma das entradas
+e das saídas bate com os totais impressos no cabeçalho), md5 contra cópia
+repetida, guarda de ano, mesclagem **por janela** — a lição de hoje, aplicada de
+saída — e grava só com `--aplicar`. Os quatro extratos fecham nas duas provas.
+
+**Dois defeitos meus que a suíte pegou na primeira rodada:**
+
+1. **O extrato usa o MESMO "ID da operação" nas duas pontas do confisco**, então
+   o id do lançamento colidia. O sentido completa a chave, e é estável:
+   reimportar gera o mesmo id.
+2. **"Nenhum contrato com duas parcelas no mesmo mês" falhou, e estava certo em
+   falhar.** O Mercado Pago não cobra parcela, ele confisca: valor irregular,
+   quantas vezes caírem — 5 só em dez/26. A premissa "um contrato cobra uma
+   parcela por mês" não vale para dinheiro tomado na fonte. A exceção é
+   **estreita** (`origem === 'extrato_mercado_pago'`), porque afrouxar o teste
+   para todo mundo esconderia a duplicação de verdade que ele existe para pegar.
+
+**Os PDFs não foram versionados no repositório** (os outros extratos são), então
+reconstruir esta fonte do zero exige pedir os arquivos de novo.
+
+Suíte em **603 testes**, `conciliar.js` íntegro.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

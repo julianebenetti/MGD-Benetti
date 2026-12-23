@@ -18,6 +18,11 @@ const { chromium } = require('playwright-core');
 
 const ARQUIVO = path.join(__dirname, '..', 'data', 'financeiro.json');
 const URL = process.env.DASH_URL || 'http://localhost:3001';
+
+// Mesma lista de ORIGENS_DE_OUTRO_CAIXA do index: conta que nao e a corrente do
+// Itau nao entra no "sai da conta" dela. O recalculo independente precisa saber
+// disso, senao passa a divergir da tela a cada conta nova.
+const OUTRO_CAIXA = ['extrato_nubank_pj', 'extrato_mercado_pago'];
 const NAVEGADOR = process.env.CHROMIUM || '/opt/pw-browsers/chromium';
 
 const MES_ORDEM = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -775,7 +780,7 @@ function noEscopo(mv) {
       t.origem !== 'holerite_elektro' &&
       !(t.origem || '').startsWith('cartao_credito') &&
       // A conta PJ da Benetti UP é outro caixa (ORIGENS_DE_OUTRO_CAIXA).
-      t.origem !== 'extrato_nubank_pj' &&
+      !OUTRO_CAIXA.includes(t.origem) &&
       !ehPagCartao(t) && t.valor > 0 &&
       (t.natureza === 'despesa' || t.natureza === 'divida_parcelada'))
       .reduce((s, t) => s + t.valor, 0);
@@ -799,7 +804,7 @@ function noEscopo(mv) {
                        return o.length % 2 ? o[i] : (o[i-1]+o[i])/2; };
     // A conta PJ da Benetti UP é outro caixa: o que sai dela não sai da conta
     // da Juliane (ver ORIGENS_DE_OUTRO_CAIXA no index).
-    const doCaixaDela = t => t.origem !== 'extrato_nubank_pj';
+    const doCaixaDela = t => !OUTRO_CAIXA.includes(t.origem);
     const foraCartao = t => t.origem !== 'holerite_elektro' &&
       !(t.origem || '').startsWith('cartao_credito') && !ehPagCartao(t) && doCaixaDela(t) && t.valor > 0 &&
       (t.natureza === 'despesa' || t.natureza === 'divida_parcelada');
@@ -1001,7 +1006,7 @@ function noEscopo(mv) {
                           return o.length % 2 ? o[i] : (o[i-1]+o[i])/2; };
       const foraR = t => t.origem !== 'holerite_elektro' &&
         !(t.origem || '').startsWith('cartao_credito') && !ehPagCartao(t) && t.valor > 0 &&
-        t.origem !== 'extrato_nubank_pj' &&
+        !OUTRO_CAIXA.includes(t.origem) &&
         t.categoria && t.categoria !== 'nao_classificado' &&
         (t.natureza === 'despesa' || t.natureza === 'divida_parcelada');
       const perfR = {};
@@ -1101,7 +1106,7 @@ function noEscopo(mv) {
           + doMesP.filter(t => t.origem !== 'holerite_elektro' &&
               !(t.origem || '').startsWith('cartao_credito') && !ehPagCartaoP(t) && t.valor > 0 &&
               // Outro caixa: ver ORIGENS_DE_OUTRO_CAIXA no index.
-              t.origem !== 'extrato_nubank_pj' &&
+              !OUTRO_CAIXA.includes(t.origem) &&
               (t.natureza === 'despesa' || t.natureza === 'divida_parcelada'))
               .reduce((s, t) => s + t.valor, 0);
         const naTelaP = numeroDe(tela.sai);
@@ -2844,8 +2849,17 @@ function noEscopo(mv) {
 
   // Uma parcela por mês, por contrato: se um contrato mostrasse duas parcelas no
   // mesmo mês, ou o agrupamento está errado ou há lançamento duplicado.
+  //
+  // Exceção que não é duplicação: o Mercado Pago não cobra parcela, ele
+  // CONFISCA. Toda entrada na conta dele é debitada no mesmo dia por "Débito
+  // por dívida", em valor irregular e quantas vezes caírem — 5 só em dez/26.
+  // A premissa "um contrato cobra uma parcela por mês" não vale para dinheiro
+  // tomado na fonte, e afrouxar o teste para todo mundo esconderia a
+  // duplicação de verdade que ele existe para pegar.
+  const confiscoNaFonte = t => t.origem === 'extrato_mercado_pago';
+
   const porContratoMes = {};
-  parcelasDeDivida.forEach(t => {
+  parcelasDeDivida.filter(t => !confiscoNaFonte(t)).forEach(t => {
     const k = [t.origem, t.rubrica || t.cartao_final || '', t.descricao.trim().replace(/\s+/g, ' '),
                t.parcela_total || '', t.mes_vencimento].join('|');
     porContratoMes[k] = (porContratoMes[k] || 0) + 1;

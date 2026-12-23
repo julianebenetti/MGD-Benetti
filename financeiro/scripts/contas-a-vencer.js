@@ -180,7 +180,7 @@ const mediana = v => {
 
 // A conta PJ da Benetti UP é outro caixa: as saídas dela não saem da conta da
 // Juliane. Mesmo princípio da fatura que a empresa quita.
-const ORIGENS_DE_OUTRO_CAIXA = ['extrato_nubank_pj'];
+const ORIGENS_DE_OUTRO_CAIXA = ['extrato_nubank_pj', 'extrato_mercado_pago'];
 const saiDoCaixaDela = t => !ORIGENS_DE_OUTRO_CAIXA.includes(t.origem);
 
 const saidasForaDoCartaoDoMes = mes => transacoes

@@ -2994,7 +2994,7 @@
     // quitada pela Benetti UP e a conta recorrente com `paga_por` diferente de
     // `juliane`. O discriminador aqui é a CONTA de onde o dinheiro saiu, que é
     // o que `origem` diz.
-    const ORIGENS_DE_OUTRO_CAIXA = ['extrato_nubank_pj'];
+    const ORIGENS_DE_OUTRO_CAIXA = ['extrato_nubank_pj', 'extrato_mercado_pago'];
     const saiDoCaixaDela = t => !ORIGENS_DE_OUTRO_CAIXA.includes(t.origem);
 
     function saidasForaDoCartaoDoMes(mes) {
