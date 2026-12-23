@@ -775,7 +775,7 @@ if (semCategoria) console.log(`\nSem categoria herdada: ${semCategoria} lançame
 
 // ---------- fatura fora do ano da dashboard ----------
 //
-// A dashboard so enxerga 2026 (`ANO_DASHBOARD` em public/index.html). Fatura de
+// A dashboard so enxerga os anos abaixo (seletor de ano em public/index.html). Fatura de
 // Jan/27 gravada aqui criaria um mes que nenhuma tela mostra: invisivel, e
 // somando por fora — foi exatamente o que os R$ 157,80 da Claro agendada para
 // 05/01/2027 fizeram com o seletor de ambito. Numa fatura de cartao o estrago
@@ -785,15 +785,17 @@ if (semCategoria) console.log(`\nSem categoria herdada: ${semCategoria} lançame
 // seguinte e quem prova quanto foi pago na anterior (o bloco acima), entao a de
 // Jan/27 e evidencia sobre Dez/26 mesmo sem poder ser mostrada. O corte e so na
 // hora de gravar, depois de a conferencia ja ter aproveitado o que ela diz.
-const ANO_DA_DASHBOARD = '26';
-const foraDoAno = resumo.filter(r => r.mes.split('/')[1] !== ANO_DA_DASHBOARD);
+// Lista, e nao um ano so, desde que a dashboard ganhou seletor de ano (23/12).
+// O filtro fica de pe: alem do escopo, ele e a guarda contra vencimento absurdo.
+const ANOS_DA_DASHBOARD = ['26', '27'];
+const foraDoAno = resumo.filter(r => !ANOS_DA_DASHBOARD.includes(r.mes.split('/')[1]));
 if (foraDoAno.length) {
   const chaves = new Set(foraDoAno.map(r => `${r.cartao}|${r.mes}`));
   const lancDeFora = transacoes.filter(t => chaves.has(`${t.cartao_final}|${t.mes_vencimento}`));
   resumo = resumo.filter(r => !chaves.has(`${r.cartao}|${r.mes}`));
   transacoes = transacoes.filter(t => !chaves.has(`${t.cartao_final}|${t.mes_vencimento}`));
 
-  console.log(`\n${foraDoAno.length} fatura(s) fora de 20${ANO_DA_DASHBOARD} ficaram de fora — a dashboard só enxerga esse ano:`);
+  console.log(`\n${foraDoAno.length} fatura(s) fora de ${ANOS_DA_DASHBOARD.map(a => '20' + a).join('/')} ficaram de fora — a dashboard não enxerga esse ano:`);
   foraDoAno.forEach(r => console.log(
     `   ${r.cartao} ${r.mes}  vence ${String(r.vencimento).split('-').reverse().join('/')}  ` +
     `R$ ${r.total_fatura.toFixed(2).padStart(10)}  (${r.lancamentos} lançamentos, ${r.situacao})`));

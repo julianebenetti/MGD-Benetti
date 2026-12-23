@@ -2,6 +2,8 @@
   "_nota": "Regras de dedutibilidade do IRPF. A declaração do exercício N cobre o ano-calendário N-1: a de 2026 (entregue entre 23/03 e 29/05/2026) apurou 2025, e os dados de 2026 desta dashboard vão para a declaração de 2027. Os limites abaixo são os vigentes na declaração de 2026; a Receita costuma corrigi-los a cada ano, então confira antes de usar.",
   "exercicio_de_referencia": 2026,
   "ano_calendario_de_referencia": 2025,
+  "ano_calendario_da_tabela": 2026,
+  "_nota_ano_calendario_da_tabela": "Ano-calendario a que a tabela progressiva e os limites deste arquivo se aplicam. Existe porque a dashboard passou a ter seletor de ano: sem este campo, selecionar 2027 calcularia o imposto de 2027 com a tabela de 2026 e o numero sairia errado sem ninguem perceber. A tela CONFERE este campo contra o ano selecionado e, quando nao batem, nao calcula — diz que falta a tabela daquele ano. Ao abrir um ano novo: atualizar tabela_progressiva_anual, tabela_plr_anual e limites, e so entao mudar este campo.",
   "fontes": [
     "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/perguntas-frequentes/imposto-de-renda/dirpf/deducoes",
     "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/perguntas-frequentes/imposto-de-renda/dirpf/deducoes/despesas-com-educacao",
@@ -20,19 +22,59 @@
   },
   "_nota_tabela_progressiva": "Tabela do IMPOSTO DEVIDO na declaração anual (ano-calendário 2026, vale para a declaração de 2027) — igual à tabela mensal usada para reter na fonte, só que com cada faixa e cada parcela a deduzir multiplicada por 12, que é como a Receita monta a tabela anual. A Lei 15.270/2025 criou um REDUTOR adicional que zera o imposto até R$5.000/mês (R$60.000/ano) e reduz parcialmente até R$7.350/mês (R$88.200/ano) — não implementado aqui porque não se aplica a rendimento anual acima de R$88.200 (o caso da Juliane já passa disso todo mês); se um dia o rendimento anual ficar abaixo desse teto, o cálculo abaixo vai superestimar o imposto devido.",
   "tabela_progressiva_anual": [
-    { "ate": 29145.60, "aliquota": 0,     "deduzir": 0 },
-    { "ate": 33919.80, "aliquota": 0.075, "deduzir": 2185.92 },
-    { "ate": 45012.60, "aliquota": 0.15,  "deduzir": 4729.92 },
-    { "ate": 55976.16, "aliquota": 0.225, "deduzir": 8105.88 },
-    { "ate": null,      "aliquota": 0.275, "deduzir": 10904.76 }
+    {
+      "ate": 29145.6,
+      "aliquota": 0,
+      "deduzir": 0
+    },
+    {
+      "ate": 33919.8,
+      "aliquota": 0.075,
+      "deduzir": 2185.92
+    },
+    {
+      "ate": 45012.6,
+      "aliquota": 0.15,
+      "deduzir": 4729.92
+    },
+    {
+      "ate": 55976.16,
+      "aliquota": 0.225,
+      "deduzir": 8105.88
+    },
+    {
+      "ate": null,
+      "aliquota": 0.275,
+      "deduzir": 10904.76
+    }
   ],
   "_nota_exclusiva": "PLR e 13º salário têm tributação EXCLUSIVA/DEFINITIVA na fonte, com tabela própria (bem mais generosa que a do salário) — uma vez retido, esse imposto é final: não soma com o rendimento tributável normal, e não gera ajuste (nem a mais nem a menos) na declaração anual. Ficam de fora do cálculo de quanto falta pagar ou vai ser restituído; só entram na declaração como informação.",
   "tabela_plr_anual": [
-    { "ate": 8214.40,  "aliquota": 0,     "deduzir": 0 },
-    { "ate": 9922.28,  "aliquota": 0.075, "deduzir": 616.08 },
-    { "ate": 13167.00, "aliquota": 0.15,  "deduzir": 1360.35 },
-    { "ate": 16380.38, "aliquota": 0.225, "deduzir": 2347.85 },
-    { "ate": null,      "aliquota": 0.275, "deduzir": 3166.58 }
+    {
+      "ate": 8214.4,
+      "aliquota": 0,
+      "deduzir": 0
+    },
+    {
+      "ate": 9922.28,
+      "aliquota": 0.075,
+      "deduzir": 616.08
+    },
+    {
+      "ate": 13167.0,
+      "aliquota": 0.15,
+      "deduzir": 1360.35
+    },
+    {
+      "ate": 16380.38,
+      "aliquota": 0.225,
+      "deduzir": 2347.85
+    },
+    {
+      "ate": null,
+      "aliquota": 0.275,
+      "deduzir": 3166.58
+    }
   ],
   "grupos": {
     "saude": {

@@ -27,7 +27,6 @@ const dados = JSON.parse(fs.readFileSync(path.join(DIR, 'financeiro.json'), 'utf
 const config = JSON.parse(fs.readFileSync(path.join(DIR, 'configuracoes.json'), 'utf8'));
 
 const MES_ORDEM = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-const ANO_DASHBOARD = 26;
 
 const arg = (nome, padrao) => {
   const i = process.argv.indexOf('--' + nome);
@@ -43,7 +42,18 @@ const LIMITE = limite.toISOString().slice(0, 10);
 const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const transacoes = (dados.fluxo_mensal || {}).transacoes || [];
 const faturas = dados.faturas_cartao || [];
-const noEscopo = mv => !!mv && (mv === 'A confirmar' || parseInt(mv.split('/')[1], 10) === ANO_DASHBOARD);
+// **Este script nao tem escopo de ano, e isso e de proposito.**
+//
+// Ele existe para responder "o que vence nos proximos N dias", e a janela ja
+// limita isso sozinha -- uma janela de 30/12 alcanca janeiro, e filtrar por ano
+// esconderia dela justamente as contas que estao chegando. O historico das
+// recorrentes, pelo mesmo motivo, atravessa o ano: capado ao ano corrente, em
+// 1o de janeiro toda conta ficaria com um mes de historico, abaixo do piso de
+// 3, e o alerta pararia de projetar tudo sem dizer nada.
+//
+// (Havia aqui um filtro de ano fixo em 26, herdado de quando a dashboard cobria
+// um ano so. Ele nao chegou a esconder nada porque 2027 nunca foi gravado --
+// mas dispararia sozinho na virada.)
 const veioDoCartao = t => (t.origem || '').startsWith('cartao_credito');
 const ehPagamentoDeCartaoNoExtrato = t =>
   t.origem === 'extrato_itau' &&
@@ -61,6 +71,37 @@ const pagamentoSuspenso = cartao =>
 // cada bloco que diz de quem é a compra —, o que se junta é a cobrança.
 const cartaoDeCobranca = cartao =>
   ((config.cartoes || []).find(c => c.final === cartao) || {}).agrupa_cobranca_com || cartao;
+
+// **O saldo que rola nao pode ser cobrado duas vezes, e aqui ele estava sendo.**
+//
+// Fatura nao quitada nao desaparece: o que sobra vira o `saldo_anterior` da
+// seguinte e e cobrado de novo, dentro do total dela. A tela desconta isso desde
+// 22/09 (`emAbertoQueNaoRolou`); este script nunca aprendeu, e somava o
+// `em_aberto` cru de toda fatura da janela.
+//
+// So aparecia quando a janela cruza um mes, que e rotina: em 28/11 com 5 dias o
+// alerta dizia "pagamento parado R$ 74.957,39" listando o Azul de Nov/26
+// (R$ 23.430,98) E o de Dez/26 (R$ 28.838,99) -- e o saldo anterior deste e
+// exatamente aquele. O numero honesto e R$ 51.526,41. E o alerta e o pior lugar
+// possivel para esse erro: chega no telefone dela antes de decidir o que pagar.
+//
+// E o minimo entre os dois, nao o valor cheio: se a seguinte trouxe MENOS, a
+// diferenca ainda e divida e continua aparecendo em vez de sumir.
+const emAbertoQueNaoRolou = f => {
+  const aberto = Math.max(0, f.em_aberto || 0);
+  if (aberto <= 0.05) return 0;
+  const seguinte = faturas
+    .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
+    .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
+  if (!seguinte) return aberto;
+  const resto = Math.round((aberto - Math.min(aberto, Math.max(0, seguinte.saldo_anterior || 0))) * 100) / 100;
+  return resto > 0.05 ? resto : 0;
+};
+
+// A fatura cujo saldo ja rolou inteiro para a seguinte nao e uma conta a parte:
+// a divida esta la, maior, dentro da proxima. Fica de fora da lista -- e nao
+// some da tela, porque e a seguinte que a mostra.
+const jaRolouInteira = f => (f.em_aberto || 0) > 0.05 && emAbertoQueNaoRolou(f) <= 0.05;
 
 const faturasDeCobranca = lista => {
   const grupos = new Map();
@@ -143,7 +184,7 @@ const ORIGENS_DE_OUTRO_CAIXA = ['extrato_nubank_pj'];
 const saiDoCaixaDela = t => !ORIGENS_DE_OUTRO_CAIXA.includes(t.origem);
 
 const saidasForaDoCartaoDoMes = mes => transacoes
-  .filter(t => noEscopo(t.mes_vencimento) && t.mes_vencimento === mes
+  .filter(t => t.mes_vencimento === mes
             && t.origem !== 'holerite_elektro' && !veioDoCartao(t)
             && !ehPagamentoDeCartaoNoExtrato(t) && saiDoCaixaDela(t) && t.valor > 0
             && (t.natureza === 'despesa' || t.natureza === 'divida_parcelada'));
@@ -156,7 +197,7 @@ const saidasForaDoCartaoDoMes = mes => transacoes
 const jaLancadaNoMes = mes => {
   const idx = indiceDeChavesRecorrentes();
   return new Set(transacoes
-    .filter(t => noEscopo(t.mes_vencimento) && t.mes_vencimento === mes
+    .filter(t => t.mes_vencimento === mes
               && t.origem !== 'holerite_elektro' && !veioDoCartao(t)
               && !ehPagamentoDeCartaoNoExtrato(t) && t.valor > 0
               && (t.natureza === 'despesa' || t.natureza === 'divida_parcelada'))
@@ -255,7 +296,7 @@ function perfilDasRecorrentes() {
   const perfis = {};
   const idx = indiceDeChavesRecorrentes();
   transacoes
-    .filter(t => noEscopo(t.mes_vencimento) && t.origem !== 'holerite_elektro'
+    .filter(t => t.origem !== 'holerite_elektro'
               && !veioDoCartao(t) && saiDoCaixaDela(t) && t.valor > 0 && PROJETAVEL(t)
               && (t.natureza === 'despesa' || t.natureza === 'divida_parcelada'))
     .forEach(t => {
@@ -377,7 +418,7 @@ const ateOndeSabe = extratoCobreAte();
 const compromissos = [];
 
 mesesDaJanela().forEach(mes => {
-  faturasDeCobranca(faturas.filter(f => f.mes === mes)).forEach(f => compromissos.push({
+  faturasDeCobranca(faturas.filter(f => f.mes === mes && !jaRolouInteira(f))).forEach(f => compromissos.push({
     quando: f.vencimento,
     // Mesmo rótulo da tabela de vencimentos, para o alerta e a tela nomearem
     // a mesma fatura do mesmo jeito.
@@ -445,7 +486,30 @@ const atrasadas = naJanela.filter(c => cobravel(c) && c.quando < HOJE && c.julga
 const hoje     = naJanela.filter(c => cobravel(c) && c.quando === HOJE);
 const proximas = naJanela.filter(c => cobravel(c) && c.quando > HOJE);
 const adiadas  = naJanela.filter(c => !c.quitado && !c.suspenso && !c.fora_da_conta && c.adiado);
-const paradas  = naJanela.filter(c => !c.quitado && c.suspenso);
+// **O que esta parado nao depende da janela, e antes dependia.**
+//
+// Este bloco nao e uma lista de vencimento: ele existe para o valor parado nao
+// sumir da tela ("segue sendo cobrado, o saldo cresce"). Saindo de `naJanela`,
+// ele dizia coisas diferentes conforme o dia -- em 28/11 nada, em 30/12 tudo --
+// e a divida nao muda de tamanho porque a janela andou.
+//
+// Agora e onde a divida ESTA hoje: por cartao, a fatura mais recente cujo saldo
+// ainda nao rolou para outra. E a mesma conta do KPI "em aberto no cartao" da
+// tela, que e o numero com que este tem de concordar.
+const paradas = (() => {
+  const porCartao = new Map();
+  faturas.forEach(f => {
+    if (emAbertoQueNaoRolou(f) <= 0.05) return;
+    if (decisaoDaFatura(f) === 'pagar') return;
+    const cart = cartaoDeCobranca(f.cartao);
+    const chave = `${cart}|${f.mes}`;
+    const g = porCartao.get(chave) || { quando: f.vencimento, cartao: cart,
+      titulo: `Fatura ${f.cartao_descricao || 'cartão ' + f.cartao}`, valor: 0 };
+    g.valor += emAbertoQueNaoRolou(f);
+    porCartao.set(chave, g);
+  });
+  return [...porCartao.values()].sort((a, b) => String(a.quando).localeCompare(String(b.quando)));
+})();
 const daEmpresa = naJanela.filter(c => !c.quitado && c.fora_da_conta);
 const soma = l => l.reduce((s, c) => s + c.valor, 0);
 const linha = c => `  ${dataBr(c.quando)}  ${brl(c.valor).padStart(12)}  ${c.titulo}${c.previsto ? '  [previsto: ' + c.detalhe + ']' : ''}`;
@@ -512,7 +576,7 @@ if (encerradas.length) {
 {
   const porChave = {};
   transacoes
-    .filter(t => noEscopo(t.mes_vencimento) && t.origem !== 'holerite_elektro'
+    .filter(t => t.origem !== 'holerite_elektro'
               && !veioDoCartao(t) && saiDoCaixaDela(t) && t.valor > 0 && !PROJETAVEL(t)
               && (t.natureza === 'despesa' || t.natureza === 'divida_parcelada'))
     .forEach(t => {

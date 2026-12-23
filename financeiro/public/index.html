@@ -1408,6 +1408,8 @@
       <span class="ambito-aviso" id="ambito_aviso"></span>
     </div>
 
+    <div class="ambito-seletor" id="seletor_ano"></div>
+
     <div class="tabs">
       <button class="tab-button active" data-tab="painel">🏠 Painel</button>
       <button class="tab-button" data-tab="lancamentos">🧾 Lançamentos</button>
@@ -2428,19 +2430,75 @@
       return `${MES_ORDEM[hoje.getMonth()]}/${String(hoje.getFullYear()).slice(2)}`;
     }
 
-    // Ano que a dashboard cobre. Lancamentos de outros anos ficam fora de todas
-    // as visoes ate que se decida incorpora-los.
-    const ANO_DASHBOARD = 26;
+    // Ano que a dashboard mostra. Era uma `const` fixa em 26, e isso bastou
+    // enquanto existia um ano so. A virada para 2027 nao e trocar o numero:
+    // trocar apagaria 2026 inteiro da tela — o historico, as dividas, e o
+    // ano-calendario que ela ainda vai declarar no IRPF de 2027. Entao vira
+    // seletor, como o de ambito, e os dois anos convivem.
+    //
+    // **O mes continua pertencendo a um ano so, de proposito.** Fluxo de Caixa,
+    // "vs. media anterior", "Pago em <ano>" e o IRPF sao contas anuais por
+    // natureza; juntar 24 meses numa lista so faria cada uma delas misturar
+    // dois anos-calendario.
+    let anoDashboard = parseInt(localStorage.getItem('anoDashboard') || '', 10) || null;
 
-    // Balde dos lancamentos que pertencem a uma fatura de 2026 mas cujo mes
-    // exato o importador nao registrou. Contam no total, sem mes fingido.
+    // Balde dos lancamentos que pertencem a uma fatura mas cujo mes exato o
+    // importador nao registrou. Contam no total, sem mes fingido.
     const MES_A_CONFIRMAR = 'A confirmar';
 
     function mesNoEscopo(mv) {
       if (!mv) return false;
       if (mv === MES_A_CONFIRMAR) return true;
       const ano = parseInt((mv.split('/')[1] || ''), 10);
-      return ano === ANO_DASHBOARD;
+      return ano === anoDashboard;
+    }
+
+    // Os anos vem do proprio dado, nunca de uma lista no codigo: no dia em que
+    // chegar a primeira fatura de 2028 o botao aparece sozinho.
+    //
+    // Le as transacoes CRUAS, nao `todasTransacoes()` — esta ja passa por
+    // `mesNoEscopo`, e perguntar "que anos existem?" a uma funcao filtrada por
+    // ano devolveria sempre o ano que ja esta selecionado.
+    function anosComDado() {
+      const anos = new Set();
+      ((dadosGlobais.fluxo_mensal || {}).transacoes || []).forEach(t => {
+        const a = parseInt(((t.mes_vencimento || '').split('/')[1] || ''), 10);
+        if (a) anos.add(a);
+      });
+      (dadosGlobais.faturas_cartao || []).forEach(f => {
+        const a = parseInt(((f.mes || '').split('/')[1] || ''), 10);
+        if (a) anos.add(a);
+      });
+      return [...anos].sort((x, y) => x - y);
+    }
+
+    // Qual ano abrir: o vigente, se tiver dado; senao o mais recente que tiver.
+    // Ano guardado que nao existe mais no arquivo e descartado — senao a tela
+    // abriria vazia sem dizer por que.
+    function definirAnoInicial() {
+      const anos = anosComDado();
+      if (!anos.length) { anoDashboard = anoDashboard || new Date().getFullYear() % 100; return; }
+      if (anoDashboard && anos.includes(anoDashboard)) return;
+      const vigente = new Date().getFullYear() % 100;
+      anoDashboard = anos.includes(vigente) ? vigente : anos[anos.length - 1];
+    }
+
+    function trocarAno(novo) {
+      anoDashboard = novo;
+      try { localStorage.setItem('anoDashboard', String(novo)); } catch (e) { /* modo privado */ }
+      renderizarTodas();
+    }
+
+    // O seletor so aparece quando ha mais de um ano: botao unico que nao escolhe
+    // nada e papel de parede, a mesma regra do bloco de pendencias.
+    function renderizarSeletorDeAno() {
+      const el = document.getElementById('seletor_ano');
+      if (!el) return;
+      const anos = anosComDado();
+      if (anos.length < 2) { el.innerHTML = ''; return; }
+      el.innerHTML = '<span class="ambito-rotulo">Ano</span>' + anos.map(a =>
+        `<button class="ambito-btn${a === anoDashboard ? ' ativo' : ''}" data-ano="${a}" ` +
+        `onclick="trocarAno(${a})">${2000 + a}</button>`).join('');
     }
 
     // Categorias que se repetem todo mês independentemente de comportamento.
@@ -2535,8 +2593,24 @@
     }
 
     // Cabecalho de cada fatura, vindo do proprio arquivo do banco.
-    function faturasDoCartao() {
+    //
+    // **Duas perguntas, dois acessos.** `faturasDoCartao()` e a VISTA do ano
+    // selecionado: e o que as telas somam e listam. `todasAsFaturas()` e a
+    // CADEIA, sem corte de ano, e existe porque o saldo que rola atravessa a
+    // virada — o que sobrou da fatura de Dez/26 aparece como saldo anterior da
+    // de Jan/27, e quem precisa achar "a fatura seguinte" nao pode parar em
+    // 31/12. Com um ano so as duas eram a mesma coisa, e por isso havia uma.
+    //
+    // Misturar as duas e caro nos dois sentidos: a vista sem corte somaria
+    // Jan/27 dentro do total de 2026, e a cadeia com corte faria o saldo rolado
+    // de dezembro parecer divida nova em janeiro — a mesma dupla contagem ja
+    // documentada em 22/09, so que na fronteira do ano.
+    function todasAsFaturas() {
       return dadosGlobais.faturas_cartao || [];
+    }
+
+    function faturasDoCartao() {
+      return todasAsFaturas().filter(f => mesNoEscopo(f.mes));
     }
 
     // Do que a fatura do mês é feita: consumo, taxa e parcela.
@@ -2591,7 +2665,7 @@
     function emAbertoQueNaoRolou(f) {
       const aberto = Math.max(0, f.em_aberto || 0);
       if (aberto <= 0.05) return 0;
-      const seguinte = faturasDoCartao()
+      const seguinte = todasAsFaturas()
         .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
         .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
       if (!seguinte) return aberto;
@@ -3066,9 +3140,19 @@
     function perfilDasRecorrentes() {
       const porChave = {};
       const idx = indiceDeChavesRecorrentes();
+      // **O histórico atravessa o ano, e a projeção não.** Perguntar "esta conta
+      // existe e quanto costuma custar" é uma pergunta sobre o passado; limitar
+      // esse passado ao ano selecionado faria, em 1º de janeiro, toda recorrente
+      // ficar com um mês de histórico — abaixo do piso de 3 — e a previsão do
+      // mês inteiro sumir em silêncio. É o Painel voltando a dizer "só cartão",
+      // que é exatamente o defeito que a projeção pela mediana existe para
+      // corrigir, e ele dispararia sozinho na virada do ano.
+      //
+      // Quem continua preso ao ano é o ALVO (`recorrentesFaltandoEm(mes)`), que
+      // recebe um mês. São duas perguntas diferentes sobre o mesmo dado, como
+      // já eram "quem entra no total" e "o que prova que a conta foi paga".
       transacoesSemFiltroDeAno()
-        .filter(t => mesNoEscopo(t.mes_vencimento)
-                  && t.origem !== 'holerite_elektro'
+        .filter(t => t.origem !== 'holerite_elektro'
                   && !veioDoCartao(t)
                   && saiDoCaixaDela(t)
                   && t.valor > 0
@@ -3203,9 +3287,10 @@
     // regra acabou de recusar.
     function recorrentesSemIdentificacao() {
       const porChave = {};
+      // O histórico atravessa o ano aqui também, pelo mesmo motivo de
+      // `perfilDasRecorrentes` — ver o comentário longo lá em cima.
       transacoesSemFiltroDeAno()
-        .filter(t => mesNoEscopo(t.mes_vencimento)
-                  && t.origem !== 'holerite_elektro'
+        .filter(t => t.origem !== 'holerite_elektro'
                   && !veioDoCartao(t)
                   && saiDoCaixaDela(t)
                   && t.valor > 0
@@ -4631,7 +4716,7 @@
     // Sem a fatura seguinte importada nao da para saber se foi paga: devolve null
     // para a tela dizer "não cadastrado" em vez de fingir que nao houve pagamento.
     function pagamentosQueQuitaram(cartao, mes) {
-      const doCartao = faturasDoCartao()
+      const doCartao = todasAsFaturas()
         .filter(f => (f.cartao || '4846') === cartao)
         .sort((a, b) => (a.vencimento || '').localeCompare(b.vencimento || ''));
       const i = doCartao.findIndex(f => f.mes === mes);
@@ -4775,7 +4860,7 @@
 
         <div class="grid">
           ${cartaoKpi('Sai por mês', moeda(parcelaMensal), `${contratos.length} contratos`, 'var(--accent-yellow)')}
-          ${cartaoKpi('Pago em ' + (2000 + ANO_DASHBOARD), moeda(pagoNoAno), `${contratos.reduce((s, c) => s + c.pagas.length, 0)} parcelas`, 'var(--accent-green)')}
+          ${cartaoKpi('Pago em ' + (2000 + anoDashboard), moeda(pagoNoAno), `${contratos.reduce((s, c) => s + c.pagas.length, 0)} parcelas`, 'var(--accent-green)')}
           ${cartaoKpi('Ainda a vencer', aVencerTotal > 0 ? moeda(aVencerTotal) : 'não dá para projetar',
               comPrazo.length ? `${comPrazo.reduce((s, c) => s + c.aVencer.length, 0)} parcelas com prazo conhecido` : '', 'var(--accent-red)')}
           ${cartaoKpi('Contratos sem prazo', String(semPrazo.length), semPrazo.length ? 'total de parcelas não cadastrado' : 'todos têm prazo')}
@@ -4838,10 +4923,10 @@
               </div>
               <div class="kpi-sub" style="margin-bottom:12px">
                 ${c.numeroAtual} paga(s) · ${c.total - c.numeroAtual} a vencer · ${moeda(c.restante)} restante
-                ${c.pagoAntes > 0 ? ` · ${moeda(c.pagoAntes)} pagos antes de ${2000 + ANO_DASHBOARD}, fora desta dashboard` : ''}
+                ${c.pagoAntes > 0 ? ` · ${moeda(c.pagoAntes)} pagos antes de ${2000 + anoDashboard}, fora desta dashboard` : ''}
               </div>` : `
               <div class="kpi-sub" style="margin:10px 0 12px">
-                ${c.pagas.length} parcela(s) pagas em ${2000 + ANO_DASHBOARD}, ${moeda(c.pagoAqui)}.
+                ${c.pagas.length} parcela(s) pagas em ${2000 + anoDashboard}, ${moeda(c.pagoAqui)}.
                 Sem saber quantas o contrato tem, não dá para dizer quanto falta — o holerite
                 não traz esse número.
               </div>`}
@@ -4908,11 +4993,14 @@
       const linhas = [];
 
       [...new Set(faturasDoCartao().map(f => f.cartao || '4846'))].forEach(cartao => {
-        const doCartao = faturasDoCartao()
+        const doCartao = todasAsFaturas()
           .filter(f => (f.cartao || '4846') === cartao)
           .sort((a, b) => (a.vencimento || '').localeCompare(b.vencimento || ''));
 
         doCartao.forEach((f, i) => {
+          // A cadeia acima atravessa o ano para poder olhar a seguinte; a LINHA
+          // continua sendo so do ano selecionado.
+          if (!mesNoEscopo(f.mes)) return;
           // Fatura que ainda nao venceu nao esta em atraso: nao ter pagamento e
           // o esperado, nao pagamento a menor.
           if ((f.vencimento || '') > hoje) return;
@@ -5024,9 +5112,9 @@
     function dadosFluxoDeCaixa() {
       const hoje = new Date();
       const hojeOrdinal = hoje.getMonth() + 12 * hoje.getFullYear();
-      const ano = 2000 + ANO_DASHBOARD;
+      const ano = 2000 + anoDashboard;
 
-      const meses = MES_ORDEM.map(m => `${m}/${ANO_DASHBOARD}`);
+      const meses = MES_ORDEM.map(m => `${m}/${anoDashboard}`);
       const todas = ((dadosGlobais.fluxo_mensal || {}).transacoes || []).filter(noAmbito);
 
       const doMes = mv => todas.filter(t => t.mes_vencimento === mv);
@@ -5495,11 +5583,42 @@
         return;
       }
 
-      const a = apurarIrpf(regras);
-      // ANO_DASHBOARD guarda só os dois últimos dígitos (26), porque é assim que
+      // anoDashboard guarda só os dois últimos dígitos (26), porque é assim que
       // o mês de vencimento vem escrito ("Ago/26").
-      const anoBase = 2000 + ANO_DASHBOARD;
+      const anoBase = 2000 + anoDashboard;
       const exercicio = anoBase + 1;
+
+      // **A tabela do IRPF é de um ano-calendário só, e a tela tem de conferir.**
+      //
+      // Enquanto a dashboard cobria 2026 e nada mais, o ano do cálculo e o ano da
+      // tabela eram o mesmo por construção. Com o seletor de ano eles passam a
+      // poder divergir — e aí a aba calcularia o imposto de 2027 com a faixa, a
+      // parcela a deduzir e os limites de 2026, entregando um número com cara de
+      // fato. É a regra de ouro dos dados aplicada a uma conta em vez de a uma
+      // célula: onde não há tabela, a tela diz que não há, não estima.
+      //
+      // O arquivo já descrevia o ano em prosa, em dois lugares que se
+      // contradiziam (`_nota` falava dos limites da declaração de 2026,
+      // `_nota_tabela_progressiva` do ano-calendário 2026) e que **nenhum código
+      // lia**. Agora é campo, e é lido.
+      const anoDaTabela = regras.ano_calendario_da_tabela;
+      if (anoDaTabela && anoDaTabela !== anoBase) {
+        container.innerHTML = `
+          <div class="aviso aviso-atencao">
+            <b>Não dá para apurar ${anoBase}: a tabela cadastrada é a de ${anoDaTabela}.</b><br>
+            As faixas, as parcelas a deduzir e os limites de dedução em
+            <code>data/regras-irpf.json</code> valem para o ano-calendário ${anoDaTabela}.
+            Calcular ${anoBase} com elas daria um imposto com aparência de fato e valor errado,
+            então esta aba não calcula.<br>
+            Para abrir ${anoBase} aqui: atualizar <code>tabela_progressiva_anual</code>,
+            <code>tabela_plr_anual</code> e <code>limites</code> com os valores de ${anoBase},
+            e então <code>ano_calendario_da_tabela</code>.<br>
+            O ano de ${anoDaTabela} continua inteiro — é só trocar no seletor de ano, acima.
+          </div>`;
+        return;
+      }
+
+      const a = apurarIrpf(regras);
       const ordem = ['saude', 'instrucao', 'previdencia_oficial', 'previdencia_privada'];
       const grupos = ordem.map(k => a.grupos[k]).filter(Boolean);
 
@@ -5832,7 +5951,7 @@
 
       // Fatura cujo ciclo seguinte já devia ter chegado.
       const porCartao = {};
-      faturasDoCartao().forEach(f => {
+      todasAsFaturas().forEach(f => {
         if (!porCartao[f.cartao] || f.vencimento > porCartao[f.cartao].vencimento) porCartao[f.cartao] = f;
       });
       Object.values(porCartao)
@@ -5903,6 +6022,8 @@
     }
 
     function renderizarTodas() {
+      definirAnoInicial();
+      renderizarSeletorDeAno();
       renderizarAlertaDeDados();
       atualizarAvisoAmbito();
       popularFiltros();
@@ -6162,20 +6283,10 @@
       // Meses de fatura em ordem cronologica, nao alfabetica
       const MES_ORDEM = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
-    // Ano que a dashboard cobre. Lancamentos de outros anos ficam fora de todas
-    // as visoes ate que se decida incorpora-los.
-    const ANO_DASHBOARD = 26;
-
-    // Balde dos lancamentos que pertencem a uma fatura de 2026 mas cujo mes
-    // exato o importador nao registrou. Contam no total, sem mes fingido.
-    const MES_A_CONFIRMAR = 'A confirmar';
-
-    function mesNoEscopo(mv) {
-      if (!mv) return false;
-      if (mv === MES_A_CONFIRMAR) return true;
-      const ano = parseInt((mv.split('/')[1] || ''), 10);
-      return ano === ANO_DASHBOARD;
-    }
+    // (A copia local destas duas que existia aqui foi removida: ela SOMBREAVA as
+    // de fora, entao esta funcao continuaria filtrando pelo ano congelado depois
+    // de o seletor mudar, e os selects de Lancamentos mostrariam um ano
+    // diferente do resto da tela.)
       const cronologico = (a, b) => {
         const [ma, aa] = a.split('/');
         const [mb, ab] = b.split('/');

@@ -919,16 +919,21 @@ todos.sort((a, b) => a.data.localeCompare(b.data)).forEach(item => {
 // ---------- relatório ----------
 
 // O extrato lista o Pix agendado para depois da virada do ano, e a dashboard
-// so enxerga 2026 (`ANO_DASHBOARD`). Gravar um lancamento de 2027 cria um mes
+// so enxerga os anos abaixo. Gravar um lancamento fora deles cria um mes
 // `Jan/27` que nenhuma tela mostra: ele nao aparece em lugar nenhum, mas entra
 // nas somas por fora e faz o seletor de ambito divergir da tela (foi o que
 // aconteceu com os R$ 157,80 da Claro agendada para 05/01/2027).
 //
 // Fica de fora e e DITO, em vez de entrar invisivel. Quando a dashboard abrir
 // 2027, reimportar o mesmo arquivo traz os agendados junto.
-const ANO_DA_DASHBOARD = '2026';
-const foraDoAno = transacoes.filter(t => t.data.slice(0, 4) !== ANO_DA_DASHBOARD);
-if (foraDoAno.length) transacoes = transacoes.filter(t => t.data.slice(0, 4) === ANO_DA_DASHBOARD);
+// A dashboard ganhou seletor de ano em 23/12 e passou a mostrar 2026 e 2027, os
+// dois. O filtro continua existindo -- ele nao servia so para o escopo de um ano
+// so: ele e tambem a guarda contra data absurda (um 2019 digitado errado entra
+// em silencio e some de todas as telas). Entao a lista acompanha a dashboard, em
+// vez de sumir.
+const ANOS_DA_DASHBOARD = ['2026', '2027'];
+const foraDoAno = transacoes.filter(t => !ANOS_DA_DASHBOARD.includes(t.data.slice(0, 4)));
+if (foraDoAno.length) transacoes = transacoes.filter(t => ANOS_DA_DASHBOARD.includes(t.data.slice(0, 4)));
 
 const por = n => transacoes.filter(t => t.natureza === n);
 const soma = arr => Math.round(arr.reduce((s, t) => s + t.valor, 0) * 100) / 100;
@@ -950,7 +955,7 @@ transacoes.forEach(t => {
   g[k].n++; g[k].soma += t.valor;
 });
 if (foraDoAno.length) {
-  console.log(`${foraDoAno.length} lançamento(s) fora de ${ANO_DA_DASHBOARD} ficaram de fora — a dashboard só enxerga esse ano:`);
+  console.log(`${foraDoAno.length} lançamento(s) fora de ${ANOS_DA_DASHBOARD.join('/')} ficaram de fora — a dashboard não enxerga esse ano:`);
   foraDoAno.forEach(t => console.log(
     `   ${t.data.split('-').reverse().join('/')}  ${brl(t.valor).padStart(12)}  ${t.descricao_original || t.descricao}`));
   console.log('   Reimporte este arquivo quando a dashboard abrir o ano seguinte.\n');

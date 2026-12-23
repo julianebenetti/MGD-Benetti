@@ -3018,6 +3018,161 @@ Suíte em **580 testes**, `conciliar.js` íntegro.
    sem categoria** nas faturas de Ago e Set/26 do 3794, cujos arquivos não vieram
    neste lote. A regra existe; só alcança o mês que for relido.
 
+### 2027 aberto: seletor de ano, e por que trocar o número seria errado (23/12)
+A Juliane pediu para abrir 2027. **Trocar `ANO_DASHBOARD` de 26 para 27 era o
+caminho óbvio e teria apagado 2026 inteiro da tela** — o histórico, as dívidas, a
+projeção das recorrentes e o ano-calendário que ela ainda vai declarar no IRPF
+entregue em 2027. Virou **seletor**, como o de âmbito, e os dois anos convivem.
+
+**O mês continua pertencendo a um ano só, de propósito.** Fluxo de Caixa,
+"vs. média anterior", "Pago em <ano>" e o IRPF são contas anuais por natureza;
+juntar 24 meses numa lista só faria cada uma delas misturar dois
+anos-calendário.
+
+- `anoDashboard` é estado (`localStorage`), não constante. Abre no ano vigente
+  se ele tiver dado; senão no mais recente que tiver. Ano guardado que não
+  existe mais no arquivo é descartado — senão a tela abriria vazia sem dizer por
+  quê.
+- **Os anos vêm do próprio dado** (`anosComDado()`), nunca de uma lista no
+  código: no dia em que chegar a primeira fatura de 2028 o botão aparece
+  sozinho. Ele lê as transações **cruas**, não `todasTransacoes()` — perguntar
+  "que anos existem?" a uma função já filtrada por ano devolveria sempre o ano
+  selecionado.
+- **O seletor só aparece com mais de um ano.** Botão único que não escolhe nada
+  é papel de parede, a mesma regra do bloco de pendências.
+
+**Havia duas cópias de `ANO_DASHBOARD` e de `mesNoEscopo`, e a segunda sombreava
+a primeira** dentro de `popularFiltros()`. Com a constante virando estado isso
+deixaria os selects de Lançamentos filtrando por um ano congelado enquanto o
+resto da tela mudava. A cópia local foi removida.
+
+#### `faturasDoCartao()` era uma função para duas perguntas
+Ela devolvia **todas** as faturas, sem corte de ano, e era usada tanto para
+somar o que a tela mostra quanto para achar "a fatura seguinte". Com um ano só
+as duas coisas eram a mesma; com dois, misturar é caro nos dois sentidos:
+
+| | |
+|---|---|
+| vista sem corte | Jan/27 somaria dentro do total de 2026 |
+| cadeia com corte | o saldo rolado de Dez/26 pareceria dívida nova em Jan/27 |
+
+O segundo é a dupla contagem já documentada em 22/09, agora na fronteira do ano.
+Agora `faturasDoCartao()` é a **vista** do ano selecionado e `todasAsFaturas()`
+é a **cadeia**, usada por `emAbertoQueNaoRolou`, por `pagamentosQueQuitaram`,
+pela pendência "o ciclo seguinte já devia ter chegado" e pela lista de fatura em
+atraso — esta última percorre a cadeia para olhar a seguinte mas **só emite
+linha do ano selecionado**.
+
+**Verificado deixando a vista sem corte**: 3 testes falham, e o "em aberto no
+cartão" de 2026 salta de R$ 30.070,62 para R$ 70.340,83 somando Jan/27 dentro
+do ano errado.
+
+**O efeito disso no número, e ele é tranquilizador:** o em aberto de 2026 caiu
+de R$ 68.100,56 para **R$ 30.070,62** — não porque dívida sumiu, mas porque o
+saldo do Azul e do Infinite rolou para as faturas de Jan/27, onde aparece maior.
+Somando as duas vistas, R$ 70.340,83: cada saldo rolado aparece **uma vez**, no
+ano da fatura que hoje o carrega.
+
+#### O IRPF não calcula ano que a tabela não cobre
+Faixa, parcela a deduzir e limites valem para **um ano-calendário só**. Com o
+seletor, a aba calcularia o imposto de 2027 com a tabela de 2026 e entregaria um
+número com cara de fato. É a regra de ouro dos dados aplicada a uma **conta** em
+vez de a uma célula: onde não há tabela, a tela diz que não há.
+
+**O arquivo já descrevia o ano em prosa, em dois lugares que se contradiziam e
+que nenhum código lia:** `_nota` fala dos limites da declaração de 2026 e
+`_nota_tabela_progressiva` do ano-calendário 2026, enquanto os campos de topo
+diziam `ano_calendario_de_referencia: 2025`. Virou campo —
+**`ano_calendario_da_tabela`** — e é lido. **Verificado desligando a guarda:** a
+tela passa a imprimir "Ano-base 2027" com os números de 2026.
+
+#### A projeção das recorrentes ia parar sozinha em 1º de janeiro
+`perfilDasRecorrentes()` filtrava o histórico por `mesNoEscopo`. Com o seletor em
+2027, em 1º de janeiro **toda conta ficaria com um mês de histórico** — abaixo do
+piso de 3 — e a previsão do mês inteiro sumiria em silêncio. É o Painel voltando
+a dizer "só cartão", exatamente o defeito que a projeção pela mediana existe para
+corrigir, e dispararia sozinho na virada.
+
+**O histórico atravessa o ano; a projeção, não.** "Esta conta existe e quanto
+costuma custar" é pergunta sobre o passado; quem continua preso ao ano é o alvo
+(`recorrentesFaltandoEm(mes)`), que recebe um mês. São duas perguntas diferentes
+sobre o mesmo dado, como já eram "quem entra no total" e "o que prova que a conta
+foi paga". Corrigido nas três cópias (tela, `contas-a-vencer.js` e o recálculo
+independente da suíte).
+
+#### O alerta do celular cobrava três vezes o que ela deve — e isso é anterior a hoje
+Achado ao testar uma janela que cruza o ano. **`contas-a-vencer.js` nunca
+aprendeu a descontar o saldo que rolou**, regra que a tela tem desde 22/09:
+ele somava o `em_aberto` cru de toda fatura da janela. **Oitava vez que uma
+regra vive num lugar e falta no outro** — e esta é a pior delas, porque chega no
+telefone dela antes de ela decidir o que pagar.
+
+Só aparecia quando a janela cruza um mês, que é rotina. Em **28/11 com 5 dias**
+ele dizia *"pagamento parado R$ 74.957,39"* listando o Azul de Nov/26
+(R$ 23.430,98) **e** o de Dez/26 (R$ 28.838,99) — e o saldo anterior deste é
+exatamente aquele.
+
+E o bloco **saía da janela**, então dizia coisas diferentes conforme o dia: em
+28/11 (depois da primeira correção) ficava vazio com R$ 50 mil parados, em 30/12
+mostrava tudo. Mas ele não é lista de vencimento — existe para o valor parado
+não sumir da tela. Agora é **onde a dívida está hoje**: por cartão de cobrança, a
+fatura mais recente cujo saldo ainda não rolou, independente da janela. Estável
+em qualquer data: **R$ 56.701,93**.
+
+**Verificado revertendo os dois descontos:** 2 testes falham e o alerta volta a
+anunciar **R$ 181.136,40** de fatura parada — mais de três vezes o real. Os
+testes são a forma genérica: nenhuma fatura listada pode ter o saldo já rolado
+para outra, e o total tem de ser menor que a soma ingênua do `em_aberto`.
+
+#### Os dois testes de escopo afirmavam que só existe um ano
+*"Todos os lançamentos estão no escopo de 2026"* e *"Nenhuma fatura de ano
+anterior"* ficaram vermelhos — por a dashboard ter crescido, não por defeito.
+O que eles protegiam de fato continua valendo e virou a afirmação certa:
+**nenhum lançamento nem fatura cai fora dos anos que alguma tela mostra** —
+data absurda (um 2019 digitado errado) some de todas as visões e soma por fora,
+que é o estrago original dos R$ 157,80 da Claro de 2027.
+
+**E a suíte passou a FIXAR o ano** (`trocarAno(ANO)`) em vez de torcer para o
+navegador abrir no mesmo. Sem isso, em 1º de janeiro de 2027 a tela mostraria
+2027 e a referência compararia 2026: **todo total divergiria sem nada estar
+quebrado**. É a âncora em dado vivo que este arquivo já documenta cinco vezes, e
+desta vez o gatilho tinha data marcada.
+
+**Quatro recálculos da suíte misturavam escopo e sem-escopo**, e isso era
+invisível com um ano só: `faturas` e `todas` sem corte contra `divida`/`ajuste`
+com corte (a identidade do cartão divergia pelos 20 lançamentos de Jan/27), e o
+`porAmbito` sem corte contra um `todasTransacoes()` que tem.
+
+#### O que entrou, e o que ainda não dá para ver
+As três faturas de Jan/27 e o Pix da Claro de 05/01/2027 foram importados. Os
+dois importadores passaram a aceitar `['2026','2027']` — **o filtro não some**,
+porque além do escopo ele é a guarda contra data absurda.
+
+| Fatura | Vence | Total | Lançamentos |
+|---|---|---|---|
+| 3794 Azul | 01/01 | **R$ 29.495,77** | 7 |
+| 0442 Infinite | 01/01 | **R$ 10.671,33** | 12 |
+| 4846 Black | 26/01 | R$ 103,11 | 1 |
+| | | **R$ 40.270,21** | |
+
+**O 4846 de Jan/27 mostra por que a correção do pagamento só vale para baixo:**
+é ciclo aberto, com 1 lançamento e `saldo_anterior` zero, o que sugeriria que os
+R$ 27.103,05 de Dez/26 foram quitados. Não há linha de pagamento nenhuma, e o
+guarda das "duas leituras que divergem" recusou corrigir — ciclo recém-aberto
+ainda não mostra o saldo que rolou. Por isso o Black aparece nas duas vistas
+sem dupla contagem: Jan/27 só traz o que é dele.
+
+Suíte em **593 testes**, `conciliar.js` íntegro (55 faturas reconciliam).
+
+**O que falta para 2027 ficar completo, e nada disso é dedução:**
+
+1. **A tabela do IRPF de 2027**, quando a Receita publicar. Até lá a aba diz que
+   não calcula aquele ano, em vez de calcular errado.
+2. **Holerites de out, nov e dez/26** — ainda pendentes, e agora também os de
+   2027 quando vierem.
+3. **Faturas de nov e dez do 0013, 3987 e 3711** (Bradesco).
+4. **O extrato de janeiro**, que é o que vai dizer o que de fato saiu.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

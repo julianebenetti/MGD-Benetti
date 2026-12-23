@@ -113,7 +113,11 @@ function noEscopo(mv) {
     return (config.cartoes || []).some(c => c.final === f && c.pagamento_suspenso);
   };
   const todosLancamentos = dados.fluxo_mensal.transacoes;
-  const faturas = dados.faturas_cartao || [];
+  // Mesma divisão do index.html: `faturas` é a VISTA do ano que a tela mostra,
+  // `todasAsFaturas` é a CADEIA, que atravessa a virada porque o saldo que rola
+  // de Dez/26 aparece como saldo anterior da fatura de Jan/27.
+  const todasAsFaturas = dados.faturas_cartao || [];
+  const faturas = todasAsFaturas.filter(f => noEscopo(f.mes));
 
   // Duas naturezas aparecem no extrato do cartao mas nao sao gasto: o pagamento,
   // que quita a fatura anterior, e a parcela da fatura renegociada, que quita
@@ -184,7 +188,10 @@ function noEscopo(mv) {
   const cobradoTotal = Math.round(faturas.reduce((s, f) => s + f.cobrado, 0) * 100) / 100;
   const dividaNoCartao = dividaParcelada.filter(t => noEscopo(t.mes_vencimento) && veioDoCartao(t));
   const dividaTotal = Math.round(somar(dividaNoCartao) * 100) / 100;
-  const gastoNoCartao = Math.round(somar(todas.filter(veioDoCartao)) * 100) / 100;
+  // `escopo` e nao `todas`: a tela soma o ano selecionado, e `cobradoTotal` vem
+  // de `faturas`, que agora tambem e a vista do ano. Comparar um lado com corte
+  // e outro sem fazia a identidade divergir pelos 20 lancamentos de Jan/27.
+  const gastoNoCartao = Math.round(somar(escopo.filter(veioDoCartao)) * 100) / 100;
   const foraDoCartao = todas.filter(t => !veioDoCartao(t));
   console.log(`    (${faturas.length} faturas · ${ref.totalLinhas} lançamentos de gasto · ` +
     `${pagamentos.length} pagamentos · ${dividaParcelada.length} de dívida parcelada, ${brl(dividaTotal)})`);
@@ -245,6 +252,66 @@ function noEscopo(mv) {
      pagasConferiveis.length > 0, `${pagasConferiveis.length} fatura(s) conferíveis`);
   ok('Toda fatura paga tem o pagamento lançado dentro da fatura seguinte',
      semLancamento.length === 0, semLancamento.slice(0, 4).join(' | '));
+
+  // **O alerta do celular não pode cobrar duas vezes o saldo que rolou.**
+  //
+  // A tela desconta isso desde 22/09 (`emAbertoQueNaoRolou`); o
+  // `contas-a-vencer.js` nunca aprendeu, e somava o `em_aberto` cru de toda
+  // fatura da janela. Só aparecia quando a janela cruza um mês, que é rotina:
+  // em 28/11 com 5 dias ele dizia "pagamento parado R$ 74.957,39" listando o
+  // Azul de Nov/26 (R$ 23.430,98) E o de Dez/26 (R$ 28.838,99), sendo o saldo
+  // anterior deste exatamente aquele. Oitava vez que uma regra vive num lugar e
+  // falta no outro — e esta chega no telefone dela antes de decidir o que pagar.
+  //
+  // Forma genérica do erro, e não o valor de hoje: **nenhuma fatura listada
+  // como parada pode ter o saldo já rolado para outra**, e o total tem de bater
+  // com a soma dos saldos não rolados e NÃO com a soma ingênua.
+  {
+    const saida = require('child_process')
+      .execFileSync('node', [path.join(__dirname, 'contas-a-vencer.js'), '--hoje', '2026-11-28', '--dias', '5'],
+                    { encoding: 'utf8' });
+    const bloco = saida.split('\n');
+    const i = bloco.findIndex(l => /Com pagamento parado/.test(l));
+    const itens = i < 0 ? [] : bloco.slice(i + 1)
+      .filter(l => /^\s{2}\d{2}\/\d{2}\/\d{4}/.test(l))
+      .map(l => l.match(/^\s{2}(\d{2})\/(\d{2})\/(\d{4})\s+R\$\s([\d.,]+)\s\s(.+)$/))
+      .filter(Boolean)
+      .map(m => ({ venc: `${m[3]}-${m[2]}-${m[1]}`, valor: numeroDe('R$ ' + m[4]) }));
+
+    const naoRolouDe = f => {
+      const aberto = Math.max(0, f.em_aberto || 0);
+      if (aberto <= 0.05) return 0;
+      const seg = todasAsFaturas
+        .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
+        .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
+      if (!seg) return aberto;
+      const r = Math.round((aberto - Math.min(aberto, Math.max(0, seg.saldo_anterior || 0))) * 100) / 100;
+      return r > 0.05 ? r : 0;
+    };
+
+    ok('Existe fatura com saldo rolado, para o teste ter o que provar',
+       todasAsFaturas.some(f => naoRolouDe(f) < Math.max(0, f.em_aberto || 0) - 0.05));
+    ok('O alerta lista alguma fatura parada, para as asserções rodarem',
+       itens.length > 0, `${itens.length} item(ns)`);
+
+    // Cada valor listado é um saldo que NÃO rolou — nenhum é o de uma fatura
+    // que a seguinte já carrega.
+    const rolados = todasAsFaturas
+      .filter(f => naoRolouDe(f) <= 0.05 && (f.em_aberto || 0) > 0.05)
+      .map(f => Math.round((f.em_aberto || 0) * 100) / 100);
+    const listouRolado = itens.filter(it =>
+      rolados.some(v => Math.abs(v - it.valor) < 0.05) &&
+      !todasAsFaturas.some(f => Math.abs(naoRolouDe(f) - it.valor) < 0.05));
+    ok('O alerta não lista fatura cujo saldo já rolou para a seguinte',
+       listouRolado.length === 0, listouRolado.map(x => brl(x.valor)).join(' | '));
+
+    const totalAlerta = Math.round(itens.reduce((s, x) => s + x.valor, 0) * 100) / 100;
+    const ingenuo = Math.round(todasAsFaturas
+      .filter(f => (f.em_aberto || 0) > 0.05 && cartaoParado(f.cartao, f.mes))
+      .reduce((s, f) => s + f.em_aberto, 0) * 100) / 100;
+    ok('O total parado do alerta é menor que a soma ingênua do em_aberto',
+       totalAlerta < ingenuo - 0.05, `alerta ${brl(totalAlerta)} · soma ingênua ${brl(ingenuo)}`);
+  }
 
   // **A situacao da fatura tem de concordar com o que foi pago.** O rotulo do
   // arquivo mente nos dois sentidos: "Fatura Paga" sem ter sido quitada (ja
@@ -338,12 +405,28 @@ function noEscopo(mv) {
   ok('Todo lançamento tem mês de fatura', todas.every(t => t.mes_vencimento));
 
   // =====================================================================
-  console.log('\n▸ ESCOPO DO ANO (2026)\n');
+  console.log(`\n▸ ESCOPO DO ANO (20${ANO})\n`);
   // =====================================================================
 
-  igual('Todos os lançamentos estão no escopo de 2026', ref.escopoLinhas, ref.totalLinhas);
-  const mesesFora = [...new Set(todas.map(t => t.mes_vencimento))].filter(m => !noEscopo(m));
-  ok('Nenhuma fatura de ano anterior', mesesFora.length === 0, mesesFora.join(', '));
+  // **Estes dois testes afirmavam que só existe um ano, e isso deixou de ser
+  // verdade em 23/12** — a dashboard ganhou seletor de ano e 2027 entrou.
+  // Mantê-los seria a suíte ficando vermelha por a dashboard ter crescido.
+  //
+  // O que continua tendo de ser verdade, e é o que o guarda original protegia
+  // de fato, é que nenhum lançamento cai FORA dos anos que alguma tela mostra:
+  // data absurda (um 2019 digitado errado) some de todas as visões e soma por
+  // fora, que é o estrago original dos R$ 157,80 da Claro de 2027.
+  const ANOS_MOSTRADOS = [26, 27];
+  const anoDe = mv => parseInt((mv || '').split('/')[1], 10);
+  const foraDoConhecido = [...new Set(todosLancamentos.map(t => t.mes_vencimento))]
+    .filter(m => m && m !== A_CONFIRMAR && !ANOS_MOSTRADOS.includes(anoDe(m)));
+  ok('Nenhum lançamento cai fora dos anos que a dashboard mostra',
+     foraDoConhecido.length === 0, foraDoConhecido.join(', '));
+  ok(`Existe lançamento em 20${ANO}, que é o ano que a suíte confere`,
+     ref.escopoLinhas > 0, `${ref.escopoLinhas} de ${ref.totalLinhas} lançamentos de gasto`);
+  const faturasForaDoConhecido = todasAsFaturas.filter(f => !ANOS_MOSTRADOS.includes(anoDe(f.mes)));
+  ok('Nenhuma fatura cai fora dos anos que a dashboard mostra',
+     faturasForaDoConhecido.length === 0, faturasForaDoConhecido.map(f => f.mes).join(', '));
 
   const mesesReais = [...new Set(escopo.map(t => t.mes_vencimento))].filter(m => m !== A_CONFIRMAR);
   const FATURAS_IMPORTADAS = faturas.map(f => f.mes);
@@ -600,6 +683,72 @@ function noEscopo(mv) {
   await pagina.evaluate(() => trocarAmbito('tudo'));
   await pagina.waitForTimeout(700);
 
+  // **A suíte FIXA o ano em vez de torcer para o navegador abrir no mesmo.**
+  //
+  // A dashboard ganhou seletor de ano em 23/12 e abre no ano vigente. O
+  // recálculo independente daqui usa `ANO`, fixo — então em 1º de janeiro de
+  // 2027 a tela mostraria 2027 e a referência compararia 2026, e TODO total
+  // divergiria sem nada estar quebrado. É literalmente a âncora em dado vivo
+  // que este projeto já documentou cinco vezes, e desta vez o gatilho tem data
+  // marcada. Fixando, o teste vale igual em qualquer dia do calendário.
+  await pagina.evaluate(a => trocarAno(a), ANO);
+  await pagina.waitForTimeout(700);
+
+  // O seletor de ano em si: existe, lista os anos que o arquivo tem, e trocar
+  // de ano muda o que a tela soma. Sem isto, o seletor poderia sumir do HTML e
+  // os 580 testes acima continuariam passando — todos rodam no ano fixado.
+  {
+    const anosNoArquivo = [...new Set(todosLancamentos
+      .map(t => parseInt((t.mes_vencimento || '').split('/')[1], 10))
+      .filter(Boolean))].sort((a, b) => a - b);
+    const anosNaTela = await pagina.evaluate(() =>
+      [...document.querySelectorAll('#seletor_ano .ambito-btn')].map(b => +b.dataset.ano));
+
+    ok('Existe mais de um ano no arquivo, para o seletor ter o que mostrar',
+       anosNoArquivo.length > 1, `anos: ${anosNoArquivo.join(', ')}`);
+    igual('O seletor de ano lista exatamente os anos que o arquivo tem',
+          anosNaTela.join(','), anosNoArquivo.join(','));
+
+    // Trocar de ano tem de mudar o número. Se o seletor for só enfeite — se
+    // `mesNoEscopo` continuar preso a um ano, como a cópia sombra que existia
+    // dentro de `popularFiltros` — os dois anos mostram o mesmo total e isto
+    // acusa. Compara a contagem de meses, que é o que o ano governa.
+    const outro = anosNoArquivo.find(a => a !== ANO);
+    const mesesNoAno = async () => pagina.evaluate(() => mesesDisponiveis().length);
+    const mesesAqui = await mesesNoAno();
+    await pagina.evaluate(a => trocarAno(a), outro);
+    await pagina.waitForTimeout(500);
+    const mesesLa = await mesesNoAno();
+    await pagina.evaluate(a => trocarAno(a), ANO);
+    await pagina.waitForTimeout(500);
+
+    ok('Trocar de ano muda os meses que a tela enxerga',
+       mesesAqui !== mesesLa, `20${ANO}: ${mesesAqui} meses · 20${outro}: ${mesesLa} meses`);
+    igual(`Voltar para 20${ANO} devolve os mesmos meses`, await mesesNoAno(), mesesAqui);
+
+    // **O IRPF não calcula ano que a tabela não cobre.** Faixa, parcela a
+    // deduzir e limites valem para um ano-calendário só; aplicá-los a outro
+    // devolveria um imposto com cara de fato e valor errado. Onde não há
+    // tabela, a tela diz que não há — a regra de ouro aplicada a uma conta.
+    const anoDaTabela = await pagina.evaluate(async () => {
+      const r = await fetch('/api/regras-irpf').then(x => x.ok ? x.json() : null).catch(() => null);
+      return r && r.ano_calendario_da_tabela;
+    });
+    const anoSemTabela = anoDaTabela ? anosNoArquivo.find(a => 2000 + a !== anoDaTabela) : null;
+    ok('O arquivo de regras do IRPF declara de que ano-calendário ele é',
+       !!anoDaTabela, `ano_calendario_da_tabela: ${anoDaTabela}`);
+    if (anoSemTabela) {
+      await pagina.evaluate(a => trocarAno(a), anoSemTabela);
+      await pagina.waitForTimeout(600);
+      const txt = await pagina.evaluate(() => document.getElementById('irpf').innerText);
+      await pagina.evaluate(a => trocarAno(a), ANO);
+      await pagina.waitForTimeout(600);
+      ok(`IRPF de 20${anoSemTabela} não é calculado com a tabela de ${anoDaTabela}`,
+         /tabela cadastrada é a de/.test(txt) && !/Rendimento tributável/.test(txt),
+         txt.replace(/\s+/g, ' ').slice(0, 110));
+    }
+  }
+
   // --- Painel: contabilidade de caixa ---
   //
   // O Painel deixou de mostrar "gasto do mês" e passou a responder o que entra
@@ -700,7 +849,10 @@ function noEscopo(mv) {
     const chaveDe = t => subChave.get(t) || chaveRec(t.descricao);
 
     const perfil = {};
-    todosLancamentos.filter(t => noEscopo(t.mes_vencimento) && foraCartao(t) && projetavel(t)).forEach(t => {
+    // O histórico atravessa o ano (ver o comentário em `perfilDasRecorrentes`, no
+    // index.html): capado ao ano, em 1º de janeiro toda conta ficaria abaixo do
+    // piso de 3 meses e a previsão do mês sumiria inteira.
+    todosLancamentos.filter(t => foraCartao(t) && projetavel(t)).forEach(t => {
       const k = chaveDe(t); if (!k) return;
       (perfil[k] = perfil[k] || { meses: new Set(), valores: [], dias: [] });
       perfil[k].meses.add(t.mes_vencimento); perfil[k].valores.push(t.valor);
@@ -853,7 +1005,7 @@ function noEscopo(mv) {
         t.categoria && t.categoria !== 'nao_classificado' &&
         (t.natureza === 'despesa' || t.natureza === 'divida_parcelada');
       const perfR = {};
-      todosLancamentos.filter(t => noEscopo(t.mes_vencimento) && foraR(t)).forEach(t => {
+      todosLancamentos.filter(t => foraR(t)).forEach(t => {   // histórico atravessa o ano
         const k = chaveR(t.descricao); if (!k) return;
         (perfR[k] = perfR[k] || { meses: new Set(), valores: [] });
         perfR[k].meses.add(t.mes_vencimento); perfR[k].valores.push(t.valor);
@@ -2310,8 +2462,9 @@ function noEscopo(mv) {
   });
 
   console.log('\n▸ SEPARAÇÃO PESSOAL / EMPRESA\n');
+  // Pelo ano selecionado, que e o que `todasTransacoes()` devolve na tela.
   const porAmbito = { pessoal: 0, empresa: 0 };
-  todas.forEach(t => { porAmbito[t.ambito || 'pessoal'] += t.valor; });
+  escopo.forEach(t => { porAmbito[t.ambito || 'pessoal'] += t.valor; });
   console.log(`    (pessoal ${brl(porAmbito.pessoal)} · empresa ${brl(porAmbito.empresa)})`);
 
   ok('Todo lançamento tem âmbito', todas.every(t => t.ambito === 'pessoal' || t.ambito === 'empresa'));
@@ -2428,7 +2581,7 @@ function noEscopo(mv) {
     const naoRolou = f => {
       const aberto = Math.max(0, f.em_aberto || 0);
       if (aberto <= 0.05) return 0;
-      const seg = faturas
+      const seg = todasAsFaturas
         .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
         .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
       if (!seg) return aberto;
@@ -2451,7 +2604,7 @@ function noEscopo(mv) {
        `${rolaram.length} fatura(s) rolaram; diferença ${brl(totalAberto - semRolagem)}`);
 
     rolaram.forEach(f => {
-      const seg = faturas
+      const seg = todasAsFaturas
         .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
         .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
       ok(`${f.cartao} ${f.mes}: o que rolou reaparece como saldo anterior de ${seg.mes}`,
