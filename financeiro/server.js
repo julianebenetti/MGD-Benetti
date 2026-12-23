@@ -32,14 +32,69 @@ function readFinanceiro() {
   }
 }
 
+// Gravacao atomica: escreve num arquivo ao lado e renomeia. O rename e atomico
+// no mesmo sistema de arquivos, entao um processo morto no meio da escrita
+// deixa o arquivo antigo inteiro em vez de um JSON truncado.
 function writeFinanceiro(data) {
   try {
-    fs.writeFileSync(FINANCEIRO_PATH, JSON.stringify(data, null, 2), 'utf8');
+    const tmp = FINANCEIRO_PATH + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmp, FINANCEIRO_PATH);
     return true;
   } catch (err) {
     console.error('Erro escrevendo financeiro.json:', err);
     return false;
   }
+}
+
+// --- Uma gravacao da tela nao pode esvaziar o que ja existe no arquivo ---
+//
+// A tela guarda tudo em `dadosGlobais` e grava o objeto INTEIRO de volta. Se a
+// carga falhar — a aba estava aberta quando o PM2 reiniciou num deploy —
+// `dadosGlobais` fica vazio, e o salvamento seguinte escrevia esse vazio por
+// cima do arquivo bom. Foi o que apagou os 2610 lancamentos em 23/12: o
+// servidor respondeu 200, a tela disse "✓ Salvo", e o dado tinha acabado.
+//
+// A regra nao e "nada pode vir vazio": `pessoas`, `investimentos`, `receitas` e
+// `despesas` estao legitimamente vazias no arquivo. E "o que esta cheio no
+// disco nao pode chegar vazio" — a forma exata do estrago, sem limiar inventado.
+//
+// Vale so para o POST /api/dados, que e substituicao total vinda do navegador.
+// As outras duas rotas que gravam montam o payload a partir do arquivo que o
+// proprio servidor acabou de ler, entao nao tem como carregar o vazio de uma
+// aba velha.
+//
+// Recusar pode, em tese, barrar uma acao legitima (apagar a ultima divida pela
+// tela). Aceita-se: uma recusa custa um aviso, e o erro que ela impede custa o
+// arquivo inteiro.
+const COLECOES_PROTEGIDAS = [
+  ['lançamentos', d => (d.fluxo_mensal || {}).transacoes],
+  ['faturas', d => d.faturas_cartao],
+  ['dívidas', d => d.dividas],
+  ['plano do mês', d => d.plano_do_mes],
+  ['investimentos', d => d.investimentos],
+  ['pessoas', d => d.pessoas],
+  ['receitas', d => d.receitas],
+  ['despesas', d => d.despesas],
+];
+
+function tamanhoDaColecao(v) {
+  if (Array.isArray(v)) return v.length;
+  if (v && typeof v === 'object') return Object.keys(v).length;
+  return 0;
+}
+
+// Devolve as colecoes que esta gravacao esvaziaria. Lista vazia = pode gravar.
+function perdasDaGravacao(novo, atual) {
+  if (!atual) return [];   // sem arquivo ainda: nao ha o que perder
+  const corpoInvalido = !novo || typeof novo !== 'object';
+  return COLECOES_PROTEGIDAS
+    .map(([nome, ler]) => ({
+      nome,
+      antes: tamanhoDaColecao(ler(atual)),
+      depois: corpoInvalido ? 0 : tamanhoDaColecao(ler(novo)),
+    }))
+    .filter(c => c.antes > 0 && c.depois === 0);
 }
 
 function readApontamentos() {
@@ -145,6 +200,15 @@ app.get('/api/dados', (req, res) => {
 
 app.post('/api/dados', (req, res) => {
   const dados = req.body;
+  const perdas = perdasDaGravacao(dados, readFinanceiro());
+  if (perdas.length) {
+    const lista = perdas.map(p => `${p.nome} (${p.antes} \u2192 0)`).join(', ');
+    console.error('[recusado] a gravacao esvaziaria:', lista);
+    return res.status(409).json({
+      error: 'Gravação recusada: esvaziaria ' + lista +
+        '. Esta aba está sem os dados — recarregue a página (Ctrl+Shift+R) antes de editar.',
+    });
+  }
   if (writeFinanceiro(dados)) {
     res.json({ success: true, message: 'Dados salvos com sucesso' });
   } else {

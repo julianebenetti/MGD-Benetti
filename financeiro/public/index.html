@@ -7076,7 +7076,18 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(dadosGlobais)
         });
-        if (!resp.ok) throw new Error(`servidor respondeu ${resp.status}`);
+        if (!resp.ok) {
+          // O servidor diz POR QUE recusou. Sem ler o corpo, a tela mostrava só
+          // "servidor respondeu 409" — um número que não diz o que fazer.
+          let motivo = `servidor respondeu ${resp.status}`;
+          try {
+            const corpo = await resp.json();
+            if (corpo && corpo.error) motivo = corpo.error;
+          } catch (e) { /* resposta sem corpo JSON */ }
+          const erro = new Error(motivo);
+          erro.status = resp.status;
+          throw erro;
+        }
         renderizarTodas();
         const ok = mostrarToast('✓ Salvo', 'sucesso');
         setTimeout(() => ok.remove(), 1500);
@@ -7084,18 +7095,27 @@
         console.error('Erro ao salvar dados:', err);
         // Uma tentativa automática cobre o caso comum: o pedido caiu bem na
         // hora em que o servidor reiniciou durante um deploy.
-        if (tentativa < 2) {
+        // Recusa (409) é decisão do servidor, não falha de rede: repetir só
+        // repete o erro, e esconde o aviso atrás de uma segunda tentativa.
+        if (tentativa < 2 && err.status !== 409) {
           setTimeout(() => salvarDadosAutomatico(tentativa + 1), 1500);
           return;
         }
+        // Numa recusa o servidor ja explica o que houve e o que fazer; o texto
+        // generico terminava em "tente de novo", que e o conselho errado —
+        // repetir nao resolve, recarregar resolve.
         const falhou = mostrarToast(
-          `⚠️ Não conseguiu salvar (${err.message}). A edição pode não ter sido gravada — confira e tente de novo.`,
+          err.status === 409
+            ? `⚠️ ${err.message}`
+            : `⚠️ Não conseguiu salvar (${err.message}). A edição pode não ter sido gravada — confira e tente de novo.`,
           'erro'
         );
         falhou.style.cursor = 'pointer';
         falhou.title = 'Clique para dispensar';
         falhou.onclick = () => falhou.remove();
-        setTimeout(() => falhou.remove(), 15000);
+        // A recusa fica na tela até ser clicada: ela significa que esta aba está
+        // sem os dados, e sumir sozinha em 15s é como não ter avisado.
+        if (err.status !== 409) setTimeout(() => falhou.remove(), 15000);
       }
     }
 

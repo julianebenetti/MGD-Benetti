@@ -3176,6 +3176,90 @@ Suíte em **593 testes**, `conciliar.js` íntegro (55 faturas reconciliam).
 3. **Faturas de nov e dez do 0013, 3987 e 3711** (Bradesco).
 4. **O extrato de janeiro**, que é o que vai dizer o que de fato saiu.
 
+### A dashboard zerada depois do deploy, e o salvamento que apagou tudo (23/12)
+
+Depois do `atualizar.sh`, a Juliane mandou o print: **tudo zerado**. Painel com
+"Sem dados", seletor de mês vazio, seletor de ano vazio.
+
+**A primeira hipótese estava errada, e a própria tela desmentiu.** Eu disse que
+devia ser `financeiro.json` com marcador de conflito do `git stash pop` — JSON
+inválido faz `readFinanceiro()` devolver `null` e `/api/dados` responder 404.
+Quebrei o arquivo de propósito aqui para comparar, e as duas telas **não são
+iguais**:
+
+| | 404 (JSON inválido) | a tela dela |
+|---|---|---|
+| `renderizarTodas()` | nunca roda — o `throw` vem antes | **rodou** |
+| Blocos do Painel | caixas cruas, vazias | **"Sem dados · Use Ferramentas → Importar"** |
+| Topo | **"⚠ Erro ao carregar dados"** | nada |
+
+A mensagem "Sem dados" é desenhada pelo código, e o aviso de erro não existia.
+Só há um estado que produz isso: **o servidor respondeu 200 com um arquivo
+válido e vazio.** O dado não estava corrompido — tinha sido apagado.
+
+**A causa é a tela gravar o objeto inteiro de volta.** `salvarDadosAutomatico()`
+faz `POST /api/dados` com `JSON.stringify(dadosGlobais)`. Se a carga falha — a
+aba estava aberta quando o PM2 reiniciou no deploy — `dadosGlobais` fica `{}`, e
+o salvamento seguinte escreve esse `{}` por cima do arquivo bom. O servidor
+respondia **200** e a tela dizia **"✓ Salvo"**. Pior: `salvarDadosAutomatico()`
+**repete uma vez** quando falha, com um comentário dizendo que isso cobre
+justamente o servidor reiniciando num deploy — então a segunda tentativa
+insistia em gravar o vazio.
+
+Recuperado do próprio repositório (`git checkout HEAD -- data/financeiro.json`),
+com cópia do arquivo de antes em `data/backups-deploy/` para o caso de ele ainda
+guardar decisão dela: **2610 lançamentos de volta**.
+
+**O guarda: o que está cheio no disco não pode chegar vazio.** Antes de gravar,
+o servidor compara cada coleção do corpo com a do arquivo e **recusa com 409** se
+alguma iria de cheia para vazia, dizendo quais e de que tamanho.
+
+- **A regra não é "nada pode vir vazio"**: `pessoas`, `investimentos`, `receitas`
+  e `despesas` estão legitimamente vazias no arquivo. É a forma exata do
+  estrago, sem limiar inventado — nada de "recusar se perder mais de X%".
+- **Vale só no `POST /api/dados`**, que é substituição total vinda do navegador.
+  As outras duas rotas que gravam (importar carga, apagar carga) montam o
+  payload a partir do arquivo que o próprio servidor acabou de ler, então não
+  têm como carregar o vazio de uma aba velha.
+- **Recusar pode, em tese, barrar uma ação legítima** — apagar a última dívida
+  pela tela. Aceita-se, e a assimetria é o argumento: uma recusa custa um aviso,
+  e o erro que ela impede custa o arquivo inteiro.
+- **`writeFinanceiro()` virou atômica** (escreve ao lado e renomeia). Processo
+  morto no meio da escrita deixava um JSON truncado; agora deixa o arquivo
+  antigo inteiro. É a mesma perda por outro caminho.
+
+**A tela passou a dizer POR QUE foi recusada.** Ela mostrava só
+`servidor respondeu 409` — um número que não diz o que fazer. Agora lê o corpo
+da resposta, e mais duas coisas mudaram no mesmo lugar:
+
+1. **Não repete numa recusa.** O 409 é decisão do servidor, não falha de rede;
+   repetir só repete o erro e esconde o aviso atrás de uma segunda tentativa. A
+   repetição continua valendo para falha de rede, que é o caso para o qual ela
+   foi escrita.
+2. **O aviso de recusa fica até ser clicado**, em vez de sumir em 15s como os
+   outros. Ele significa "esta aba está sem os dados"; sumir sozinho é como não
+   ter avisado. E o texto genérico terminava em **"tente de novo"**, que é o
+   conselho errado — quem resolve é recarregar.
+
+6 testes novos, **verificados desligando o guarda de propósito** (3 falham, e o
+arquivo é de fato esvaziado — só a gravação legítima do teste seguinte o repõe):
+o objeto vazio é recusado, a recusa nomeia as coleções com o tamanho, o arquivo
+fica **byte a byte** intacto, e — a outra metade, que importa igual — **o
+salvamento legítimo continua sendo aceito e não muda nada do arquivo**. Guarda
+que recusa tudo protege o arquivo impedindo a Juliane de usar a tela.
+
+**Os POST desses testes não passam pelo `dadosGlobais` da página**, de propósito:
+a essa altura da suíte ele pode carregar resíduo de teste, e gravá-lo é
+exatamente o acidente que já apagou o plano de verdade dela uma vez. O corpo sai
+do arquivo em disco. Todos os gravadores usam `JSON.stringify(x, null, 2)`, então
+devolver o próprio arquivo é round-trip canônico — e um dos testes prova isso
+comparando o texto byte a byte.
+
+**Para a próxima vez: feche as abas da dashboard antes de rodar o deploy.** O
+guarda agora impede o estrago, mas a aba velha continua sendo uma aba sem dados.
+
+Suíte em **599 testes**, `conciliar.js` íntegro.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

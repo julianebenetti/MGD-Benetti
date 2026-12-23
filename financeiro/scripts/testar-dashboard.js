@@ -3062,6 +3062,64 @@ function noEscopo(mv) {
      JSON.stringify(planoDepois) === JSON.stringify(planoOriginal),
      `antes: ${JSON.stringify(planoOriginal || null).slice(0, 80)} · depois: ${JSON.stringify(planoDepois).slice(0, 80)}`);
 
+  // ---------------------------------------------------------------
+  // O servidor recusa a gravacao que esvazia o arquivo (23/12)
+  //
+  // A tela grava `dadosGlobais` INTEIRO de volta. Com a aba aberta durante um
+  // deploy, a carga falha, `dadosGlobais` fica vazio, e o salvamento seguinte
+  // escrevia esse vazio por cima do arquivo bom — o servidor respondia 200 e a
+  // tela dizia "✓ Salvo". Foi assim que os 2610 lancamentos sumiram.
+  //
+  // Os POST daqui NAO passam pelo `dadosGlobais` da pagina: a essa altura ele
+  // pode carregar residuo de teste, e grava-lo e exatamente o acidente que ja
+  // apagou o plano de verdade dela uma vez. O corpo sai do arquivo em disco.
+  console.log('\n▸ Gravação que esvazia o arquivo');
+
+  const contarColecoes = d => ({
+    lancamentos: ((d.fluxo_mensal || {}).transacoes || []).length,
+    faturas: (d.faturas_cartao || []).length,
+    dividas: (d.dividas || []).length,
+    planos: Object.keys(d.plano_do_mes || {}).length,
+  });
+  const textoAntes = fs.readFileSync(ARQUIVO, 'utf8');
+  const antesDoGuarda = contarColecoes(JSON.parse(textoAntes));
+
+  // O par de sempre: sem colecao cheia no arquivo nao ha o que o guarda possa
+  // recusar, e os testes abaixo passariam vazios.
+  ok('Existe coleção cheia no arquivo para o guarda ter o que proteger',
+     antesDoGuarda.lancamentos > 0 && antesDoGuarda.faturas > 0,
+     JSON.stringify(antesDoGuarda));
+
+  const postar = async corpo => {
+    const r = await fetch(`${URL}/api/dados`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corpo });
+    return { status: r.status, corpo: await r.text() };
+  };
+
+  const recusa = await postar('{}');
+  const textoDepoisDaRecusa = fs.readFileSync(ARQUIVO, 'utf8');
+
+  ok('Gravação com o objeto vazio é recusada — é o que apagou tudo em 23/12',
+     recusa.status === 409, `respondeu ${recusa.status}: ${recusa.corpo.slice(0, 140)}`);
+  ok('A recusa diz quais coleções seriam esvaziadas, e de que tamanho',
+     /lançamentos \(\d+ → 0\)/.test(recusa.corpo), recusa.corpo.slice(0, 180));
+  ok('O arquivo fica byte a byte intacto depois da gravação recusada',
+     textoDepoisDaRecusa === textoAntes,
+     `${textoAntes.length} bytes antes · ${textoDepoisDaRecusa.length} depois`);
+
+  // A outra metade, e ela importa igual: um salvamento de VERDADE tem de passar.
+  // Guarda que recusa tudo protege o arquivo impedindo a Juliane de usar a tela.
+  // Todos os gravadores usam `JSON.stringify(x, null, 2)`, entao devolver o
+  // proprio arquivo nao deixa residuo — e o teste seguinte prova isso.
+  const aceita = await postar(JSON.stringify(JSON.parse(textoAntes)));
+  const textoDepoisDoLegitimo = fs.readFileSync(ARQUIVO, 'utf8');
+
+  ok('Salvamento legítimo continua sendo aceito',
+     aceita.status === 200, `respondeu ${aceita.status}: ${aceita.corpo.slice(0, 140)}`);
+  ok('O salvamento legítimo não mudou nada do arquivo',
+     textoDepoisDoLegitimo === textoAntes,
+     `${textoAntes.length} bytes antes · ${textoDepoisDoLegitimo.length} depois`);
+
   await navegador.close();
 
   // =====================================================================
