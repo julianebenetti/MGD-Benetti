@@ -3549,6 +3549,49 @@ ser cobrado da tela — que não o renderiza por desenho.
 
 Suíte em **641 testes**, `conciliar.js` íntegro.
 
+### O Amazon fechou o ano, e o ciclo em aberto passou a ser por cartão (23/12)
+A Juliane mandou as cinco faturas fechadas do **0013 (Amazon)**, de ago a dez, e
+o extrato em aberto dele. **As cinco conferem**, e com elas a última pendência
+de fatura do ano fechou:
+
+| 0013 | Ago | Set | Out | Nov | Dez |
+|---|---|---|---|---|---|
+| total | 73,27 | 124,68 | 193,08 | **337,34** | **236,86** |
+
+Os R$ 337,34 de novembro confirmam o boleto de 23/11 que este arquivo já usava
+como prova de que a fatura existia. **Todas pagas** — o Amazon é o único cartão
+em dia.
+
+**E o lote expôs que a correção de uma hora antes era global demais.**
+
+1. **O ciclo em aberto era deduzido da última fatura fechada de QUALQUER
+   cartão.** Funcionou enquanto só havia um documento Bradesco; com dois, o
+   Amazon (que vence dia **15**) herdaria o vencimento do Visa (que passou para
+   o dia **28**). Agora é **por cartão**.
+2. **Cartão sem fatura fechada própria segue o cartão com que é COBRADO.** O
+   8960 nunca teve fatura fechada, então não havia o que consultar e ele ficava
+   num ciclo errado; `agrupa_cobranca_com` responde — é o mesmo documento, com o
+   mesmo vencimento.
+3. **O extrato em aberto do Amazon não fechava por falta do saldo anterior**, e
+   o mecanismo que o deduz exigia um subtotal que este documento não imprime —
+   um dependia do outro. Com um cartão só no documento, o saldo anterior é o que
+   falta para a soma dar o total declarado: 75,99 − (−160,87) = **236,86**. E
+   isso sozinho seria número inventado, então **só é aceito porque bate com a
+   última fatura fechada do cartão** — duas fontes independentes dizendo o
+   mesmo.
+
+**Um teste falhou sem nada estar quebrado, pela sétima vez.** *"Cartão lista as
+compras parceladas não canceladas"* contava 124 e a tela mostrava 123: o Amazon
+parcelou uma compra em 4 com a **primeira parcela em Jan/27**, e a suíte fixa o
+ano em 2026. A tela não mostra outro ano por desenho. O teste passou a contar só
+as compras com alguma parcela no ano fixado.
+
+**Em aberto no cartão, hoje: R$ 72.132,15** — 3794 R$ 29.495,77 · 4846
+R$ 27.206,16 · 0442 R$ 10.671,33 · 3987 R$ 4.325,26 · 8960 R$ 296,88 · 0013
+R$ 75,99 · 3711 R$ 60,76. São **65 faturas** gravadas e **2.892 lançamentos**.
+
+Suíte em **655 testes**, `conciliar.js` íntegro.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

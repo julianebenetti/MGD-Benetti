@@ -2510,7 +2510,13 @@ function noEscopo(mv) {
     return { linhas, parc, kpis };
   });
 
-  const parceladasVisiveis = Object.entries(compras).filter(([, ps]) => !ps[0].compra_cancelada).length;
+  // Compra cujas parcelas caem todas em OUTRO ano não está nesta tela por
+  // desenho — a suíte fixa o ano e a aba só mostra o ano fixado. O Amazon
+  // parcelou em 4 com a primeira em Jan/27, e cobrar isso da tela de 2026 seria
+  // pedir o que ela não renderiza.
+  const parceladasVisiveis = Object.entries(compras)
+    .filter(([, ps]) => !ps[0].compra_cancelada && ps.some(p => noEscopo(p.mes_vencimento)))
+    .length;
   igual('Cartão lista as compras parceladas não canceladas', cartao.parc, parceladasVisiveis);
   cartao.linhas.forEach(l => {
     const esperado = ref.porFatura[`${l.cartao}|${l.mes}`];

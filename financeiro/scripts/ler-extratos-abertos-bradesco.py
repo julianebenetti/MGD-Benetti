@@ -6,7 +6,7 @@ cartao, cada um com seu bloco e seu subtotal, e a coluna de valor vem por
 ultimo (depois da moeda de origem e da cotacao). A linha "SALDO ANTERIOR" e
 marcador de saldo, nao lancamento — entra so para conferir o subtotal.
 """
-import re, sys, json, subprocess
+import re, sys, json, os, subprocess
 
 MES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
 CAB   = re.compile(r'XXXX\.XXXX\.XXXX\.(\d{4})')
@@ -192,6 +192,28 @@ def ler(pdf, mes_alvo=None, venc_iso=None, dia_venc=15):
                 b['subtotal'] = round(b.get('saldo_anterior', 0.0)
                                       + sum(i['valor'] for i in b['itens']), 2)
                 b['subtotal_derivado_do_documento'] = True
+        elif len(blocos) == 1 and 'saldo_anterior' not in blocos[0]:
+            # Um cartao so no documento e o saldo anterior nao impresso: ele e
+            # o que falta para a soma dar o total declarado. Isso sozinho seria
+            # numero inventado, entao so vale se bater com a ULTIMA FATURA
+            # FECHADA deste cartao — duas fontes independentes dizendo o mesmo.
+            b0 = blocos[0]
+            soma_itens = round(sum(i['valor'] for i in b0['itens']), 2)
+            falta = round(total_documento - soma_itens, 2)
+            anterior = (ultima_antes(b0['cartao'], b0['vencimento']) or {}).get('total_declarado')
+            if anterior is not None and abs(anterior - falta) < 0.02:
+                print(f"  ! {b0['cartao']}: saldo anterior nao vem impresso; o total do "
+                      f"documento pede {falta:.2f} e a ultima fatura fechada deste cartao "
+                      f"e {anterior:.2f} — batem, entao e esse")
+                b0['saldo_anterior'] = falta
+                b0['saldo_anterior_deduzido'] = True
+                b0['subtotal'] = total_documento
+                b0['subtotal_derivado_do_documento'] = True
+            else:
+                print(f"  ! nenhum bloco imprime subtotal e a soma deles ({soma_geral:.2f}) "
+                      f"nao da o total declarado ({total_documento:.2f}); o saldo anterior que "
+                      f"faltaria ({falta:.2f}) nao bate com a ultima fatura fechada "
+                      f"({anterior}) — nao da para derivar")
         else:
             print(f"  ! nenhum bloco imprime subtotal e a soma deles ({soma_geral:.2f}) "
                   f"nao da o total declarado ({total_documento:.2f}) — nao da para derivar")
@@ -241,7 +263,10 @@ def dia_de_vencimento_atual(padrao=15):
 # aberto e o DEPOIS dela. E o documento confirma por conta propria — o saldo
 # anterior do extrato de 23/12 e 3.367,94, exatamente o total do documento de
 # dezembro.
-def ciclo_depois_da_ultima_fechada():
+# **Por CARTAO, nao global.** Nem todo documento vence no mesmo dia: o 0013
+# continua no dia 15 e o 3987 passou para o 28 em nov/26. Uma unica resposta
+# para todos carimbaria o ciclo do Amazon com o vencimento do Visa.
+def ciclo_depois_da_ultima_fechada(cartao=None):
     try:
         fechadas = json.load(open('/tmp/bradesco.json', encoding='utf-8'))
     except Exception:
@@ -249,10 +274,25 @@ def ciclo_depois_da_ultima_fechada():
     def iso(v):
         p = str(v).split('/')
         return f'{p[2]}-{p[1]}-{p[0]}' if len(p) == 3 else ''
-    vencs = sorted((f.get('vencimento') or '' for f in fechadas if f.get('vencimento')), key=iso)
-    if not vencs:
+    alvo = [f for f in fechadas
+            if f.get('vencimento') and (cartao is None or str(f.get('cartao')) == str(cartao))]
+    # Cartao que nunca teve fatura fechada propria — o 8960 so apareceu em ciclo
+    # aberto — segue o ciclo do cartao com que e COBRADO: e o mesmo documento,
+    # com o mesmo vencimento.
+    if not alvo and cartao is not None:
+        try:
+            cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                              '..', 'data', 'configuracoes.json'), encoding='utf-8'))
+            junto = next((c.get('agrupa_cobranca_com') for c in cfg.get('cartoes', [])
+                          if str(c.get('final')) == str(cartao)), None)
+        except Exception:
+            junto = None
+        if junto:
+            return ciclo_depois_da_ultima_fechada(junto)
+    if not alvo:
         return None, None
-    d, mm, aa = (int(x) for x in str(vencs[-1]).split('/'))
+    ultimo = sorted(alvo, key=lambda f: iso(f['vencimento']))[-1]
+    d, mm, aa = (int(x) for x in str(ultimo['vencimento']).split('/'))
     mm += 1
     if mm > 12:
         mm, aa = 1, aa + 1
@@ -262,11 +302,15 @@ def ciclo_depois_da_ultima_fechada():
 if __name__ == '__main__':
     todos = []
     dia = dia_de_vencimento_atual()
-    mes_alvo, venc_iso = ciclo_depois_da_ultima_fechada()
-    if mes_alvo:
-        print(f"  ciclo em aberto = o seguinte a ultima fatura fechada lida: {mes_alvo}, vence {venc_iso}")
     for pdf in [a for a in sys.argv[1:] if a.endswith('.pdf')]:
-        for b in ler(pdf, mes_alvo=mes_alvo, venc_iso=venc_iso, dia_venc=dia):
+        for b in ler(pdf, dia_venc=dia):
+            # O ciclo e corrigido por CARTAO depois da leitura: so aqui se sabe
+            # de qual numero o bloco e, e cada documento tem seu vencimento.
+            m_c, v_c = ciclo_depois_da_ultima_fechada(b['cartao'])
+            if m_c and (b['mes'] != m_c or b['vencimento'] != v_c):
+                print(f"  {b['cartao']}: ciclo corrigido para {m_c}, vence {v_c} "
+                      f"(o seguinte a ultima fatura fechada deste cartao)")
+                b['mes'], b['vencimento'] = m_c, v_c
             todos.append(b)
             print(f"{b['cartao']} {b['mes']} n={len(b['itens']):3d} saldo_ant={b['saldo_anterior']:8.2f} "
                   f"soma={b['soma_itens']:9.2f} subtotal={b['subtotal']} "
