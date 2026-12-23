@@ -1,6 +1,6 @@
 {
-  "updated_at": 1797988482,
-  "updated_at_br": "22/12/2026 22:07",
+  "updated_at": 1797995705,
+  "updated_at_br": "23/12/2026 00:07",
   "period_days": 90,
   "total_orders": 8972,
   "total_conversions": 8595,
@@ -357,27 +357,27 @@
     },
     {
       "ID do pedido": "261222HJ4C3RYG",
-      "Status do Pedido": "UNPAID",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-12-22 01:53:09",
       "Sub_id1": "",
-      "Valor de Compra(R$)": "129.9",
-      "Comissao liquida do afiliado(R$)": "5.18301",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "3.00%",
       "Taxa de comissao do vendedor do item": "1.20%",
-      "Comissao Shopee(R$)": "3.897",
-      "Comissao do vendedor(R$)": "1.5588",
-      "Comissao total do pedido(R$)": "5.4558",
+      "Comissao Shopee(R$)": "0",
+      "Comissao do vendedor(R$)": "0",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "03 Unidades Suporte Botijão De Gás Vaso De Planta Com Rodinha Redondo Até 80kg De Madeira 20cm 25cm 30cm",
-      "Status do item do afiliado": "UNPAID",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "23998714882",
       "ID da loja": "464180123",
       "Nome da loja": "BCM Armarinhos",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251603589828015",
-      "conversionStatus": "UNPAID",
+      "conversionStatus": "CANCELLED",
       "data": "2026-12-22"
     },
     {
@@ -582,7 +582,7 @@
     },
     {
       "ID do pedido": "261222HHUD2RYB",
-      "Status do Pedido": "UNPAID",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-22 01:48:09",
       "Sub_id1": "13Dez26VEAPIXELvestidolaise-T5F9KR10BPYWLC6G-mgd",
       "Valor de Compra(R$)": "39.9",
@@ -594,7 +594,7 @@
       "Comissao total do pedido(R$)": "1.197",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Barbante Euroroma cone com 1kg Fio 6",
-      "Status do item do afiliado": "UNPAID",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "12179452906",
       "ID da loja": "344686582",
       "Nome da loja": "Armarinho Fajoni Almeida",
@@ -602,7 +602,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251603288858577",
-      "conversionStatus": "UNPAID",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-22"
     },
     {
@@ -5107,7 +5107,7 @@
     },
     {
       "ID do pedido": "261222GP71R29D",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 17:33:34",
       "Sub_id1": "12Dez26VEAPIXELVestidoBabado-X9GH7DPZH0SYPNYE-mgd",
       "Valor de Compra(R$)": "60.99",
@@ -5119,7 +5119,7 @@
       "Comissao total do pedido(R$)": "1.8297",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vestido elegante Curto Plus Size floral Estampado Premium  Forro   Lastex e Alça Regulagem para Verão confortável natal",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23194528031",
       "ID da loja": "1451761771",
       "Nome da loja": "TICONA",
@@ -5127,7 +5127,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251573614858672",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -7907,7 +7907,7 @@
     },
     {
       "ID do pedido": "261221G90GGUFY",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 13:37:16",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-51KQIX0GYUA3XKQR-mgd",
       "Valor de Compra(R$)": "24.99",
@@ -7919,7 +7919,7 @@
       "Comissao total do pedido(R$)": "1.12455",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Protetor de ouvidos para cachorros anti ruidos contra Barulhos fogos trovões banhos tosa calmante ansiedade Cães Pets",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "48458362090",
       "ID da loja": "1171894916",
       "Nome da loja": "agelasbong.br",
@@ -7927,7 +7927,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251559436812873",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -9157,7 +9157,7 @@
     },
     {
       "ID do pedido": "261221G0QR2RXX",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 11:09:12",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV5-R134ITZ9L3KB60B6-mgd",
       "Valor de Compra(R$)": "23.1",
@@ -9169,7 +9169,7 @@
       "Comissao total do pedido(R$)": "1.5246",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Base Antifúngica e Antibacteriana - Onico Blend Max 5ml 6 em 1",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "49263670913",
       "ID da loja": "1033266012",
       "Nome da loja": "Rivera Cosméticos",
@@ -9177,7 +9177,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251550552822424",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -21757,7 +21757,7 @@
     },
     {
       "ID do pedido": "261220C4XQ87CB",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 22:14:02",
       "Sub_id1": "19Dez26BBCPIXELCestaPaoVimeV1-27KJ7C3N0MXO4262-mgd",
       "Valor de Compra(R$)": "16.99",
@@ -21769,7 +21769,7 @@
       "Comissao total do pedido(R$)": "0.5097",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 4 Unidades Aparelho Clipe Nasal Anti Ronco Magnético Apnéia Dilatador Nasal Sono Leve",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58219632262",
       "ID da loja": "718581928",
       "Nome da loja": "topmilcoisas1",
@@ -21777,7 +21777,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251417642845600",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -37032,7 +37032,7 @@
     },
     {
       "ID do pedido": "2612186Y3VC02C",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 20:46:14",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "114.9",
@@ -37044,7 +37044,7 @@
       "Comissao total do pedido(R$)": "22.98",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Vestido Longo de Linho Tomara que Caia",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "41453103144",
       "ID da loja": "1001582190",
       "Nome da loja": "LUMIA",
@@ -37052,7 +37052,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251239574848606",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
@@ -48557,7 +48557,7 @@
     },
     {
       "ID do pedido": "2612161YE35S3N",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 21:08:38",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-KY83NQVEVYO3WNSE-mgd",
       "Valor de Compra(R$)": "31.89",
@@ -48569,7 +48569,7 @@
       "Comissao total do pedido(R$)": "0.9567",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Bloco de Yoga Pilates 10 x 20 x 7,5cm Tijolo de Alongamento Fisioterapia",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19798187434",
       "ID da loja": "486054992",
       "Nome da loja": "EVA HOME",
@@ -48577,7 +48577,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251068118834505",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -64682,7 +64682,7 @@
     },
     {
       "ID do pedido": "261213Q3E9ETH2",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 16:59:34",
       "Sub_id1": "12dez26veapixelvestidobabado",
       "Valor de Compra(R$)": "61.99",
@@ -64694,7 +64694,7 @@
       "Comissao total do pedido(R$)": "1.8597",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vestido Feminino Viscolycra Estampado Com Transpassado Casual Confortável Plus Size",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58203680742",
       "ID da loja": "1725125758",
       "Nome da loja": "VESTIDOS.COM",
@@ -64702,7 +64702,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250793974894939",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
