@@ -2809,6 +2809,215 @@ Em aberto, e nenhuma decidida por dedução:
 5. **10 lançamentos de extrato sem regra, R$ 3.418,32**, entre eles o
    `CRED CONSIGNAD` de −R$ 253,61 em 28/09 que volta no dia seguinte.
 
+### 16 faturas do Itaú em XLSX, e a situação que não seguia o pagamento (23/12)
+A Juliane mandou **16 faturas em XLSX** — os três cartões Itaú, de jul/26 a
+jan/27. Seis já estavam gravadas e **bateram** (confirmação por fonte nativa do
+que tinha sido lido de PDF), duas divergiam, oito eram novas.
+
+**O XLSX é melhor que o PDF, e as duas divergências provam por quê:**
+
+| | gravado (do PDF) | arquivo (XLSX) |
+|---|---|---|
+| 3794 Out/26 | 28 lançamentos | **31** |
+| 3794 Nov/26 | 27 lançamentos | **26** |
+
+- Os 3 a mais em Out/26 são o **IOF por compra**: o PDF imprime "Repasse de IOF"
+  numa linha agregada e sem data (R$ 13,31), o XLSX lança os quatro separados,
+  cada um colado na compra que o gerou — que é o que permite o IOF herdar a
+  pessoa de quem comprou, regra que este arquivo já documentava e que a linha
+  agregada não tinha como cumprir.
+- O a menos em Nov/26 é um **pagamento que nunca existiu**. O PDF traz
+  `Pagamentos efetuados −144,99` no resumo e o leitor criou um lançamento de
+  pagamento; o XLSX não lista pagamento nenhum, e o cabeçalho não traz a frase
+  "Você pagou". Era o cancelamento do `CTK*MGDASH` que o Itaú pôs no campo de
+  pagamentos do resumo, estando ele já itemizado.
+
+**E isso fechou a `divergencia_documento` declarada em 25/10.** Sem o pagamento
+fantasma, o saldo anterior de Nov/26 é o total inteiro de Out/26 — R$ 15.128,18,
+não os R$ 14.983,19 que o PDF imprimia — e **15.128,18 + 8.302,80 = 23.430,98**,
+o total impresso, ao centavo. A divergência era o Itaú abatendo 144,99 do saldo
+que rola; a cadeia do XLSX diz o número honesto. O campo saiu do dado.
+
+**A correção do pagamento pela fatura seguinte pegou cinco faturas**, e duas
+corrigem número que estava na tela:
+
+- **4846 Set/26: pago era R$ 1.953,56 e é R$ 4.559,34.** O valor antigo vinha da
+  foto de ciclo aberto de 22/09 (saldo anterior R$ 4.330,62); a fatura fechada de
+  Out/26 traz **R$ 1.724,84**, e 6.284,18 − 1.724,84 = 4.559,34. **A base estava
+  internamente contraditória desde 25/10** — Set/26 dizia que rolaram R$ 4.330,62
+  e Out/26 dizia que chegaram R$ 1.724,84 — e ninguém tinha voltado em Set/26
+  depois que a fatura fechada chegou.
+- E esses R$ 4.559,34 são exatamente o pagamento de 07/10 **que o Itaú devolveu
+  em 13/10** e relançou como `Ajuste Débito` dentro de Out/26. Agora a aritmética
+  fecha dos dois lados: o saldo caiu com o pagamento e voltou com o ajuste.
+
+**`FATURA PAGA Itau Uniclas` de R$ 4.550,14 (22/10): é do 0442, e a minha
+inferência de 25/10 estava errada.** Naquele dia a aritmética apontava o Black
+(a fatura do 0442 do ciclo era R$ 1.604,01, menos da metade) e ficou registrado
+como inferência. A fatura do 0442 de Nov/26 traz o pagamento dentro dela, e
+traz **dois**: R$ 1.604,01 em 02/10 e R$ 4.550,14 em 22/10, contra uma fatura de
+R$ 1.604,01. O cartão ficou com **crédito de R$ 4.550,14** — `saldo_anterior`
+negativo, consumido pelas compras de novembro (4.590,82 − 4.550,14 = 40,68, o
+total da fatura). **Aritmética que aponta não é documento que prova**, e a
+inferência estava marcada como tal justamente para o dia em que o documento
+chegasse.
+
+#### Quatro defeitos, três deles a mesma velha história
+**1. A situação da fatura não seguia o pagamento corrigido, num dos dois
+sentidos.** O importador sabia subir de `paga` para `paga_parcial` quando a
+seguinte provava que sobrou saldo. Faltava o outro lado: quando ela prova que
+**nada** foi pago, `pago` ia a zero e a situação ficava em `paga_parcial` — uma
+fatura "parcialmente paga" com R$ 0,00 pago. É o mesmo erro do rótulo "Fatura
+Paga" um degrau abaixo, e este **subestima o alarme** em vez de aumentá-lo.
+Teriam entrado assim 3794 Out/26, 4846 Out/26 e 0442 Dez/26. `situacaoPeloPago()`
+decide pelo `pago`; `aberta` e `parcelada` ficam intactas, porque ciclo em aberto
+não é fatura esperando pagamento e fatura quitada por parcelamento tem o resto
+cobrado em parcelas do outro lado.
+
+**2. `Canc Parc De Ref Cp` caía em `estorno` no importador do XLSX** — a regra
+existia só no leitor do PDF, criada em 25/10. É a **sexta vez** que uma regra
+vive num importador e falta no outro. E aqui não é classificação, é natureza:
+como `estorno` negativo, as 12 linhas **abatiam R$ 20.810,28 do gasto de Out/26**,
+dinheiro que nunca foi consumo porque as compras que geraram a dívida já foram
+contadas uma a uma. O `Canc Credito Parc Cp` (+R$ 9.700,82) ia junto.
+
+**3. `Ajuste Débito` idem — e foi o teste de 25/10 que apontou.** Escrito naquele
+dia justamente porque a suíte não pegaria o erro sozinha, ele acusou
+`4846 Out/26 R$ 4.559,34 Ajuste Débito` na primeira rodada da reimportação. O
+ajuste fica dentro de `compras` para continuar no `cobrado`, como no leitor do
+PDF: tirá-lo faria a diferença virar saldo anterior fantasma. A prova de que as
+duas leituras concordam é o `cobrado` de 4846 Out/26 — **R$ 16.634,14 nas duas**,
+PDF e XLSX, lidos com um mês de distância.
+
+**4. `PAG BOLETO ITAU UNIBANCO HOLDING S.A.` entrava como despesa.** A fatura
+paga por **boleto**, forma que não existia no importador do extrato (havia Pix,
+débito e `FATURA PAGA`). Em 03/11 isso cobrou duas vezes os mesmos R$ 40,68 — uma
+no extrato e outra na fatura do 0442 de Nov/26, que é exatamente esse valor. Quem
+achou foi o teste de boleto duplicado, na primeira importação em que as duas
+pontas existiam ao mesmo tempo. De qual cartão é o boleto o extrato não diz, então
+fica Família: **não saber é um resultado; chutar não é.**
+
+#### O teste que contava pagamentos era âncora em dado vivo
+"Cada fatura tem ao menos um pagamento registrado" comparava **o número de
+pagamentos com o número de faturas**. Valia enquanto toda fatura vinha sendo
+paga; com o Black e o Azul parados há meses, fatura sem pagamento nenhum é a
+verdade, e o teste ficou vermelho sem nada estar quebrado. É a **quinta vez** que
+esse mesmo defeito aparece neste arquivo.
+
+A forma presa ao mecanismo é per-fatura e mais forte: **toda fatura com `pago > 0`
+tem o pagamento lançado dentro da fatura seguinte** — é lá que o Itaú (e o
+Bradesco) o imprime. Se o cabeçalho declara pagamento e a seguinte não o traz, o
+dinheiro existe no resumo e em lançamento nenhum, que é o estrago que o teste
+antigo tentava vigiar.
+
+**Na primeira rodada ela acusou o 3711 — e estava certa em acusar, pelo motivo
+errado.** "3711 Set/26 (pago R$ 383,57) — nada em Out/26": o pagamento está lá, no
+bloco do **3987**, porque os dois são cobrados no mesmo documento e o Bradesco
+imprime o débito inteiro dentro do bloco de um deles. O agrupamento passou a ser
+por **cartão de cobrança** (`agrupa_cobranca_com`), pulando as faturas do mesmo
+mês — dois números cobrados juntos têm fatura do mesmo mês e nenhum paga o outro.
+Mesma lição de 23/09: ler por número, cobrar junto.
+
+**Três testes novos, e o terceiro existe porque a identidade do cobrado é cega:**
+
+1. **Nenhuma fatura marcada `paga`/`paga parcial` está com pagamento zerado** — e
+   o par, nenhuma marcada `paga` deve mais do que foi pago. **Verificado
+   revertendo a correção**: falha nomeando as três faturas.
+2. **Toda fatura paga tem o pagamento dentro da seguinte**, com o guarda de que
+   existe fatura paga conferível.
+3. **Nenhum cancelamento muda de balde em relação à linha que ele cancela.**
+   Cancelar compra devolve consumo (`estorno`); cancelar parcelamento devolve
+   dívida (`divida_parcelada`). O par sempre soma zero — o que não pode é
+   **atravessar a fronteira** entre "é consumo" e "não é", porque aí o dinheiro
+   sai de um lado e entra no outro. **A identidade `gasto = cobrado − dívida −
+   ajuste` não pega isso**: os dois lados andam juntos e ela continua fechando.
+   Sem o teste, o único que reagia era um contador de categorias (44 contra 43),
+   que não nomeia nada. **Verificado revertendo a regra**: ele acusa
+   `Canc Credito Parc Cp (estorno) × Credito Parc Automat (divida_parcelada)` e
+   `Canc Parc De Ref Cp (estorno) × Parc Automatico (divida_parcelada)`.
+
+#### As três faturas de Jan/27 ficaram de fora, e isso agora é decisão urgente
+`0442 Jan/27` **R$ 10.671,33**, `3794 Jan/27` **R$ 29.495,77** e `4846 Jan/27`
+R$ 103,11 — **R$ 40.270,21** que a dashboard não pode mostrar, porque
+`ANO_DASHBOARD` é 2026. Gravadas, criariam um mês que nenhuma tela mostra,
+invisível e somando por fora: foi o que os R$ 157,80 da Claro de 05/01/2027
+fizeram com o seletor de âmbito, e numa fatura de cartão o estrago é de outra
+ordem de grandeza. O guarda do importador do extrato foi replicado aqui.
+
+**Mas elas são lidas e usadas assim mesmo, e isso é de propósito:** a fatura
+seguinte é quem prova quanto foi pago na anterior, então a de Jan/27 é evidência
+sobre Dez/26 mesmo sem poder ser mostrada. O corte é só na hora de gravar.
+
+**E o 4846 Jan/27 mostra por que a correção só vale para baixo:** ele é ciclo
+aberto com 1 lançamento e `saldo_anterior` zero, o que sugeriria que os
+R$ 27.103,05 de Dez/26 foram quitados. Não há linha de pagamento nenhuma. O
+guarda das "duas leituras que divergem" recusou corrigir, que é exatamente o
+comportamento certo: ciclo recém-aberto ainda não mostra o saldo que rolou.
+
+#### A pasta do repositório não era importável de uma vez
+`faturas-itau/` passou a ter, para quatro faturas, **duas versões que não batem** —
+a foto do ciclo aberto e a fatura fechada, ou o mesmo conteúdo com rótulo de
+situação diferente. O importador **para** nesse caso, que é a guarda contra somar
+a mesma fatura duas vezes, e com isso a pasta inteira deixava de ser importável.
+
+As quatro superadas foram para `faturas-itau/superadas/`, com um LEIA-ME dizendo
+qual substituiu qual e por quê. **Nada foi apagado**: a foto do ciclo aberto é a
+procedência do número que estava gravado antes de a fatura fechada chegar. Com
+isso, `DIR_FATURAS=faturas-itau` reconstrói a base **sem nenhuma diferença nos
+cabeçalhos** — conferido rodando por cima e comparando.
+
+#### Regras novas
+- **`(ckt|ctk)\*+affiliates`** — o Itaú escreve o prefixo da processadora Cakto
+  das duas formas, `Ckt**` e `Ctk*`, com um ou dois asteriscos, e a fatura de
+  Nov/26 trouxe `Ctk*affiliates Pr`, que não casava. O que identifica o lojista é
+  o que vem **depois** do prefixo, então `ctk*mgdash` e `ctkmarilia` continuam de
+  fora — são outros lojistas na mesma processadora.
+- **`google cloud`** → `ferramentas`/Benetti UP, mesma família de
+  Hostinger/OpenAI/Anthropic. Não é Google Ads, que tem regra própria. **Inferido
+  do padrão já documentado, não confirmado por ela.**
+
+#### O que os números dizem, e é o que importa
+**O rotativo dos dois cartões parados está cobrando mais do que o salário dela.**
+
+| Mês | Juros, mora e multa de cartão |
+|---|---|
+| Jan a Jul/26 | menos de R$ 100/mês |
+| Ago/26 | R$ 856,42 |
+| Set/26 | R$ 1.116,11 |
+| Out/26 | R$ 236,58 |
+| **Nov/26** | **R$ 6.504,17** |
+| **Dez/26** | **R$ 8.086,38** |
+
+Nov e Dez juntos: **R$ 14.590,55** — e crescendo, porque o rotativo incide sobre
+o saldo inteiro e o saldo inclui o juro do mês anterior. O total do ano passou de
+R$ 5.237,48 para **R$ 16.862,10**.
+
+- **Em aberto no cartão: R$ 49.112,31 → R$ 68.100,56** (3794 R$ 28.838,99 ·
+  4846 R$ 27.103,05 · 0442 R$ 9.190,95 · 3987 R$ 2.711,31 · 3711 R$ 256,26),
+  já descontando o que rolou de uma fatura para a outra.
+- **Dívida total: R$ 193.592,77 → R$ 212.581,02.** Os R$ 18.988,25 a mais são as
+  faturas de novembro e dezembro chegando, e **R$ 11.624,62 deles são juro**.
+- **0442 Dez/26 é R$ 9.190,95** — o cartão de tráfego pago voltou a carregar
+  volume (R$ 4.590,82 em Nov/26 e R$ 9.190,95 em Dez/26).
+
+Suíte em **580 testes**, `conciliar.js` íntegro.
+
+**O que continua em aberto, e nenhuma decidida por dedução:**
+
+1. **Abrir 2027 na dashboard.** Três faturas e um Pix da Claro já estão fora, e
+   em dias o ano vigente deixa de existir na tela. É decisão dela.
+2. **Por que o Itaú devolveu os R$ 4.559,34** do pagamento de 07/10, cobrando
+   R$ 340,36 de juros e multa por cima.
+3. **Holerites de out, nov e dez.**
+4. **Faturas de nov e dez do 0013, 3987 e 3711** (Bradesco). O boleto de 23/11
+   prova que a do 0013 existe e saltou para R$ 337,34.
+5. **33 lançamentos de extrato e 116 de fatura sem classificação.** Entre os de
+   fatura: `Di Gaspi`, `Pg *Applyfy Digi`, `Nanonoble`, `Campinas Shopping`,
+   `Assiny*almeida`, `Pg *Mg Digital`, `Ggmax`, `Mp*melimais`, `Ctk*mgdash`.
+6. **3 lançamentos de `Mensalidade - Plano Do Cartão` (R$ 0,00 líquido) seguem
+   sem categoria** nas faturas de Ago e Set/26 do 3794, cujos arquivos não vieram
+   neste lote. A regra existe; só alcança o mês que for relido.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

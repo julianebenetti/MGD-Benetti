@@ -195,14 +195,116 @@ function noEscopo(mv) {
     somar(ajusteNoCartao.filter(t => noEscopo(t.mes_vencimento) && veioDoCartao(t))) * 100) / 100;
   igual('Gasto no cartão bate com o cobrado, fora a dívida parcelada e o ajuste',
         gastoNoCartao, Math.round((cobradoTotal - dividaTotal - ajusteTotal) * 100) / 100);
-  // Fatura marcada `sem_itemizacao` nao tem lancamento nenhum de proposito —
-  // e o cabecalho de um ciclo cujo total se conhece e cujo extrato ainda nao
-  // chegou. Ela nao pode ser cobrada por nao ter pagamento lancado.
+  // **Contar pagamentos e comparar com o numero de faturas era ancora em dado
+  // vivo**, o defeito que este projeto ja documentou quatro vezes. A conta
+  // "ao menos um pagamento por fatura" so valia enquanto TODA fatura vinha
+  // sendo paga; com o Black e o Azul parados ha meses, faturas sem pagamento
+  // nenhum sao a verdade, e o teste ficava vermelho sem nada estar quebrado.
+  //
+  // A forma presa ao mecanismo e per-fatura e mais forte: no Itau (e no
+  // Bradesco) o pagamento de uma fatura e lancado DENTRO da fatura seguinte do
+  // mesmo cartao. Entao, se o cabecalho diz que esta fatura recebeu pagamento,
+  // a seguinte tem de trazer esse lancamento — senao o dinheiro foi declarado
+  // no resumo e nao existe em lancamento nenhum, que e o estrago que o teste
+  // antigo tentava vigiar.
+  //
+  // Fatura marcada `sem_itemizacao` nao tem lancamento nenhum de proposito, e
+  // fatura cuja seguinte nao foi importada nao tem contra o que ser conferida.
+  //
+  // **O agrupamento e por cartao de COBRANCA, nao por numero.** O 3711 e virtual
+  // do 3987: um documento, um vencimento, um debito so, e o Bradesco imprime o
+  // pagamento inteiro dentro do bloco de UM dos dois. Procurando por numero, o
+  // 3711 Set/26 aparece como "pago R$ 383,57 e nada lancado na seguinte" — e o
+  // pagamento esta la, no bloco do 3987. E a mesma licao de 23/09: ler por
+  // numero, cobrar junto.
   const faturasItemizadas = faturas.filter(f => !f.sem_itemizacao);
-  ok('Cada fatura tem ao menos um pagamento registrado', pagamentos.length >= faturasItemizadas.length,
-     `${pagamentos.length} pagamentos para ${faturasItemizadas.length} faturas itemizadas` +
-     (faturas.length !== faturasItemizadas.length
-        ? ` (${faturas.length - faturasItemizadas.length} sem itemização, fora da conta)` : ''));
+  const cobradoPor = {};
+  (config.cartoes || []).forEach(c => { cobradoPor[c.final] = c.agrupa_cobranca_com || c.final; });
+  const grupoDe = cartao => cobradoPor[cartao] || cartao;
+
+  const porGrupoOrdenado = {};
+  faturasItemizadas.forEach(f =>
+    (porGrupoOrdenado[grupoDe(f.cartao)] = porGrupoOrdenado[grupoDe(f.cartao)] || []).push(f));
+  Object.values(porGrupoOrdenado).forEach(fs =>
+    fs.sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento))));
+
+  const pagasConferiveis = [], semLancamento = [];
+  Object.entries(porGrupoOrdenado).forEach(([grupo, fs]) => fs.forEach((f, i) => {
+    if (!(f.pago > 0.05)) return;
+    // A seguinte do GRUPO, pulando as do mesmo mes (os dois numeros cobrados
+    // juntos tem fatura do mesmo mes e nenhum paga o outro).
+    const seguinte = fs.slice(i + 1).find(x => x.mes !== f.mes);
+    if (!seguinte || seguinte.sem_itemizacao) return;
+    pagasConferiveis.push(f);
+    const temPagamento = pagamentos.some(t =>
+      grupoDe(t.cartao_final || '4846') === grupo && t.mes_vencimento === seguinte.mes);
+    if (!temPagamento) semLancamento.push(`${f.cartao} ${f.mes} (pago ${brl(f.pago)}) — nada em ${seguinte.mes}`);
+  }));
+  console.log(`    (${pagamentos.length} pagamentos lançados · ${faturasItemizadas.length} faturas itemizadas)`);
+  ok('Existe fatura paga com a seguinte importada, para o teste ter o que provar',
+     pagasConferiveis.length > 0, `${pagasConferiveis.length} fatura(s) conferíveis`);
+  ok('Toda fatura paga tem o pagamento lançado dentro da fatura seguinte',
+     semLancamento.length === 0, semLancamento.slice(0, 4).join(' | '));
+
+  // **A situacao da fatura tem de concordar com o que foi pago.** O rotulo do
+  // arquivo mente nos dois sentidos: "Fatura Paga" sem ter sido quitada (ja
+  // documentado em 22/09) e "Fatura Nao Paga" com um valor no campo de
+  // pagamento que a fatura seguinte depois desmente. Nesse segundo caso o
+  // importador corrigia `pago` para zero e deixava a situacao em
+  // `paga_parcial` — uma fatura "parcialmente paga" com R$ 0,00 pago. E o mesmo
+  // erro um degrau abaixo, e este subestima o alarme em vez de aumenta-lo.
+  //
+  // `aberta` e `parcelada` ficam fora: ciclo em aberto nao e fatura esperando
+  // pagamento, e fatura quitada por parcelamento tem o resto cobrado em
+  // parcelas do outro lado.
+  const situacaoMentindo = faturas.filter(f =>
+    /^paga/.test(f.situacao || '') && !(f.pago > 0.05));
+  const situacaoQuitadaDemais = faturas.filter(f =>
+    f.situacao === 'paga' && f.pago < f.total_fatura - 0.05);
+  ok('Nenhuma fatura marcada "paga" ou "paga parcial" está com pagamento zerado',
+     situacaoMentindo.length === 0,
+     situacaoMentindo.slice(0, 4).map(f => `${f.cartao} ${f.mes}: ${f.situacao} com pago ${brl(f.pago)}`).join(' | '));
+  // **Cancelamento tem de zerar DENTRO do mesmo balde da linha que ele cancela.**
+  //
+  // Cancelar uma compra devolve consumo (vira `estorno`); cancelar um
+  // parcelamento devolve dívida (continua `divida_parcelada`). Nos dois casos o
+  // par soma zero — o que não pode acontecer é o par atravessar a fronteira
+  // entre "é consumo" e "não é": aí o dinheiro sai de um lado e entra no outro,
+  // e o mês ganha ou perde um gasto que nunca existiu.
+  //
+  // Foi exatamente isso: as 12 linhas `Canc Parc De Ref Cp` caindo em `estorno`
+  // ABATEM R$ 20.810,28 do gasto de Out/26, enquanto o `Parc Automatico` que
+  // elas cancelam é `divida_parcelada` e nunca foi gasto. A identidade do
+  // cobrado é cega a isso: os dois lados andam juntos e ela continua fechando.
+  const ehCancelamento = t => /^(canc|cancelamento|estorno)\b/i.test((t.descricao || '').trim());
+  const ehConsumoAqui = t => !NAO_E_CONSUMO.includes(t.natureza);
+  const doCartao = todosLancamentos.filter(veioDoCartao);
+  const porCartaoEValor = {};
+  doCartao.filter(t => !ehCancelamento(t)).forEach(t => {
+    const k = `${t.cartao_final || '4846'}|${Math.round(t.valor * 100)}`;
+    (porCartaoEValor[k] = porCartaoEValor[k] || []).push(t);
+  });
+  const atravessam = [];
+  doCartao.filter(ehCancelamento).forEach(t => {
+    const espelhos = porCartaoEValor[`${t.cartao_final || '4846'}|${Math.round(-t.valor * 100)}`] || [];
+    if (!espelhos.length) return;
+    // So acusa quando TODOS os espelhos estao do outro lado: um unico espelho no
+    // mesmo balde ja explica o cancelamento sem precisar de mais nada.
+    if (espelhos.every(e => ehConsumoAqui(e) !== ehConsumoAqui(t))) {
+      atravessam.push(`${t.cartao_final} ${t.mes_vencimento} ${brl(t.valor)} ` +
+        `${t.descricao.trim().slice(0, 24)} (${t.natureza}) × ${espelhos[0].descricao.trim().slice(0, 20)} (${espelhos[0].natureza})`);
+    }
+  });
+  ok('Existe par de cancelamento no cartão para o teste ter o que provar',
+     doCartao.filter(t => ehCancelamento(t) &&
+       (porCartaoEValor[`${t.cartao_final || '4846'}|${Math.round(-t.valor * 100)}`] || []).length).length > 0);
+  ok('Nenhum cancelamento muda de balde em relação à linha que ele cancela',
+     atravessam.length === 0, [...new Set(atravessam)].slice(0, 4).join(' | '));
+
+  ok('Nenhuma fatura marcada "paga" deve mais do que foi pago',
+     situacaoQuitadaDemais.length === 0,
+     situacaoQuitadaDemais.slice(0, 4).map(f =>
+       `${f.cartao} ${f.mes}: paga, mas ${brl(f.pago)} de ${brl(f.total_fatura)}`).join(' | '));
   ok('Todo pagamento tem valor negativo', pagamentos.every(t => t.valor < 0));
   igual('Compras menos estornos fecha com o total', ref.compras + ref.estornos, ref.escopoTotal);
 

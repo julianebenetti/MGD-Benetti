@@ -253,6 +253,12 @@
       "nota": "Ferramentas de trabalho da Benetti UP: hospedagem, IA, deploy e transcricao (Juliane, 23/08)"
     },
     {
+      "padrao": "google cloud",
+      "categoria": "ferramentas",
+      "pessoa": "Benetti UP",
+      "nota": "Google Cloud: infraestrutura, mesma familia de Hostinger/OpenAI/Anthropic. Nao e Google Ads (esse tem regra propria, trafego_pago). Inferido do padrao ja documentado, nao confirmado por ela."
+    },
+    {
       "padrao": "^htm",
       "categoria": "educacao_profissional",
       "pessoa": "Benetti UP",
@@ -313,10 +319,10 @@
       "nota": "Casulo Coworking (Fortaleza) — endereço fiscal mensal, R$89, confirmado com fatura e e-mail de cobrança (Juliane, 30/08)"
     },
     {
-      "padrao": "ckt\\*\\*affiliates|cakto pay",
+      "padrao": "(ckt|ctk)\\*+affiliates|cakto pay",
       "categoria": "ferramentas",
       "pessoa": "Benetti UP",
-      "nota": "Cakto — plataforma de checkout/afiliados, provavelmente curso ou ferramenta da Benetti UP (Juliane, 30/08)"
+      "nota": "Cakto - plataforma de checkout/afiliados, provavelmente curso ou ferramenta da Benetti UP (Juliane, 30/08). O Itau escreve o prefixo da processadora das duas formas, \"Ckt**\" e \"Ctk*\", com um ou dois asteriscos: a fatura de Nov/26 trouxe \"Ctk*affiliates Pr\" e ela nao casava. O que identifica o lojista e o que vem DEPOIS do prefixo, entao \"ctk*mgdash\" e \"ctkmarilia\" continuam de fora."
     },
     {
       "padrao": "amazon|amz *|amazon\\.com|amazon\\.com\\.br",

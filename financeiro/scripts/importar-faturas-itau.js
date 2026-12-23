@@ -302,11 +302,35 @@ function carregarClassificacaoAtual() {
 // fatura — mesmo mecanismo dos outros, nome diferente. Sem entrar aqui, as 12
 // parcelas viravam `despesa` e inflavam o mês em R$ 20.810,28 de consumo que
 // não existe: as compras que geraram a dívida já foram contadas uma a uma.
-const DIVIDA_PARCELADA = /^(parc\s+fat|parc\s+automatic|cred\s+parc\s+fat|parcela\s+de\s+refinanciamento|credito\s+(por|de|parc)\s*\w*\s*parcelament|credito\s+parc\s+automatic)/i;
+// O CANCELAMENTO do parcelamento e da mesma natureza que ele, nao e estorno de
+// consumo: em 21/09 o proprio Itau desfez o parcelamento automatico do Black, e
+// as 12 linhas `Canc Parc De Ref Cp` (-R$ 20.810,28) e a `Canc Credito Parc Cp`
+// (+R$ 9.700,82) sao as pontas dessa reversao. Caindo em `estorno`, as 12 ABATEM
+// R$ 20.810,28 do gasto do mes — dinheiro que nunca foi consumo, porque as
+// compras que geraram a divida ja foram contadas uma a uma. A regra existia so
+// no leitor do PDF; e a sexta vez que uma regra vive num importador e falta no
+// outro.
+//
+// `canc parcela ...` (cancelamento de parcela de COMPRA) nao casa aqui de
+// proposito: "canc parc de r" exige o " de r" depois, e esse e estorno mesmo.
+const DIVIDA_PARCELADA = /^(parc\s+fat|parc\s+automatic|cred\s+parc\s+fat|parcela\s+de\s+refinanciamento|credito\s+(por|de|parc)\s*\w*\s*parcelament|credito\s+parc\s+automatic|canc\s+credito\s+parc|canc\s+parc\s+de\s+r)/i;
+
+// `Ajuste Debito` e a DEVOLUCAO de um pagamento, nao compra nenhuma. Na fatura
+// do 4846 de 26/10/2026 ele vem com R$ 4.559,34 — exatamente o pagamento de
+// 07/10 — e o extrato da conta prova os dois lados: o pagamento saindo em 07/10
+// e voltando em 13/10. Como `despesa` ele inflaria outubro em R$ 4.559,34 de
+// gasto que nao existe. `ajuste` e o que a base usa para a linha que lanca o
+// outro lado de um mesmo fato, e — diferente de `pagamento` — ela CONTINUA no
+// `cobrado`, que e o que mantem a tela batendo com o valor que a fatura cobra.
+//
+// A regra nasceu no leitor do PDF (25/10) e faltava aqui: foi o teste escrito
+// naquele dia que apontou a falta, na reimportacao da mesma fatura em XLSX.
+const AJUSTE_DE_FATURA = /^ajuste (d[\u00e9e]bito|cr[\u00e9e]dito)/i;
 
 function classificarNatureza(item) {
   if (/^pagamento/i.test(item.descricao)) return 'pagamento';
   if (DIVIDA_PARCELADA.test(item.descricao)) return 'divida_parcelada';
+  if (AJUSTE_DE_FATURA.test(item.descricao)) return 'ajuste';
   if (/^(canc|cancelamento|estorno)/i.test(item.descricao) || item.valor < 0) return 'estorno';
   return 'despesa';
 }
@@ -392,8 +416,8 @@ const faturas = escolhidas
   .sort((a, b) => a.mesVencimento.slice(-2).localeCompare(b.mesVencimento.slice(-2))
                 || MESES.indexOf(a.mesVencimento.split('/')[0]) - MESES.indexOf(b.mesVencimento.split('/')[0]));
 
-const transacoes = [];
-const resumo = [];
+let transacoes = [];
+let resumo = [];
 let seq = 0;
 
 faturas.forEach(f => {
@@ -426,6 +450,8 @@ faturas.forEach(f => {
 
       categoria: natureza === 'divida_parcelada'
         ? 'divida_parcelada'
+        : natureza === 'ajuste'
+        ? 'ajuste_fatura'
         : natureza === 'pagamento'
         ? 'pagamento_fatura'
         : (regra && regra.categoria) || herdado.categoria || 'nao_classificado',
@@ -489,6 +515,24 @@ faturas.forEach(f => {
     parceladas: nParceladas,
   });
 });
+
+// **A situacao tem de seguir o pagamento corrigido, nos DOIS sentidos.**
+//
+// A correcao abaixo so sabia subir de 'paga' para 'paga_parcial'. Faltava o
+// outro lado: quando a fatura seguinte prova que NADA foi pago, o rotulo
+// "paga_parcial" fica mentindo igual — uma fatura marcada "parcialmente paga"
+// com R$ 0,00 pago. E o mesmo erro que o rotulo "Fatura Paga" ja cometia, so
+// que um degrau abaixo, e ele subestima o alarme em vez de aumenta-lo.
+//
+// Quem decide e o `pago`. 'aberta' e 'parcelada' ficam intactas de proposito:
+// ciclo em aberto nao e fatura fechada esperando pagamento, e fatura quitada
+// por parcelamento tem o resto cobrado em parcelas do outro lado.
+function situacaoPeloPago(r) {
+  if (r.situacao === 'aberta' || r.situacao === 'parcelada') return r.situacao;
+  if (r.pago > r.total_fatura - 0.05) return 'paga';
+  if (r.pago > 0.05) return 'paga_parcial';
+  return 'fechada';
+}
 
 // ---------- quanto foi REALMENTE pago em cada fatura ----------
 //
@@ -564,7 +608,7 @@ faturas.forEach(f => {
         r.pago = pagoReal;
         r.pago_fonte = 'saldo anterior da fatura seguinte';
         r.em_aberto = Math.round((r.total_fatura - pagoReal) * 100) / 100;
-        if (r.em_aberto > 0.05 && r.situacao === 'paga') r.situacao = 'paga_parcial';
+        r.situacao = situacaoPeloPago(r);
       } else {
         // O número que fica é o do rótulo, então é isso que `pago_fonte` tem de
         // dizer — anotar "saldo anterior da fatura seguinte" aqui daria ao valor
@@ -728,6 +772,35 @@ if (emAberto.length) {
 
 const semCategoria = transacoes.filter(t => t.categoria === 'nao_classificado' && t.natureza === 'despesa').length;
 if (semCategoria) console.log(`\nSem categoria herdada: ${semCategoria} lançamentos`);
+
+// ---------- fatura fora do ano da dashboard ----------
+//
+// A dashboard so enxerga 2026 (`ANO_DASHBOARD` em public/index.html). Fatura de
+// Jan/27 gravada aqui criaria um mes que nenhuma tela mostra: invisivel, e
+// somando por fora — foi exatamente o que os R$ 157,80 da Claro agendada para
+// 05/01/2027 fizeram com o seletor de ambito. Numa fatura de cartao o estrago
+// seria de outra ordem de grandeza.
+//
+// **Mas ela e lida e usada assim mesmo**, e isso e de proposito: a fatura
+// seguinte e quem prova quanto foi pago na anterior (o bloco acima), entao a de
+// Jan/27 e evidencia sobre Dez/26 mesmo sem poder ser mostrada. O corte e so na
+// hora de gravar, depois de a conferencia ja ter aproveitado o que ela diz.
+const ANO_DA_DASHBOARD = '26';
+const foraDoAno = resumo.filter(r => r.mes.split('/')[1] !== ANO_DA_DASHBOARD);
+if (foraDoAno.length) {
+  const chaves = new Set(foraDoAno.map(r => `${r.cartao}|${r.mes}`));
+  const lancDeFora = transacoes.filter(t => chaves.has(`${t.cartao_final}|${t.mes_vencimento}`));
+  resumo = resumo.filter(r => !chaves.has(`${r.cartao}|${r.mes}`));
+  transacoes = transacoes.filter(t => !chaves.has(`${t.cartao_final}|${t.mes_vencimento}`));
+
+  console.log(`\n${foraDoAno.length} fatura(s) fora de 20${ANO_DA_DASHBOARD} ficaram de fora — a dashboard só enxerga esse ano:`);
+  foraDoAno.forEach(r => console.log(
+    `   ${r.cartao} ${r.mes}  vence ${String(r.vencimento).split('-').reverse().join('/')}  ` +
+    `R$ ${r.total_fatura.toFixed(2).padStart(10)}  (${r.lancamentos} lançamentos, ${r.situacao})`));
+  console.log(`   ${lancDeFora.length} lançamento(s) não foram gravados.`);
+  console.log('   O que elas dizem sobre Dez/26 já foi aproveitado na conferência do pagamento.');
+  console.log('   Reimporte estes arquivos quando a dashboard abrir o ano seguinte.');
+}
 
 // ---------- mesclagem ----------
 //

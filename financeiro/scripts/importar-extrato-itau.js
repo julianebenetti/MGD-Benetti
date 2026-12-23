@@ -124,7 +124,16 @@ const REGRAS = [
     // "FATURA PAGA AZUL ITAU IN" (21/08, R$14.270,31) escapava: a regra pedia
     // "FATURA ITAU" grudado e o "AZUL" no meio furava o padrao, entao o
     // pagamento da fatura do 3794 caia em nao_classificado.
-    padrao: /FATURA\s*ITAU|FATURA PAGA (\w+\s+)?ITAU|PGTO MIN ITAU|INT AZUL VISA|CARTAO TUDOAZUL|PAG ENTR PARC/i,
+    // `PAG BOLETO ITAU UNIBANCO HOLDING S.A.` e a fatura paga por BOLETO, em vez
+    // de debito ou Pix -- nenhuma das formas que ja estavam aqui. Entrava como
+    // `despesa`, e em 03/11 isso cobrou duas vezes os mesmos R$ 40,68: uma no
+    // extrato e outra na fatura do 0442 de Nov/26, que e exatamente esse valor.
+    // Quem achou foi o teste de boleto duplicado, na primeira importacao em que
+    // as duas pontas existiam ao mesmo tempo.
+    //
+    // De qual cartao e o boleto, o extrato nao diz -- entao fica Familia, como
+    // o pagamento de fatura generico. Nao saber e um resultado; chutar nao e.
+    padrao: /FATURA\s*ITAU|FATURA PAGA (\w+\s+)?ITAU|PGTO MIN ITAU|INT AZUL VISA|CARTAO TUDOAZUL|PAG ENTR PARC|PAG BOLETO ITAU UNIBANCO HOLDING/i,
     natureza: 'transferencia', categoria: 'pagamento_fatura', pessoa: 'Família',
     descricao: 'Pagamento de fatura de cartão',
     nota: 'As compras já estão lançadas uma a uma pela fatura. Contar o pagamento seria contar tudo duas vezes.',
