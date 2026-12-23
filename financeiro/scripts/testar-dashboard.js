@@ -1812,6 +1812,29 @@ function noEscopo(mv) {
       ok(`Cartão virtual ${v.final} e o físico ${fisico} têm fatura no mesmo mês`,
          meses.length > 0, meses.join(', ') || 'nenhum mês em comum');
 
+      // Um documento, um débito: os dois números são quitados pelo mesmo
+      // pagamento. Se um consta pago e o outro em aberto, a base se contradiz
+      // sobre um débito que aconteceu uma vez só.
+      //
+      // O importador agrupava por NÚMERO de cartão, e o débito sai inteiro
+      // dentro do bloco de um deles — então o 3711 ficava com as faturas de
+      // set, out e nov todas em aberto, R$ 1.034,16 de dívida que o próprio
+      // documento desmente. Ler por número, cobrar junto (23/09).
+      const divergem = meses.filter(mes => {
+        const a = (dados.faturas_cartao || []).find(f => f.cartao === v.final && f.mes === mes);
+        const b = (dados.faturas_cartao || []).find(f => f.cartao === fisico && f.mes === mes);
+        if (!a || !b) return false;
+        const quitada = f => (f.em_aberto || 0) < 0.02;
+        return quitada(a) !== quitada(b);
+      });
+      ok(`Cartão ${v.final} e ${fisico}: faturas do mesmo documento não divergem no pagamento`,
+         divergem.length === 0,
+         divergem.map(m => {
+           const a = (dados.faturas_cartao || []).find(f => f.cartao === v.final && f.mes === m);
+           const b = (dados.faturas_cartao || []).find(f => f.cartao === fisico && f.mes === m);
+           return `${m}: ${v.final} em aberto ${brl(a.em_aberto || 0)} · ${fisico} em aberto ${brl(b.em_aberto || 0)}`;
+         }).join(' | '));
+
       for (const mes of meses) {
         const partes = (dados.faturas_cartao || [])
           .filter(f => f.mes === mes && (f.cartao === v.final || f.cartao === fisico));

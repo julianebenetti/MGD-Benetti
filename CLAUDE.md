@@ -3384,6 +3384,66 @@ reconstruir esta fonte do zero exige pedir os arquivos de novo.
 
 Suíte em **603 testes**, `conciliar.js` íntegro.
 
+### As faturas do Bradesco de nov e dez, e o 3711 que nunca constava pago (23/12)
+A Juliane mandou 6 PDFs do Bradesco. Cinco são faturas fechadas e **as nove
+leituras fecham** (`total = saldo anterior + soma dos lançamentos`, e a soma dos
+subtotais bate com o total do documento nos três meses de dois cartões).
+
+| | Nov/26 | Dez/26 |
+|---|---|---|
+| 3987 | **R$ 4.410,44** · 92 lançamentos | **R$ 3.337,56** · 75 |
+| 3711 | **R$ 394,33** · 9 | **R$ 30,38** · 1 |
+
+**O vencimento mudou do dia 15 para o dia 28** entre outubro e novembro.
+
+**Desconfiei de um erro que não existia, e conferir antes de afirmar foi o que
+evitou escrever besteira.** As faturas de Out e Nov apareciam como pagas, e o
+`saldo_anterior` da seguinte era exatamente o total delas — o que, numa fatura
+do Itaú, significaria que rolou inteira. **No Bradesco não:** `saldo_anterior` é
+o total da fatura anterior, não o que ficou devendo, e o pagamento vem como
+linha negativa dentro da seguinte. Está nos dados: `PAGTO. POR DEB EM C/C` de
+**R$ 2.967,57 em 15/10** e **R$ 4.804,77 em 30/11**. Os dois meses foram pagos
+por débito automático, como ela decidiu em 23/09.
+
+**Mas havia um erro real, e maior do que parecia: o 3711 nunca constava pago.**
+`importar-faturas-bradesco.py` agrupava por **número de cartão** para achar "a
+fatura seguinte". Como o documento imprime o débito inteiro dentro do bloco de
+um dos dois, o "seguinte" do 3711 não tinha pagamento nenhum — e as faturas dele
+de set, out e nov ficavam todas em aberto: **R$ 1.034,16 de dívida que o próprio
+documento desmente** (1.270,97 = 887,40 + 383,57, e assim por diante).
+
+É a mesma lição de 23/09 — **ler por número, cobrar junto** — que a tela e a
+suíte já tinham aprendido e o importador não. **Décima vez que uma regra vive
+num lugar e falta no outro.**
+
+**Agrupar por vencimento não resolveria:** o 0013 vence no mesmo dia 15 e é
+outro documento. Quem responde "estas faturas são cobradas juntas?" é
+`agrupa_cobranca_com`. O teto por fatura continua (`min(pagamento, total)`), e o
+que sobra passa para o outro cartão do mesmo documento — sem ele, o 3987 de
+Set/26 voltaria a ter dívida negativa.
+
+Teste novo, na forma genérica: **duas faturas do mesmo documento não podem
+divergir no pagamento** — um documento, um débito. **Verificado revertendo o
+importador: ele falha e nomeia o mês.** Suíte em **638 testes**, `conciliar.js`
+íntegro.
+
+**O que ficou em aberto, e nada foi decidido por dedução:**
+
+1. **Existe um cartão 8960 que a dashboard não conhece**, com R$ 296,88 no ciclo
+   aberto. Nunca apareceu em fatura fechada nenhuma.
+2. **O extrato em aberto não fecha** (os subtotais por cartão não somam o total
+   declarado) e por isso foi recusado — comportamento certo. O total que ele
+   declara é **R$ 4.652,52**.
+3. **`ler-extratos-abertos-bradesco.py` deduz o ciclo pelo "próximo dia 15"**, e
+   isso deixou de valer quando o vencimento virou dia 28: ele apontou 15/01/2027
+   para um ciclo que vence 28/01. Com o extrato recusado isso não gravou nada
+   errado, mas a regra precisa sair do código e ler a data do próprio documento.
+4. **Faturas de nov e dez do 0013 (Amazon) continuam faltando** — o último ciclo
+   gravado é Out/26.
+
+Em aberto do Bradesco hoje: **R$ 3.367,94** (3987 R$ 3.337,56 + 3711 R$ 30,38),
+vencendo **28/12**.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

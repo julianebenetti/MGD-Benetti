@@ -53,6 +53,25 @@ def classificar(desc):
             return nat, cat, pessoa
     return 'despesa', 'nao_classificado', 'Juliane'
 
+# A ultima fatura do grupo nao tem seguinte para provar o pagamento. Ciclo em
+# aberto nao e fatura esperando pagamento; fatura fechada so pode ser dada como
+# paga se o extrato do Itau trouxer o boleto com o valor exato (o caso do
+# cartao Amazon, que ela paga por boleto).
+def _fechar_sem_seguinte(c, tx):
+    if c.get('aberta'):
+        c['pago'] = 0.0; c['em_aberto'] = c['total_fatura']; c['situacao'] = 'aberta'
+        return
+    pago_extrato = sum(
+        t['valor'] for t in tx
+        if t.get('origem') == 'extrato_itau' and t.get('data', '') >= c['vencimento']
+        and abs(t.get('valor', 0) - c['total_fatura']) < 0.02
+        and re.search(r'bradescard|cart[ãa]o amazon',
+                      (t.get('descricao') or '') + ' ' + (t.get('descricao_original') or ''), re.I))
+    c['pago'] = round(pago_extrato, 2)
+    c['em_aberto'] = round(c['total_fatura'] - pago_extrato, 2)
+    c['situacao'] = 'paga' if c['em_aberto'] < 0.02 else 'fechada'
+
+
 def main():
     aplicar = '--aplicar' in sys.argv
     pdfs = [a for a in sys.argv[1:] if a.endswith('.pdf')]
@@ -193,38 +212,49 @@ def main():
 
     # Uma fatura esta paga quando a fatura seguinte do mesmo cartao traz o
     # pagamento dela; a ultima de cada cartao se resolve pelo extrato.
-    porCartao = {}
+    # **O documento cobra mais de um cartao, e o pagamento quita o DOCUMENTO.**
+    #
+    # Agrupar por NUMERO de cartao fazia o 3711 parecer nunca pago: o debito sai
+    # inteiro dentro do bloco do 3987 (os R$ 1.270,97 de 15/09 sao 887,40 do
+    # 3987 mais 383,57 do 3711), entao o "seguinte" do 3711 nao tinha pagamento
+    # nenhum e as faturas dele ficavam todas em aberto — R$ 1.034,16 de divida
+    # que nao existe, com o documento provando o contrario.
+    #
+    # Agrupar por VENCIMENTO tambem nao serve: o 0013 vence no mesmo dia 15 e e
+    # outro documento, de outro banco emissor. Quem responde "estas faturas sao
+    # cobradas juntas?" e `agrupa_cobranca_com`, a mesma chave que a tela e a
+    # suite usam desde 23/09. Ler por numero, cobrar junto.
+    cfg = json.load(open(os.path.join(BASE, 'data', 'configuracoes.json'), encoding='utf-8'))
+    grupo_de = {c['final']: (c.get('agrupa_cobranca_com') or c['final'])
+                for c in cfg.get('cartoes', [])}
+    grupo = lambda cart: grupo_de.get(cart, cart)
+
+    porGrupo = {}
     for c in cabecalhos.values():
-        porCartao.setdefault(c['cartao'], []).append(c)
-    for cart, lista in porCartao.items():
-        lista.sort(key=lambda c: c['vencimento'])
-        for idx, c in enumerate(lista):
-            seguinte = lista[idx + 1] if idx + 1 < len(lista) else None
-            if seguinte and abs(seguinte['pagamentos'] - c['total_fatura']) < 0.02:
-                c['pago'] = c['total_fatura']; c['em_aberto'] = 0.0; c['situacao'] = 'paga'
-            elif seguinte:
+        porGrupo.setdefault(grupo(c['cartao']), {}).setdefault(c['vencimento'], []).append(c)
+
+    for g, docs in porGrupo.items():
+        ordem = sorted(docs)
+        for idx, venc in enumerate(ordem):
+            atual = docs[venc]
+            seguinte = docs[ordem[idx + 1]] if idx + 1 < len(ordem) else None
+            if seguinte is not None:
                 # **Um pagamento nunca quita mais do que a fatura que ele paga.**
-                # O documento do Bradesco cobra dois cartoes e imprime o debito
-                # inteiro dentro do bloco de UM deles: o de 15/09 e R$ 1.270,97,
-                # que e 887,40 do 3987 mais 383,57 do 3711. Casando o valor cheio
-                # contra o total do proprio cartao, o 3987 de Set/26 ficava com
-                # em_aberto de -R$ 383,57 — divida negativa, que nao existe.
-                pago = min(seguinte['pagamentos'], c['total_fatura'])
-                c['pago'] = round(pago, 2)
-                c['em_aberto'] = round(c['total_fatura'] - pago, 2)
-                c['situacao'] = ('paga' if c['em_aberto'] < 0.02
-                                 else 'paga_parcial' if pago > 0 else 'fechada')
-            elif c.get('aberta'):
-                c['pago'] = 0.0; c['em_aberto'] = c['total_fatura']; c['situacao'] = 'aberta'
-            else:
-                pago_extrato = sum(
-                    t['valor'] for t in tx
-                    if t.get('origem') == 'extrato_itau' and t.get('data', '') >= c['vencimento']
-                    and abs(t.get('valor', 0) - c['total_fatura']) < 0.02
-                    and re.search(r'bradescard|cart[ãa]o amazon', (t.get('descricao') or '') + ' ' + (t.get('descricao_original') or ''), re.I))
-                c['pago'] = round(pago_extrato, 2)
-                c['em_aberto'] = round(c['total_fatura'] - pago_extrato, 2)
-                c['situacao'] = 'paga' if c['em_aberto'] < 0.02 else 'fechada'
+                # Sem o teto, o 3987 de Set/26 ficava com em_aberto de
+                # -R$ 383,57 — divida negativa, que nao existe. O que sobra
+                # passa para o cartao seguinte do mesmo documento.
+                disponivel = sum(x['pagamentos'] for x in seguinte)
+                for c in sorted(atual, key=lambda x: -x['total_fatura']):
+                    pago = min(disponivel, c['total_fatura'])
+                    disponivel -= pago
+                    c['pago'] = round(pago, 2)
+                    c['em_aberto'] = round(c['total_fatura'] - pago, 2)
+                    c['situacao'] = ('paga' if c['em_aberto'] < 0.02
+                                     else 'paga_parcial' if pago > 0 else 'fechada')
+                continue
+            for c in atual:
+                _fechar_sem_seguinte(c, tx)
+
 
     print(f'{len(novos)} lancamentos novos · {len(cabecalhos)} faturas\n')
     for chave in sorted(cabecalhos, key=lambda k: (k.split('|')[0], cabecalhos[k]['vencimento'])):
