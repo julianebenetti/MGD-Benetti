@@ -3500,7 +3500,45 @@ gravada antes era preservada por estar fora da janela. Dedup nas duas frentes,
 com a contagem sendo o **máximo que um único arquivo reporta**, nunca a soma: se
 um extrato lista dois Pix iguais no mesmo dia, os dois existem.
 
-Agosto foi de 12 para **40 lançamentos**. Faltam ainda os dias 1 a 21.
+Agosto foi de 12 para **40 lançamentos** — e, ao contrário do que escrevi na
+hora, **não falta dia nenhum**. Eu disse "faltam os dias 1 a 21" sem conferir: o
+arquivo cobre 01/07 a 01/09 e traz agosto inteiro (03, 04, 05, 07, 10, 11, 13,
+14, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28 e 31 — o dia 1º caiu num sábado).
+São **19 dias com movimento, mais que os vizinhos** (jun 17, jul 16, set 17), e
+o saldo do dia fecha nos 36 intervalos, que é a prova de que nenhuma linha ficou
+de fora entre dois saldos impressos. Escola da Valentina e do Luca não aparecem
+em agosto porque ela de fato não pagou — as duas saíram em 23/09, cada Pix
+batendo ao centavo com o seu boleto do carnê.
+
+A Juliane cobrou isso no dia seguinte (*"eu já mandei o extrato com os dias de
+agosto, você não viu?"*). Tinha mandado, e estava importado desde o commit
+anterior. **Antes de repetir uma pendência numa mensagem, medir de novo** — a
+nota tinha sido escrita antes da reimportação e ficou valendo sozinha.
+
+**E o arquivo que trouxe agosto nunca tinha sido versionado.** Ele foi importado
+e ficou só na pasta de uploads da sessão, que não sobrevive. Guardado agora em
+`extratos/itau_extrato_20261223_1735.xls`, junto com o das 12:33.
+
+**Defeito real achado ao conferir isto: a cobertura gravada reivindicava 13 dias
+que nenhum arquivo enxerga.** `cobertura.extrato_itau` estava em
+`2026-07-01 a 2027-01-05`, e 05/01 é a data de um **Pix agendado** — exatamente
+o que a regra "agendamento não é cobertura" existe para recusar. A correção de
+`janelaDe` tinha entrado *depois* da primeira gravação da cobertura, e **cobertura
+acumula e nunca encolhe**: o valor errado ficou gravado para sempre, sem nenhuma
+importação futura o desfazer.
+
+Isso não causou acusação falsa hoje (mês que ainda não terminou não é julgado),
+mas causaria em 1º de janeiro: a tela diria que dezembro está coberto até 05/01 e
+**não cobraria os dias 24 a 31**. Corrigido recomputando o campo — limpei e
+reimportei os dois arquivos, e a cobertura passou a `2026-07-01 a 2026-12-23`.
+Conferido que o dado não mudou: 2892 lançamentos antes e depois, 563 linhas de
+extrato, R$ 400.588,05 de despesa, e **nenhuma linha só de um lado** na
+comparação chave a chave.
+
+**A lição é sobre o tipo do campo, não sobre este valor:** campo que acumula
+conhecimento não se corrige sozinho quando a regra que o alimenta muda. Toda vez
+que uma regra de leitura for corrigida, **conferir o que ela já gravou** — o
+histórico não é recalculado por uma correção no código.
 
 ### "O ciclo em aberto tem de contar" (23/12)
 Ela corrigiu uma decisão minha: *"o extrato em aberto deve ser considerado, pois
