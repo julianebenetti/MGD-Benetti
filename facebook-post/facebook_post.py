@@ -85,6 +85,17 @@ def salvar_json(caminho, obj):
     Path(caminho).write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def com_publi(legenda):
+    """#publi no INÍCIO e no FIM da legenda (linha simples), sem duplicar e sem mexer no resto.
+    Aplicado na hora de montar a legenda, então vale também para itens que já estão na fila."""
+    t = legenda.strip()
+    if not t.lower().startswith("#publi"):
+        t = "#publi\n" + t
+    if not t.lower().endswith("#publi"):
+        t = t + "\n#publi"
+    return t
+
+
 def textos(c, item, **extra):
     campos = {"prova": "", "hashtags": ""}
     campos.update(extra)
@@ -92,6 +103,7 @@ def textos(c, item, **extra):
     legenda = re.sub(r"\n{3,}", "\n\n", legenda).strip()
     if item["link"] not in legenda:
         legenda += f"\n\n🛒 {item['link']}"
+    legenda = com_publi(legenda)
     comentario = item.get("comentario") or c["comentario"].format(produto=item["produto"], link=item["link"], **campos)
     return legenda, comentario
 
