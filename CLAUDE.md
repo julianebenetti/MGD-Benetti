@@ -2471,6 +2471,53 @@ salário compensar.
 
 `conciliar.js` íntegro, suíte em **475 testes**.
 
+### O saldo real do Mercado Pago, e o que 5 meses de atraso custaram (23/12)
+A Juliane mandou quatro prints do app do Mercado Pago. **É o dado que este
+arquivo pede desde 31/08**, quando registrou que o saldo dos três contratos
+suspensos era "o do contrato original, não o saldo corrigido pelos encargos do
+atraso" e que "sem pagamento, o valor real cresce".
+
+**A conferência fecha de um jeito que não deixa dúvida:** cada valor gravado era
+um múltiplo exato da parcela, e o do app é esse mais a mora.
+
+| Contrato | Gravado (nominal) | App (23/12) | Encargo |
+|---|---|---|---|
+| Empréstimo Pessoal (05/06) | 16 × 1.294,38 = 20.710,08 | **20.873,06** | 162,98 |
+| Parcelas Fixas (21/08) | 12 × 752,29 = 9.027,48 | **9.380,61** | 353,13 |
+| Transferência Pix (21/08) | 10 × 1.254,57 = 12.545,70 | **13.065,92** | 520,22 |
+| **Total** | 42.283,26 | **43.319,59** | **1.036,33** |
+
+O total do app na tela de resumo é R$ 43.319,59 — bate ao centavo com a soma dos
+três.
+
+**A contagem das parcelas confirma a decisão dela de 31/08, e refina:** do
+empréstimo de junho foram pagas 2 de 18 (a 3ª, de 28/08, está *parcialmente*
+paga — R$ 919,13 onde a mora pediria mais de R$ 1.294); dos dois de 21/08 não
+foi paga nenhuma. O app pede **R$ 12.173,38** para ficar em dia.
+
+**O cadastro passou a guardar os dois números**, porque eles respondem perguntas
+diferentes: `montante` é o que o credor cobra hoje, e `montante_nominal` é a soma
+das parcelas sem encargo — era só este que existia. `montante_fonte` e
+`montante_em` dizem de onde veio e quando, que é a disciplina do `total_fonte`
+do 3711 e do `pago_fonte` das faturas.
+
+**E o que o número revela é contraintuitivo, e muda a prioridade:**
+
+| | |
+|---|---|
+| Mercado Pago, 3 contratos, ~5 meses sem pagar | **R$ 1.036,33** |
+| Azul 3794, rotativo, **um** mês (fatura de 01/11) | **R$ 2.959,73** |
+
+Não pagar o Mercado Pago por cinco meses custou **um terço** do que o rotativo
+do Azul cobrou em um. A mora ali incide só sobre a parcela vencida; o rotativo
+do cartão incide sobre o saldo inteiro, todo mês. **Se houver dinheiro para
+escolher uma dívida, é a do cartão, não a do Mercado Pago** — ao contrário do
+que o alerta vermelho do app sugere.
+
+Dívida total hoje: **R$ 193.592,77** (R$ 49.112,31 de cartão, R$ 76.079,23 de
+consignado, R$ 43.319,59 de Mercado Pago, R$ 21.314,76 da Cenira e R$ 3.766,88
+de outras). Suíte em **538 testes**, `conciliar.js` íntegro.
+
 ### O formato mais usado era o único sem conferência de saldo (23/12)
 A Juliane mandou os **extratos mensais fechados** de set, out e nov em PDF e,
 em seguida, o **extrato diário em XLS de 23/12**. O XLS resolveu sozinho: ele
