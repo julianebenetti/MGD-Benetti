@@ -167,10 +167,20 @@ const REGRAS = [
     nota: 'Dinheiro que já era dela, mudando de conta. Não é renda nem gasto.',
   },
   {
+    // NAO e pro-labore. A Juliane confirmou (24/12) que "o dinheiro da Benetti
+    // UP tem sido usado para cobrir as contas da casa" — ela nao retira
+    // remuneracao de socia, o que o topo do CLAUDE.md ja afirmava e o dado
+    // contradizia o ano inteiro. Tratar como pro-labore punha R$ 38.870,77 na
+    // base tributavel dela (~R$ 10.689 de imposto na faixa de 27,5%).
+    // Fica como receita NAO TRIBUTAVEL: continua visivel como dinheiro que
+    // entrou, e aparece no bloco de rendimento isento do IRPF em vez de
+    // sumir — a Receita quer esse valor declarado em algum campo, e QUAL
+    // campo (lucro distribuido isento x pro-labore tributavel) e decisao do
+    // contador, nao desta dashboard.
     padrao: /PIX (TRANSF|QRS) BENETTI/i, entrada: true,
-    natureza: 'receita', categoria: 'pro_labore', pessoa: 'Juliane',
-    descricao: 'Pró-labore da Benetti UP',
-    nota: 'Remuneração da sócia: sai da empresa e entra como renda pessoal.',
+    natureza: 'receita', categoria: 'retirada_empresa', pessoa: 'Juliane',
+    descricao: 'Retirada da Benetti UP (cobre conta da casa)',
+    nota: 'Dinheiro da empresa cobrindo despesa pessoal. Nao e pro-labore (confirmado por ela, 24/12). A classificacao fiscal — lucro distribuido isento ou pro-labore — e do contador.',
   },
   {
     padrao: /PIX (TRANSF|QRS) BENETTI/i, entrada: false,
@@ -179,10 +189,24 @@ const REGRAS = [
     nota: 'Dinheiro pessoal indo para a empresa. Não é consumo da casa.',
   },
   {
+    // Dinheiro entre conjuges para pagar conta comum da casa nao e rendimento
+    // tributavel dela: entrava na base do IRPF e a inflava em R$ 17.050,00
+    // (~R$ 4.689 de imposto na faixa de 27,5%). Confirmado por ela em 24/12,
+    // junto com o dinheiro da Benetti UP: os dois "tem sido usados para cobrir
+    // as contas da casa".
+    //
+    // Continua `receita`, com a categoria na lista de nao tributavel. Marcar
+    // como `transferencia` tirava o valor da base do IRPF e, de quebra,
+    // sumia com ele do "Receitas do mes" do Painel — ate R$ 3.200 num mes
+    // (Nov/26), R$ 17.050,00 no ano. Esse dinheiro ENTRA na conta e paga
+    // conta de verdade; o Painel e o que ela usa para se programar, e
+    // esconder dinheiro que chegou e o espelho de prometer dinheiro que nao
+    // vem. As duas perguntas sao diferentes: "quanto entrou" e "quanto a
+    // Receita tributa".
     padrao: /PIX TRANSF Hugo/i, entrada: true,
     natureza: 'receita', categoria: 'contribuicao_casa', pessoa: 'Hugo',
     descricao: 'Contribuição do Hugo para a casa',
-    nota: 'Dinheiro de fora entrando para pagar despesa comum.',
+    nota: 'Dinheiro do marido para pagar conta comum. Entra no caixa do mes; fica fora da base do IRPF (nao e renda dela).',
   },
 
   // --- custo de crédito: despesa financeira, nunca despesa comum ---
@@ -525,6 +549,17 @@ const REGRAS = [
     padrao: /PIX (TRANSF|QRS) MIRIAM/i, entrada: true,
     natureza: 'transferencia', categoria: 'reembolso_viagem_familia', pessoa: 'Juliane',
     descricao: 'Reembolso viagem em família (Miriam)',
+  },
+  {
+    // Quarto reembolso da mesma viagem, confirmado por ela em 24/12: "sim,
+    // ela e amiga que estava na viagem". Nao e parente, mas e exatamente o
+    // mesmo fato — a parte dela no custo do Airbnb que a Juliane adiantou.
+    // Travada na ENTRADA: dinheiro saindo para a mesma pessoa seria outra
+    // coisa, e a regra nao pode carimbar o motivo errado.
+    padrao: /SISPAG PIX M\. ?M\. ?G\. ?BARBOSA/i, entrada: true,
+    natureza: 'transferencia', categoria: 'reembolso_viagem_familia', pessoa: 'Juliane',
+    descricao: 'Reembolso viagem em família (amiga da viagem)',
+    nota: 'Amiga que foi na viagem do Airbnb de dez/25 reembolsando a parte dela. Confirmado pela Juliane em 24/12.',
   },
   {
     padrao: /DEV PIX Fabio Gomes/i,
@@ -1094,15 +1129,49 @@ const finais = [...preservadas, ...transacoes].sort((a, b) => {
 // a mesclagem abaixo troca todos os do mês relido: ela some sem avisar.
 //
 // Avisar é o mínimo. Quem decide se vale virar regra é quem está importando.
-const perdidas = anteriores.filter(t =>
+//
+// Mas "classificado à mão" e "vai se perder" não são a mesma coisa, e tratá-las
+// como uma só fazia o aviso gritar justamente no caso bom: quando a decisão
+// virou regra — que é o caminho que este mesmo aviso recomenda —, a regra
+// reproduz a classificação e NADA se perde. Aviso que grita no caso certo
+// ensina a ignorar o aviso inteiro, a mesma razão pela qual o bloco de
+// pendências do topo da tela só aparece quando há o que fazer.
+//
+// E separar os dois revela um terceiro caso, que é o perigoso: uma regra que
+// casa e DISCORDA do que está gravado. Aí a importação não perde a decisão —
+// ela a substitui por outra, em silêncio. É pior, e precisa de nome próprio.
+const classificadasAMao = anteriores.filter(t =>
   t.origem === 'extrato_itau' && dentroDaJanela(t.data)
   && t.categoria !== 'nao_classificado' && t.classificado_por !== 'regra_extrato');
+
+const regraDe = t => classificar(t.descricao_original || t.descricao || '',
+  t.tipo === 'entrada' ? Math.abs(t.valor) : -Math.abs(t.valor));
+
+const contrariadas = classificadasAMao
+  .map(t => ({ t, r: regraDe(t) }))
+  .filter(({ t, r }) => r && (r.categoria !== t.categoria || r.natureza !== t.natureza));
+const perdidas = classificadasAMao.filter(t => !regraDe(t));
+
+if (contrariadas.length) {
+  console.log(`\n⛔ ${contrariadas.length} lançamento(s) têm regra que DISCORDA do que está gravado.`);
+  console.log('   A importação não perde a classificação: troca por outra, em silêncio. Decida qual está certa:');
+  contrariadas.slice(0, 12).forEach(({ t, r }) => console.log(
+    `   ${t.data.split('-').reverse().join('/')}  ${brl(t.valor).padStart(11)}  `
+    + `gravado ${t.natureza}/${t.categoria} → regra ${r.natureza}/${r.categoria}  ${t.descricao_original || t.descricao}`));
+  if (contrariadas.length > 12) console.log(`   ... e mais ${contrariadas.length - 12}.`);
+}
+
 if (perdidas.length) {
   console.log(`\n⚠️  ${perdidas.length} lançamento(s) destes meses estavam classificados à mão, sem regra.`);
   console.log('   A importação substitui todos, então essa classificação se perde. Vire regra o que for repetir:');
   perdidas.slice(0, 12).forEach(t => console.log(
     `   ${t.data.split('-').reverse().join('/')}  ${brl(t.valor).padStart(11)}  ${t.categoria.padEnd(18)} ${t.descricao_original || t.descricao}`));
   if (perdidas.length > 12) console.log(`   ... e mais ${perdidas.length - 12}.`);
+}
+
+const jaViraramRegra = classificadasAMao.length - perdidas.length - contrariadas.length;
+if (jaViraramRegra > 0) {
+  console.log(`\n✔ ${jaViraramRegra} classificação(ões) feita(s) à mão já viraram regra — a importação reproduz as mesmas.`);
 }
 
 console.log(`\nMesclagem: ${substituidas} lançamentos de extrato substituídos, ${preservadas.length} preservados`);

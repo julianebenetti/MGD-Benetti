@@ -1671,11 +1671,12 @@ function noEscopo(mv) {
   }
 
   // Dinheiro que entra e não é renda tributável não pode engordar a base do IRPF.
-  // Hoje são dois casos: a restituição do próprio imposto já pago, e a venda de
+  // Hoje são três casos: a restituição do próprio imposto já pago, a venda de
   // bem pessoal usado (roupa dos filhos vendida em desapego, abaixo do preço de
-  // compra, não gera ganho de capital).
+  // compra, não gera ganho de capital) e a retirada da Benetti UP, que cobre
+  // conta da casa e não é pró-labore (confirmado por ela, 24/12).
   {
-    const naoTributaveis = ['restituicao_irpf', 'venda_usados'];
+    const naoTributaveis = ['restituicao_irpf', 'venda_usados', 'retirada_empresa', 'contribuicao_casa'];
     const doAno = todosLancamentos.filter(t =>
       noEscopo(t.mes_vencimento) && (t.ambito || 'pessoal') === 'pessoal'
       && t.natureza === 'receita');
@@ -1697,6 +1698,32 @@ function noEscopo(mv) {
        somaIsenta > 0 && Math.abs(rend - somaTributavel) < 0.05
          && Math.abs(rend - (somaTributavel + somaIsenta)) > 0.05,
        `tela ${brl(rend)} · tributável ${brl(somaTributavel)} · com as isentas seria ${brl(somaTributavel + somaIsenta)} (${isentas.length} isenta(s), ${brl(somaIsenta)})`);
+
+    // O outro lado, e é o que estava errado até 24/12: ficar fora da base não
+    // pode significar sumir da tela. A declaração tem campo próprio para
+    // rendimento isento, e qual campo recebe a retirada da empresa (lucro
+    // distribuído isento x pró-labore tributável) é decisão do contador — que
+    // só pode decidir se vir o número. `apurarIrpf` descartava em silêncio.
+    const porCategoria = {};
+    isentas.forEach(t => { porCategoria[t.categoria] = (porCategoria[t.categoria] || 0) + t.valor; });
+    const categoriasIsentas = Object.keys(porCategoria);
+
+    ok('Existe receita isenta para o bloco de rendimento isento ter o que provar',
+       categoriasIsentas.length > 0,
+       `${categoriasIsentas.length} categoria(s) isenta(s) em ${ANO}`);
+
+    const semNome = categoriasIsentas.filter(cat => {
+      const rotulo = cat.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      return !naTela.includes(rotulo);
+    });
+    ok('Toda receita isenta aparece pelo nome na aba de IR, em vez de sumir',
+       !semNome.length,
+       semNome.length ? `fora da tela: ${semNome.join(', ')}` : categoriasIsentas.join(', '));
+
+    const totalIsentoNaTela = numeroDe((naTela.match(/Rendimento isento e n[ãa]o tribut[áa]vel\s*(R\$\s*[\d.,]+)/i) || [])[1] || '0');
+    ok('O total do rendimento isento na tela bate com o dado',
+       Math.abs(totalIsentoNaTela - somaIsenta) < 0.05,
+       `tela ${brl(totalIsentoNaTela)} · dado ${brl(somaIsenta)}`);
   }
 
   // Boleto de cartão no extrato x fatura do mesmo cartão.

@@ -5515,7 +5515,19 @@
     // restituição do próprio IR já pago, e venda de bem pessoal usado (roupa
     // dos filhos vendida em desapego, abaixo do preço de compra, não gera ganho
     // de capital). Sem esta lista, as duas inflariam a base do IRPF dela.
-    const CATEGORIAS_RECEITA_NAO_TRIBUTAVEL = ['restituicao_irpf', 'venda_usados'];
+    // `retirada_empresa` e `contribuicao_casa` entraram em 24/12: a Juliane
+    // confirmou que o dinheiro da Benetti UP e o que o Hugo passa "têm sido
+    // usados para cobrir as contas da casa". Ela NÃO retira pró-labore (o que o
+    // topo do CLAUDE.md já afirmava e o dado contradizia o ano inteiro), e
+    // dinheiro entre cônjuges para pagar conta comum não é renda dela. Juntos
+    // eram R$ 55.920,77 na base tributável — ~R$ 15.378 de imposto.
+    //
+    // As duas continuam `receita` de propósito. Virar `transferencia` tirava o
+    // valor da base do IRPF e, junto, sumia com ele do "Receitas do mês" do
+    // Painel: dinheiro que entrou na conta e pagou conta de verdade. "Quanto
+    // entrou" e "quanto a Receita tributa" são duas perguntas, e a resposta
+    // de uma não pode apagar a outra.
+    const CATEGORIAS_RECEITA_NAO_TRIBUTAVEL = ['restituicao_irpf', 'venda_usados', 'retirada_empresa', 'contribuicao_casa'];
 
     function apurarIrpf(regras) {
       // A apuracao e sempre da pessoa fisica: despesa da Benetti UP e da empresa.
@@ -5526,10 +5538,20 @@
       const naoDedutivel = { total: 0, porCategoria: {} };
       let rendimentos = 0, impostoRetido = 0;
       let rendimentoExclusivo = 0, impostoRetidoExclusivo = 0;
+      // Receita que não entra na base tributável não pode simplesmente sumir da
+      // tela: a declaração tem campo próprio para rendimento isento, e QUAL
+      // campo recebe a retirada da empresa (lucro distribuído isento x
+      // pró-labore tributável) é decisão do contador. Descartar em silêncio
+      // escondia dele R$ 38.870,77 — o maior número desta aba.
+      const naoTributavel = { total: 0, porCategoria: {} };
 
       doAno.forEach(t => {
         if (t.natureza === 'receita') {
-          if (CATEGORIAS_RECEITA_NAO_TRIBUTAVEL.includes(t.categoria)) return;
+          if (CATEGORIAS_RECEITA_NAO_TRIBUTAVEL.includes(t.categoria)) {
+            naoTributavel.total += t.valor;
+            naoTributavel.porCategoria[t.categoria] = (naoTributavel.porCategoria[t.categoria] || 0) + t.valor;
+            return;
+          }
           if (CATEGORIAS_TRIBUTACAO_EXCLUSIVA.includes(t.categoria)) rendimentoExclusivo += t.valor;
           else rendimentos += t.valor;
           return;
@@ -5632,7 +5654,7 @@
 
       return {
         grupos, naoDedutivel, rendimentos, impostoRetido, somaDeducoes, simplificado, limites: l,
-        rendimentoExclusivo, impostoRetidoExclusivo, dependentes, dependentesDeducao,
+        rendimentoExclusivo, impostoRetidoExclusivo, naoTributavel, dependentes, dependentesDeducao,
         devidoCompleta, devidoSimplificada, usaCompleta, devidoFinal, saldoFinal,
       };
     }
@@ -5749,6 +5771,32 @@
               PLR e 13º têm tabela própria e retenção <b>definitiva</b> na fonte — não somam com o rendimento tributável
               acima, e o que já foi retido sobre eles não entra no cálculo de falta pagar/restituir: é líquido e encerrado,
               só aparece na declaração como informação.
+            </div>
+          </div>` : ''}
+
+        ${a.naoTributavel.total > 0.005 ? `
+          <div class="section-title">Rendimento isento e não tributável</div>
+          <div class="card full-width">
+            <div style="font-size:18px; color: var(--accent-green); margin-bottom:10px"><b>${moeda(a.naoTributavel.total)}</b></div>
+            <table>
+              <thead><tr><th>De onde veio</th><th style="text-align:right">Valor</th></tr></thead>
+              <tbody>
+                ${Object.entries(a.naoTributavel.porCategoria).sort((x, y) => y[1] - x[1]).map(([cat, v]) => `
+                  <tr style="cursor:pointer" onclick="irParaLancamentosPessoal(${JSON.stringify({ natureza: 'receita', categoria: cat }).replace(/"/g, '&quot;')})">
+                    <td>${rotuloCategoria(cat)}</td>
+                    <td style="text-align:right">${moeda(v)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+            <div class="kpi-sub" style="margin-top:12px">
+              Dinheiro que entrou na conta e <b>fica fora da base tributável</b> — por isso não aparece no rendimento
+              tributável acima nem muda a conta de falta pagar/restituir. Ainda assim é valor que a declaração pede num
+              campo próprio, então <b>mostre esta lista ao seu contador</b>.
+              ${a.naoTributavel.porCategoria.retirada_empresa ? `<br><br>
+              A <b>retirada da Benetti UP</b> (${moeda(a.naoTributavel.porCategoria.retirada_empresa)}) está aqui porque você
+              confirmou que esse dinheiro cobre conta da casa e que <b>não é pró-labore</b>. Em qual campo ela entra —
+              lucro distribuído (isento) ou pró-labore (tributável) — é decisão do contador, e muda imposto:
+              como pró-labore, seriam cerca de ${moeda(a.naoTributavel.porCategoria.retirada_empresa * 0.275)} a mais.` : ''}
             </div>
           </div>` : ''}
 

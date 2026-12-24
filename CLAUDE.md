@@ -3854,6 +3854,89 @@ não veredicto. Dos 14 erros apontados, um estava errado — e ele parecia dos m
 claros. Conferir o dado antes de corrigir custou dez minutos e evitou enviar uma
 dupla contagem de R$ 3.367,94 em nome de consertar um buraco que não existia.
 
+### O pró-labore que ela não recebe, e o isento que sumia da tela (24/12)
+A Juliane respondeu as duas perguntas que estavam abertas: *"o dinheiro da
+benetti up tem sido usado para cobrir as contas da casa, da mesma forma os
+valores recebidos pelo hugo"* e, sobre o Pix de R$ 407,63, *"sim, ela é amiga
+que estava na viagem"*.
+
+**A primeira confirma o que o topo deste arquivo já afirmava e o dado
+contradizia o ano inteiro.** `Pró-labore (Juliane não recebe)` está escrito
+aqui desde agosto, e mesmo assim 9 lançamentos entravam como
+`receita`/`pro_labore` — **R$ 38.870,77**. Mais os 20 do Hugo como
+`receita`/`contribuicao_casa`, **R$ 17.050,00**. Os dois inflavam a base do
+IRPF em **R$ 55.920,77**, ~**R$ 15.378** de imposto na faixa de 27,5%.
+
+| | antes | agora |
+|---|---|---|
+| Rendimento tributável | R$ 130.825,62 | **R$ 74.904,85** |
+| Falta pagar | R$ 15.924,86 | **R$ 903,21** |
+
+**As duas continuam `receita`, e essa é a parte que eu errei primeiro.** Comecei
+marcando o dinheiro do Hugo como `transferencia` — tira da base do IRPF, que era
+o objetivo. Só que `receitas()` filtra `natureza === 'receita'`: o valor sumiria
+junto do **"Receitas do mês" do Painel**, até **R$ 3.200 num mês** (Nov/26),
+R$ 17.050,00 no ano. Esse dinheiro entra na conta e paga conta de verdade.
+Esconder dinheiro que chegou é o espelho de prometer dinheiro que não vem, e o
+Painel é justamente a tela que ela usa para se programar. Medi mês a mês antes
+de deixar assim, e troquei.
+
+**"Quanto entrou" e "quanto a Receita tributa" são duas perguntas** — a mesma
+distinção que este arquivo já fez entre *quem entra no total* e *o que prova que
+a conta foi paga*. A resposta de uma não pode apagar a outra. As duas categorias
+entraram em `CATEGORIAS_RECEITA_NAO_TRIBUTAVEL`, ao lado de `restituicao_irpf` e
+`venda_usados`.
+
+**E aí apareceu o defeito que estava lá desde que a lista foi criada:
+`apurarIrpf()` fazia `return` e o valor sumia da aba inteira.** Com duas
+categorias pequenas isso passava; com R$ 38.870,77 vira o maior número da tela
+desaparecendo em silêncio. **A declaração tem campo próprio para rendimento
+isento**, e qual campo recebe a retirada da empresa — lucro distribuído (isento)
+ou pró-labore (tributável) — **é decisão do contador, que só pode decidir se vir
+o número**. Bloco novo, "Rendimento isento e não tributável", **R$ 60.425,56**,
+com cada categoria pelo nome, clicável, e dizendo quanto a retirada custaria de
+imposto se o contador a classificar como pró-labore (R$ 10.689,46).
+
+**O que a dashboard não decide, e está dito na tela:** ela registra o fato que a
+Juliane afirmou (o dinheiro cobre conta da casa, não é pró-labore). A
+classificação fiscal da saída de uma PJ para a sócia não vem do que o dinheiro
+pagou — vem do contador.
+
+**A amiga da viagem** (`SISPAG PIX M. M. G. BARBOSA`, 04/05, R$ 407,63) virou
+`reembolso_viagem_familia`, o quarto da mesma viagem do Airbnb de dez/25. Regra
+nova no importador, **travada na entrada**: dinheiro saindo para a mesma pessoa
+seria outra coisa.
+
+#### O aviso da mesclagem gritava no caso certo
+As três regras novas valem pouco se a próxima importação não as usar, então
+rodei o importador em simulação. Ele acusou os 30 lançamentos como *"classificados
+à mão, sem regra"* — e **isso era falso**: as regras reproduzem a classificação.
+O filtro era `classificado_por !== 'regra_extrato'`, e eu tinha marcado os 30
+como decisão dela.
+
+**"Classificado à mão" e "vai se perder" não são a mesma coisa.** Quando a
+decisão vira regra — que é exatamente o que este mesmo aviso recomenda —, nada se
+perde. Aviso que grita no caso bom ensina a ignorar o aviso inteiro, a mesma
+razão pela qual o bloco de pendências do topo só aparece quando há o que fazer.
+
+**E separar os dois revelou um terceiro caso, que é o perigoso:** uma regra que
+casa e **discorda** do que está gravado. Aí a importação não perde a decisão —
+troca por outra, **em silêncio**. Ganhou bloco próprio (⛔), com `gravado X →
+regra Y` linha a linha. **Verificado revertendo a regra do Hugo para `receita`:
+ele acusa os 11 lançamentos da janela, um a um.** No estado certo a saída é
+`✔ 14 classificações feitas à mão já viraram regra`.
+
+3 testes novos, **verificados fazendo `apurarIrpf` voltar a descartar em
+silêncio** (2 falham): existe receita isenta para o bloco ter o que provar, toda
+categoria isenta aparece **pelo nome** na tela em vez de sumir, e o total do
+bloco bate com o dado.
+
+Suíte em **676 testes**, `conciliar.js` íntegro.
+
+**Continua em aberto, e nenhuma decidida por dedução:** o auxílio-creche
+(R$ 6.517,80) e R$ 3.150,50 de receita `nao_classificado` seguem na base
+tributável — são os dois itens que faltam para o saldo virar restituição.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

@@ -18,11 +18,13 @@
 //
 //   * **pagamento de fatura** (Pix para o Itaú Holding) é `transferencia` — as
 //     compras já estão lançadas uma a uma na fatura do 0442/3794;
-//   * **dinheiro indo da empresa para a Juliane** é `despesa`/`pro_labore`
+//   * **dinheiro indo da empresa para a Juliane** é `despesa`/`retirada_empresa`
 //     aqui, porque o extrato pessoal já lança a mesma quantia como receita
 //     dela. Marcar como transferência dos dois lados faria o consolidado
 //     ("Tudo somado") ganhar uma receita que não existe: esse dinheiro já foi
-//     contado quando a processadora pagou;
+//     contado quando a processadora pagou. A categoria era `pro_labore` e o
+//     nome estava errado: a Juliane confirmou em 24/12 que não retira
+//     pró-labore, o dinheiro cobre conta da casa (ver `importar-extrato-itau.js`);
 //   * **dinheiro indo da Juliane para a empresa** é `transferencia` dos dois
 //     lados — é aporte de capital, não venda. Chamar de receita inventaria
 //     faturamento feito do próprio bolso dela.
@@ -71,7 +73,7 @@ const REGRAS = [
   {
     // Dinheiro da empresa para a Juliane: o extrato pessoal já lança a entrada.
     padrao: /JULIANE FERREIRA BENETTI/i, sentido: 'saida',
-    natureza: 'despesa', categoria: 'pro_labore',
+    natureza: 'despesa', categoria: 'retirada_empresa',
     descricao: 'Retirada da Benetti UP para a Juliane',
   },
   {
