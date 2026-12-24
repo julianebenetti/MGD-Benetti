@@ -7310,16 +7310,39 @@ function renderizarTiposDespesaConfig() {
       }
     }
 
+    // Mesmo tratamento de `salvarDadosAutomatico`: o servidor recusa a gravação
+    // que esvaziaria a configuração, e a tela tem de DIZER isso. Antes, a falha
+    // só ia para o console — a aba continuava parecendo que tinha salvado, e é
+    // exatamente assim que o `financeiro.json` foi apagado em 23/12.
     async function salvarConfiguracoes() {
       try {
-        await fetch('/api/configuracoes', {
+        const resp = await fetch('/api/configuracoes', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(configuracoesGlobais)
         });
+        if (!resp.ok) {
+          let motivo = `servidor respondeu ${resp.status}`;
+          try {
+            const corpo = await resp.json();
+            if (corpo && corpo.error) motivo = corpo.error;
+          } catch (e) { /* resposta sem corpo JSON */ }
+          const erro = new Error(motivo);
+          erro.status = resp.status;
+          throw erro;
+        }
         renderizarParaOndeVai();
       } catch (err) {
         console.error('Erro ao salvar configurações:', err);
+        const falhou = mostrarToast(
+          err.status === 409
+            ? `⚠️ ${err.message}`
+            : `⚠️ Não conseguiu salvar as configurações (${err.message}). Recarregue a página antes de editar de novo.`,
+          'erro'
+        );
+        falhou.style.cursor = 'pointer';
+        falhou.title = 'Clique para dispensar';
+        falhou.onclick = () => falhou.remove();
       }
     }
 

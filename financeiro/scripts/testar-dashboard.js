@@ -318,6 +318,110 @@ function noEscopo(mv) {
        totalAlerta < ingenuo - 0.05, `alerta ${brl(totalAlerta)} · soma ingênua ${brl(ingenuo)}`);
   }
 
+  // **O alerta não pode dizer "não apareceu no extrato" sobre uma FATURA.**
+  //
+  // A tela só julga contra o extrato o que é previsto (`julgavelPeloExtrato`);
+  // fatura e lançamento real ganham o selo neutro "venceu há N dias". O alerta
+  // jogava tudo no bloco "JÁ VENCEU e não apareceu no extrato" — e acusava
+  // assim a fatura do Visa Bradesco, que sai por débito automático de OUTRA
+  // conta e cujo pagamento, por definição, nunca aparece no extrato do Itaú.
+  //
+  // Forma genérica do erro, e não o caso de hoje: **nenhuma linha do bloco que
+  // alega algo sobre o extrato pode ser uma fatura de cartão.**
+  {
+    const correr = (hoje, dias) => require('child_process')
+      .execFileSync('node', [path.join(__dirname, 'contas-a-vencer.js'), '--hoje', hoje, '--dias', String(dias)],
+                    { encoding: 'utf8' }).split('\n');
+
+    const blocoDe = (linhas, titulo) => {
+      const i = linhas.findIndex(l => l.startsWith(titulo));
+      if (i < 0) return [];
+      const fim = linhas.slice(i + 1).findIndex(l => l.trim() === '');
+      return linhas.slice(i + 1, fim < 0 ? undefined : i + 1 + fim)
+        .filter(l => /^\s{2}\d{2}\/\d{2}\/\d{4}/.test(l));
+    };
+
+    // 29/12 com a janela de 3 dias é exatamente como a rotina diária das 7h roda,
+    // e é o dia em que a fatura do Bradesco (venc. 28/12) está vencida.
+    const saida = correr('2026-12-29', 3);
+    const semProva = blocoDe(saida, 'JÁ VENCEU e não apareceu no extrato');
+    const fato = blocoDe(saida, 'JÁ VENCEU —');
+
+    ok('Existe fatura vencida na data testada, para o bloco ter o que provar',
+       fato.some(l => /Fatura /.test(l)), fato.join(' | ').slice(0, 160) || 'nenhuma');
+    ok('Nenhuma fatura é acusada de "não apareceu no extrato"',
+       !semProva.some(l => /Fatura /.test(l)),
+       semProva.filter(l => /Fatura /.test(l)).join(' | ') || `${semProva.length} linha(s), nenhuma de fatura`);
+
+    // **A outra metade: conta vencida que o extrato não alcança não pode SUMIR.**
+    // Ela não caía em bucket nenhum do alerta, enquanto a tela a mostra com o
+    // selo "não dá para conferir". Sumir em silêncio é pior que a acusação —
+    // some junto com a cobrança.
+    const foraDoAlcance = blocoDe(saida, 'JÁ VENCEU e não dá para conferir');
+    ok('Conta vencida fora do alcance do extrato aparece em vez de sumir',
+       foraDoAlcance.length > 0,
+       `${foraDoAlcance.length} linha(s) em "não dá para conferir"`);
+  }
+
+  // **Importador de extrato mescla por JANELA, nunca por mês.**
+  //
+  // Trocar `mes_vencimento` inteiro apaga o que está fora da janela e que o
+  // arquivo não tem como conhecer — foi o que apagou 25 dias de agosto no Itaú
+  // (23/12) e o que o do Bradesco corrigiu em 22/09. O do Nubank PJ foi o
+  // último a receber a correção, em 23/12, e ele é o caso mais claro: o extrato
+  // cobre 24/07 a 21/09, começando e terminando no MEIO do mês.
+  //
+  // Forma genérica, em dois níveis: o importador declara a janela que leu do
+  // documento (e ela é mais estreita que o intervalo dos meses que toca), e
+  // nenhum importador de extrato filtra a mesclagem por mês.
+  {
+    const pj = path.join(__dirname, '..', 'extratos', 'nubank_pj_benettiup_20260921.pdf');
+    if (fs.existsSync(pj)) {
+      const saida = require('child_process')
+        .execFileSync('node', [path.join(__dirname, 'importar-extrato-nubank-pj.js'), pj],
+                      { encoding: 'utf8' });
+      const m = saida.match(/janela coberta pelos arquivos:\s*(\d{4}-\d{2}-\d{2}) a (\d{4}-\d{2}-\d{2})/);
+      ok('O importador do Nubank PJ declara a janela que leu do documento',
+         !!m, m ? `${m[1]} a ${m[2]}` : saida.split('\n').slice(-6).join(' / '));
+      if (m) {
+        // O intervalo dos meses tocados seria 01/07 a 30/09; a janela real
+        // começa no dia 24 e termina no dia 21. Se alguém voltar a mesclar por
+        // mês, a janela declarada passa a coincidir com o mês inteiro.
+        ok('A janela é mais estreita que o intervalo dos meses que o arquivo toca',
+           !/-01$/.test(m[1]), `começa em ${m[1]}`);
+      }
+    }
+
+    // A checagem é POSITIVA, e por isso não depende da grafia da versão antiga:
+    // o predicado que decide o que a mesclagem substitui (o que filtra por
+    // `t.origem`) tem de olhar a DATA do lançamento. Mês é grosso demais —
+    // trocar `mes_vencimento` inteiro é o defeito. As quatro cópias têm formas
+    // diferentes (`origem !==` com `||`, `origem ===` com `&&`, em uma ou duas
+    // linhas), então a busca atravessa linha.
+    const mescla = ['importar-extrato-itau.js', 'importar-extrato-bradesco-cc.js',
+                    'importar-extrato-nubank-pj.js', 'importar-extrato-mercadopago.js']
+      .map(f => {
+        const src = fs.readFileSync(path.join(__dirname, f), 'utf8');
+        // Só os filtros sobre a PRÓPRIA origem de extrato. O do Itaú também
+        // filtra por `holerite_elektro` (para saber se o crédito do salário já
+        // foi lançado), e esse nada tem a ver com a mesclagem.
+        const trechos = [...src.matchAll(/t\.origem\s*[!=]==\s*(?:ORIGEM|'extrato_[a-z_]+')[^;]{0,160}/g)]
+          .map(m => m[0]);
+        return {
+          f,
+          porData: trechos.some(t => /t\.data/.test(t)),
+          porMes: trechos.filter(t => /mes_vencimento/.test(t)),
+        };
+      });
+    ok('Todo importador de extrato decide a mesclagem pela data do lançamento',
+       mescla.every(x => x.porData),
+       mescla.filter(x => !x.porData).map(x => x.f).join(' · ') || 'os 4 decidem');
+    ok('Nenhum importador de extrato mescla substituindo o mês inteiro',
+       mescla.every(x => x.porMes.length === 0),
+       mescla.filter(x => x.porMes.length)
+             .map(x => `${x.f}: ${x.porMes[0].replace(/\s+/g, ' ').slice(0, 90)}`).join(' · '));
+  }
+
   // **A situacao da fatura tem de concordar com o que foi pago.** O rotulo do
   // arquivo mente nos dois sentidos: "Fatura Paga" sem ter sido quitada (ja
   // documentado em 22/09) e "Fatura Nao Paga" com um valor no campo de
@@ -3260,6 +3364,50 @@ function noEscopo(mv) {
   ok('O salvamento legítimo não mudou nada do arquivo',
      textoDepoisDoLegitimo === textoAntes,
      `${textoAntes.length} bytes antes · ${textoDepoisDoLegitimo.length} depois`);
+
+  // ---------------------------------------------------------------------
+  // O MESMO guarda no `configuracoes.json`.
+  //
+  // Ele não tinha nenhum, e deixou de ser inofensivo faz tempo: guarda os 7
+  // cartões (com o `pagamento_suspenso` do Black e do Azul), as contas que ela
+  // mandou encerrar, os compromissos que ela não adia. Esvaziado pelo mesmo
+  // acidente de 23/12 — aba aberta durante o reinício do PM2 mais um clique em
+  // Configurações — o Painel passaria a cobrar ~R$ 56 mil como "sai da conta".
+  console.log('\n▸ Gravação que esvazia a configuração');
+
+  const ARQUIVO_CONFIG = path.join(__dirname, '..', 'data', 'configuracoes.json');
+  const cfgTextoAntes = fs.readFileSync(ARQUIVO_CONFIG, 'utf8');
+  const cfgAntes = JSON.parse(cfgTextoAntes);
+
+  ok('Existe coleção cheia na configuração para o guarda ter o que proteger',
+     (cfgAntes.cartoes || []).length > 0 && (cfgAntes.pessoas || []).length > 0,
+     `${(cfgAntes.cartoes || []).length} cartões · ${(cfgAntes.pessoas || []).length} pessoas`);
+
+  const postarConfig = async corpo => {
+    const r = await fetch(`${URL}/api/configuracoes`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corpo });
+    return { status: r.status, corpo: await r.text() };
+  };
+
+  const cfgRecusa = await postarConfig('{}');
+  const cfgDepoisDaRecusa = fs.readFileSync(ARQUIVO_CONFIG, 'utf8');
+
+  ok('Gravação da configuração com o objeto vazio é recusada',
+     cfgRecusa.status === 409, `respondeu ${cfgRecusa.status}: ${cfgRecusa.corpo.slice(0, 140)}`);
+  ok('A recusa nomeia os cartões e o tamanho que seria perdido',
+     /cartões \(\d+ → 0\)/.test(cfgRecusa.corpo), cfgRecusa.corpo.slice(0, 200));
+  ok('O configuracoes.json fica byte a byte intacto depois da recusa',
+     cfgDepoisDaRecusa === cfgTextoAntes,
+     `${cfgTextoAntes.length} bytes antes · ${cfgDepoisDaRecusa.length} depois`);
+
+  const cfgAceita = await postarConfig(JSON.stringify(cfgAntes, null, 2));
+  const cfgDepoisDoLegitimo = fs.readFileSync(ARQUIVO_CONFIG, 'utf8');
+
+  ok('Salvamento legítimo da configuração continua sendo aceito',
+     cfgAceita.status === 200, `respondeu ${cfgAceita.status}: ${cfgAceita.corpo.slice(0, 140)}`);
+  ok('O salvamento legítimo não mudou nada do configuracoes.json',
+     cfgDepoisDoLegitimo === cfgTextoAntes,
+     `${cfgTextoAntes.length} bytes antes · ${cfgDepoisDoLegitimo.length} depois`);
 
   await navegador.close();
 

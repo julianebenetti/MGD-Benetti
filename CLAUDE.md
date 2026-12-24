@@ -3630,6 +3630,110 @@ R$ 75,99 · 3711 R$ 60,76. São **65 faturas** gravadas e **2.892 lançamentos**
 
 Suíte em **655 testes**, `conciliar.js` íntegro.
 
+### As 3 armadilhas da auditoria, consertadas antes de dispararem (24/12)
+A auditoria de 23/12 (cinco recortes em paralelo, só leitura, relatório em
+`financeiro/AUDITORIA-2026-12-23.md`) achou 14 defeitos, 7 lacunas de arquivo e
+**6 armadilhas armadas** — defeito que ainda não tinha causado estrago. A Juliane
+escolheu começar pelas três com consequência marcada.
+
+#### 1. O alerta do celular ia acusá-la de não pagar o Bradesco, a partir de 29/12
+Rodando `contas-a-vencer.js --hoje 2026-12-29 --dias 3` — que é exatamente como a
+rotina diária das 7h roda — o bloco **"JÁ VENCEU e não apareceu no extrato"**
+listava a fatura do Visa Bradesco de **R$ 3.367,94**.
+
+**A frase era falsa duas vezes.** Essa fatura sai por **débito automático**
+(decisão dela, 23/09) e o pagamento **nunca** aparece no extrato do Itaú, porque
+sai da conta Bradesco. Exigir que apareça lá é a acusação sem prova que esta
+dashboard inteira existe para não fazer.
+
+**A tela nunca fez isso**, e é dela que vem o desenho certo:
+`julgavelPeloExtrato` (`public/index.html`) só julga contra o extrato o que é
+**previsto**; fatura e lançamento real ganham o selo neutro *"venceu há N dias"*.
+O alerta jogava tudo que vencia num balde só. **Décima primeira vez** que a mesma
+regra vive num lugar e falta no outro.
+
+O bloco virou três, porque são três afirmações de força diferente:
+
+| Bloco | O que afirma | Quem entra |
+|---|---|---|
+| **JÁ VENCEU** | a data passou, e só | fatura e lançamento real |
+| **JÁ VENCEU e não apareceu no extrato** | o extrato alcança a data e não traz o pagamento | previsão julgável |
+| **JÁ VENCEU e não dá para conferir** | o extrato não alcança a data | previsão fora do alcance |
+
+**O terceiro bloco é a metade que faltava, e ela era pior que a acusação.**
+Previsão vencida que o extrato não alcança não caía em bucket nenhum e **sumia do
+alerta** — enquanto a tela a mostra com o selo "não dá para conferir" e a nota
+dizendo até onde o extrato enxerga. Em 15/01/2027 isso eram **R$ 3.807,84**
+desaparecendo em silêncio: o consignado em conta, o condomínio, as duas escolas, a
+vaga de carro. Sumir leva junto a cobrança.
+
+#### 2. O `configuracoes.json` podia ser apagado pela tela, como o `financeiro.json` foi
+`POST /api/configuracoes` **não tinha o guarda** criado horas antes para o
+`financeiro.json`, e `writeConfiguracoes` era um `writeFileSync` direto — **não
+atômico**. Nenhuma das duas proteções tinha chegado lá.
+
+E esse arquivo deixou de ser inofensivo faz tempo: guarda os **7 cartões** (com o
+`pagamento_suspenso` do Black e do Azul), as **4 `recorrentes_encerradas`**, os
+`compromissos_inadiaveis` e as contas cadastradas. Esvaziado pelo mesmo acidente
+— aba aberta durante o reinício do PM2, mais um clique em Configurações — o
+Painel passaria a cobrar **~R$ 56 mil** como "sai da conta" e as quatro contas
+encerradas voltariam a ser projetadas.
+
+- `perdasDaGravacao(novo, atual, colecoes)` ganhou o terceiro parâmetro, e
+  `COLECOES_DA_CONFIGURACAO` lista as dez coleções do arquivo. Mesma regra, não
+  um limiar novo: **o que está cheio no disco não pode chegar vazio.**
+- `writeConfiguracoes` virou atômica (escreve ao lado e renomeia).
+- **`salvarConfiguracoes()` passou a DIZER quando é recusada.** Ela engolia o
+  erro no console — a aba continuava parecendo que tinha salvado, que é
+  exatamente como o outro arquivo foi apagado. Agora lê o corpo da resposta e
+  mostra o aviso que fica até ser clicado, como `salvarDadosAutomatico()`.
+
+#### 3. O próximo extrato da conta PJ apagaria setembro inteiro
+`importar-extrato-nubank-pj.js` era **o último importador que mesclava por mês**,
+o defeito que apagou 25 dias de agosto no Itaú (23/12) e que o do Bradesco já
+tinha corrigido em 22/09. **Nona vez** que essa mesma regra faltou num importador.
+
+O extrato atual cobre **24/07 a 21/09** — começa e termina no meio do mês. O
+próximo arquivo (que começa em 22/09 ou depois) teria apagado **Set/26 inteiro**
+desta conta: a receita da Maree de R$ 11.576,46, o DAS-Simples, a contabilidade e
+o aporte, nenhum deles conhecido por ele.
+
+O período vem do que o **próprio documento declara** (`"24 DE JULHO DE 2026 a 21
+DE SETEMBRO DE 2026"`, convertido por `isoDoPeriodo`), e sem ele o importador
+**aborta** em vez de cair no mês — porque não saber qual é a janela não autoriza
+trocar o mês inteiro.
+
+#### Os testes, e o que o primeiro deles errou
+12 testes novos. **Verificados quebrando o código de propósito, um de cada vez:**
+sem a separação do alerta, 3 falham; sem o guarda da configuração, 3 falham **e o
+arquivo é de fato esvaziado**; sem a mesclagem por janela, 3 falham.
+
+**O teste de origem do defeito nasceu fraco e isso só apareceu na verificação.**
+A primeira versão casava a **grafia exata** da versão antiga
+(`meses\w*\.has(t.mes_vencimento)`) — e a minha própria reescrita do defeito,
+com um `new Set(...)` inline, passou por baixo dele. Teste que procura o texto do
+erro antigo só pega o erro antigo.
+
+Refeito como afirmação **positiva**, que não depende de grafia nenhuma: **o
+predicado que decide o que a mesclagem substitui tem de olhar a DATA do
+lançamento.** As quatro cópias têm formas diferentes (`origem !==` com `||`,
+`origem ===` com `&&`, em uma ou duas linhas), então a busca atravessa linha — e
+exclui o filtro por `holerite_elektro` do importador do Itaú, que não tem nada a
+ver com mesclagem e fazia o teste acusar falso. Verificado de novo com a segunda
+grafia: aí ele pega.
+
+Mais o par de sempre: **tem de existir fatura vencida na data testada** (senão o
+bloco "JÁ VENCEU" passaria vazio) e **coleção cheia na configuração** (senão o
+guarda não teria o que proteger).
+
+Suíte em **668 testes**, `conciliar.js` íntegro. Nenhum arquivo de dado foi
+alterado por esta rodada.
+
+**As outras três armadilhas continuam em aberto**, e estão no relatório: estorno
+virando receita em três dos cinco importadores, reimportar os dois arquivos do
+Bradesco juntos duplicando R$ 278,00, e a lista fixa de anos nos importadores
+contra os anos que a tela deriva do dado.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

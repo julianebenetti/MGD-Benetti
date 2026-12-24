@@ -59,10 +59,18 @@ function writeFinanceiro(data) {
 // `despesas` estao legitimamente vazias no arquivo. E "o que esta cheio no
 // disco nao pode chegar vazio" — a forma exata do estrago, sem limiar inventado.
 //
-// Vale so para o POST /api/dados, que e substituicao total vinda do navegador.
-// As outras duas rotas que gravam montam o payload a partir do arquivo que o
-// proprio servidor acabou de ler, entao nao tem como carregar o vazio de uma
-// aba velha.
+// Vale para as rotas que sao substituicao TOTAL vinda do navegador: o
+// POST /api/dados e o POST /api/configuracoes. As outras duas rotas que gravam
+// montam o payload a partir do arquivo que o proprio servidor acabou de ler,
+// entao nao tem como carregar o vazio de uma aba velha.
+//
+// 23/12, depois da auditoria: o `configuracoes.json` nao tinha nem o guarda nem
+// a gravacao atomica, e deixou de ser inofensivo faz tempo — hoje ele guarda os
+// 7 cartoes (com o `pagamento_suspenso` do Black e do Azul), as 4
+// `recorrentes_encerradas`, os `compromissos_inadiaveis` e as contas
+// cadastradas. Esvaziado pelo mesmo acidente, o Painel passaria a cobrar ~R$ 56
+// mil como "sai da conta" e as quatro contas encerradas voltariam a ser
+// projetadas. Mesmo estrago, outro arquivo.
 //
 // Recusar pode, em tese, barrar uma acao legitima (apagar a ultima divida pela
 // tela). Aceita-se: uma recusa custa um aviso, e o erro que ela impede custa o
@@ -78,6 +86,22 @@ const COLECOES_PROTEGIDAS = [
   ['despesas', d => d.despesas],
 ];
 
+// As do `configuracoes.json`. Cada uma guarda decisao dela que nenhum importador
+// sabe refazer: quais cartoes existem e quais estao com pagamento parado, quais
+// contas ela mandou encerrar, qual compromisso ela nunca adia.
+const COLECOES_DA_CONFIGURACAO = [
+  ['cartões', c => c.cartoes],
+  ['pessoas', c => c.pessoas],
+  ['contas de origem', c => c.contas_origem],
+  ['tipos de despesa', c => c.tipos_despesa],
+  ['abas', c => c.abas],
+  ['contas recorrentes cadastradas', c => c.contas_recorrentes],
+  ['contas que você encerrou', c => c.recorrentes_encerradas],
+  ['compromissos que você não adia', c => c.compromissos_inadiaveis],
+  ['parcelamentos de fatura', c => c.parcelamentos_fatura],
+  ['contas adiadas', c => c.recorrentes_adiadas],
+];
+
 function tamanhoDaColecao(v) {
   if (Array.isArray(v)) return v.length;
   if (v && typeof v === 'object') return Object.keys(v).length;
@@ -85,10 +109,10 @@ function tamanhoDaColecao(v) {
 }
 
 // Devolve as colecoes que esta gravacao esvaziaria. Lista vazia = pode gravar.
-function perdasDaGravacao(novo, atual) {
+function perdasDaGravacao(novo, atual, colecoes = COLECOES_PROTEGIDAS) {
   if (!atual) return [];   // sem arquivo ainda: nao ha o que perder
   const corpoInvalido = !novo || typeof novo !== 'object';
-  return COLECOES_PROTEGIDAS
+  return colecoes
     .map(([nome, ler]) => ({
       nome,
       antes: tamanhoDaColecao(ler(atual)),
@@ -153,9 +177,13 @@ function readConfiguracoes() {
   }
 }
 
+// Atomica pelo mesmo motivo de `writeFinanceiro`: processo morto no meio da
+// escrita deixa o arquivo antigo inteiro em vez de um JSON truncado.
 function writeConfiguracoes(data) {
   try {
-    fs.writeFileSync(CONFIGURACOES_PATH, JSON.stringify(data, null, 2), 'utf8');
+    const tmp = CONFIGURACOES_PATH + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmp, CONFIGURACOES_PATH);
     return true;
   } catch (err) {
     console.error('Erro escrevendo configuracoes.json:', err);
@@ -291,6 +319,15 @@ app.get('/api/configuracoes', (req, res) => {
 
 app.post('/api/configuracoes', (req, res) => {
   const configuracoes = req.body;
+  const perdas = perdasDaGravacao(configuracoes, readConfiguracoes(), COLECOES_DA_CONFIGURACAO);
+  if (perdas.length) {
+    const lista = perdas.map(p => `${p.nome} (${p.antes} \u2192 0)`).join(', ');
+    console.error('[recusado] a gravacao de configuracoes esvaziaria:', lista);
+    return res.status(409).json({
+      error: 'Gravação recusada: esvaziaria ' + lista +
+        '. Esta aba está sem a configuração — recarregue a página (Ctrl+Shift+R) antes de editar.',
+    });
+  }
   if (writeConfiguracoes(configuracoes)) {
     res.json({ success: true, message: 'Configurações salvas com sucesso' });
   } else {

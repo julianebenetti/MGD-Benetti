@@ -47,6 +47,14 @@ const num = s => parseFloat(String(s).replace(/\./g, '').replace(',', '.'));
 const brl = v => (v < 0 ? '-' : '') + 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const MES_PDF = { JAN: 1, FEV: 2, MAR: 3, ABR: 4, MAI: 5, JUN: 6, JUL: 7, AGO: 8, SET: 9, OUT: 10, NOV: 11, DEZ: 12 };
+
+// "21", "SETEMBRO", "2026" -> "2026-09-21". Os 12 meses sao unicos nas 3
+// primeiras letras, entao basta o prefixo para reaproveitar MES_PDF.
+function isoDoPeriodo(dia, mesPorExtenso, ano) {
+  const m = MES_PDF[String(mesPorExtenso).toUpperCase().slice(0, 3)];
+  if (!m) return null;
+  return `${ano}-${String(m).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
 const mesDe = d => `${MES[+d.slice(5, 7) - 1]}/${d.slice(2, 4)}`;
 
 // ---------- regras ----------
@@ -161,6 +169,12 @@ function ler(arquivo) {
     saldoInicial: mSaldo ? num(mSaldo[1]) : null,
     saldoFinal: mFinal ? num(mFinal[1]) : null,
     periodo: mPeriodo ? mPeriodo[0] : null,
+    // O periodo que o arquivo DECLARA cobrir, em AAAA-MM-DD. E o que decide o
+    // que a mesclagem pode substituir: "24 DE JULHO DE 2026 a 21 DE SETEMBRO DE
+    // 2026" comeca e termina no meio do mes, e trocar o mes inteiro apagaria o
+    // que esta fora da janela e que este arquivo nao tem como conhecer.
+    de: mPeriodo ? isoDoPeriodo(mPeriodo[1], mPeriodo[2], mPeriodo[3]) : null,
+    ate: mPeriodo ? isoDoPeriodo(mPeriodo[4], mPeriodo[5], mPeriodo[6]) : null,
     emitidoEm: mEmitido ? mEmitido[0] : null,
     itens, dias,
   };
@@ -254,14 +268,30 @@ extratos.forEach(e => {
   });
 });
 
-// Mesclagem: o que é relido é substituído, não acrescentado — mesma regra dos
-// outros importadores. O período relido é o que os arquivos cobrem.
-const mesesRelidos = new Set(transacoes.map(t => t.mes_vencimento));
+// **A mesclagem respeita a JANELA do arquivo, não o mês inteiro.**
+//
+// Era o último importador com o defeito que apagou 25 dias de agosto no Itaú
+// (23/12) e que o do Bradesco já tinha corrigido em 22/09: substituir
+// `mes_vencimento` inteiro. Este extrato cobre 24/07 a 21/09 — começa e termina
+// no meio do mês. Com a regra antiga, o próximo arquivo (que começa em 22/09 ou
+// depois) apagaria Set/26 inteiro desta conta: a receita da Maree de
+// R$ 11.576,46, o DAS, a contabilidade e o aporte, nenhum deles conhecido por
+// ele. Achado pela auditoria de 23/12.
+const janelas = extratos.map(e => [e.de, e.ate]).filter(([a, b]) => a && b);
+if (!janelas.length) {
+  console.error('\nNenhum arquivo declarou o período que cobre — sem isso a mesclagem');
+  console.error('não sabe o que pode substituir, e trocar o mês inteiro apaga o que');
+  console.error('está fora da janela. Abortado.\n');
+  process.exit(1);
+}
+const dentroDeAlgumaJanela = d => janelas.some(([a, b]) => d >= a && d <= b);
 const antes = dados.fluxo_mensal.transacoes.length;
 dados.fluxo_mensal.transacoes = dados.fluxo_mensal.transacoes
-  .filter(t => !(t.origem === 'extrato_nubank_pj' && mesesRelidos.has(t.mes_vencimento)));
+  .filter(t => !(t.origem === 'extrato_nubank_pj' && dentroDeAlgumaJanela(t.data)));
 const substituidos = antes - dados.fluxo_mensal.transacoes.length;
 dados.fluxo_mensal.transacoes.push(...transacoes);
+console.log(`\n   janela coberta pelos arquivos: ${janelas.map(([a, b]) => `${a} a ${b}`).join(' · ')}`);
+console.log('   fora dela, nada do que já estava gravado foi tocado.');
 
 const porCategoria = {};
 transacoes.forEach(t => {

@@ -519,7 +519,28 @@ const dataBr = d => d.split('-').reverse().join('/');
 // só para o valor não sumir da tela.
 const cobravel = c => !c.quitado && !c.suspenso && !c.fora_da_conta && !c.adiado && !c.adiada;
 const comAcertoMarcado = naJanela.filter(c => !c.quitado && c.adiada);
-const atrasadas = naJanela.filter(c => cobravel(c) && c.quando < HOJE && c.julgavel);
+// **"Venceu" e "venceu e não apareceu no extrato" são afirmações diferentes, e
+// o alerta dizia as duas com a mesma frase.**
+//
+// A tela só julga contra o extrato o que é PREVISTO (`julgavelPeloExtrato` em
+// index.html): fatura e lançamento real ganham o selo neutro "venceu há N
+// dias", sem nenhuma alegação sobre o extrato. O alerta jogava tudo o que
+// vencia no bloco intitulado "JÁ VENCEU e não apareceu no extrato" — e assim
+// acusava a fatura do Visa Bradesco, que sai por DÉBITO AUTOMÁTICO e cujo
+// pagamento **nunca** aparece no extrato do Itaú, por definição. Em 29/12, com
+// a janela de 3 dias da rotina diária, era R$ 3.367,94 de acusação falsa
+// chegando no celular dela. Achado pela auditoria de 23/12.
+const vencidas = naJanela.filter(c => cobravel(c) && c.quando < HOJE);
+// Fato: a data passou. Nada é dito sobre o extrato.
+const atrasadas = vencidas.filter(c => !c.previsto);
+// Previsão cuja data o extrato alcança e que ele não traz paga.
+const previstasSemPagamento = vencidas.filter(c => c.previsto && c.julgavel);
+// **A terceira, que o alerta simplesmente perdia.** Previsão vencida que o
+// extrato não alcança (ou de mês com extrato furado) não caía em bucket nenhum
+// e sumia — enquanto a tela a mostra com o selo "não dá para conferir" e uma
+// nota dizendo até onde o extrato enxerga. Sumir em silêncio é pior que a
+// acusação: ela some junto com a cobrança.
+const semProvaNoExtrato = vencidas.filter(c => c.previsto && !c.julgavel);
 const hoje     = naJanela.filter(c => cobravel(c) && c.quando === HOJE);
 const proximas = naJanela.filter(c => cobravel(c) && c.quando > HOJE);
 const adiadas  = naJanela.filter(c => !c.quitado && !c.suspenso && !c.fora_da_conta && c.adiado);
@@ -551,18 +572,34 @@ const daEmpresa = naJanela.filter(c => !c.quitado && c.fora_da_conta);
 const soma = l => l.reduce((s, c) => s + c.valor, 0);
 const linha = c => `  ${dataBr(c.quando)}  ${brl(c.valor).padStart(12)}  ${c.titulo}${c.previsto ? '  [previsto: ' + c.detalhe + ']' : ''}`;
 
-const precisaAvisar = atrasadas.length || hoje.length || proximas.length;
+const precisaAvisar = atrasadas.length || previstasSemPagamento.length
+                   || semProvaNoExtrato.length || hoje.length || proximas.length;
 const out = [];
 out.push(`Contas a vencer — hoje ${dataBr(HOJE)}, janela de ${JANELA} dia(s) (até ${dataBr(LIMITE)})`);
 out.push(`AVISAR: ${precisaAvisar ? 'SIM' : 'NAO'}`);
 out.push('');
 
 if (atrasadas.length) {
+  // Fatura e lançamento real: a data passou, e é só isso que se afirma. O
+  // pagamento de uma fatura pode nem passar pelo extrato do Itaú — o Visa do
+  // Bradesco sai por débito automático de outra conta.
+  out.push(`JÁ VENCEU — ${atrasadas.length} conta(s), ${brl(soma(atrasadas))}`);
+  atrasadas.forEach(c => out.push(linha(c)));
+  out.push('');
+}
+if (previstasSemPagamento.length) {
   // "Venceu e não apareceu no extrato" é o que a dashboard de fato sabe.
   // "Você não pagou" é conclusão que ela não tem como sustentar — e uma
   // acusação errada num alerta de celular queima o alerta inteiro.
-  out.push(`JÁ VENCEU e não apareceu no extrato — ${atrasadas.length} conta(s), ${brl(soma(atrasadas))}`);
-  atrasadas.forEach(c => out.push(linha(c)));
+  out.push(`JÁ VENCEU e não apareceu no extrato — ${previstasSemPagamento.length} conta(s), ${brl(soma(previstasSemPagamento))}`);
+  previstasSemPagamento.forEach(c => out.push(linha(c)));
+  out.push('');
+}
+if (semProvaNoExtrato.length) {
+  out.push(`JÁ VENCEU e não dá para conferir — ${semProvaNoExtrato.length} conta(s), ${brl(soma(semProvaNoExtrato))}`
+    + (ateOndeSabe ? ` (o extrato só enxerga até ${dataBr(ateOndeSabe)})` : ''));
+  semProvaNoExtrato.forEach(c => out.push(linha(c)));
+  out.push('   Se você já pagou, elas só saem daqui quando o extrato novo for importado.');
   out.push('');
 }
 if (hoje.length) {
