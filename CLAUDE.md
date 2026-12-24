@@ -3937,6 +3937,107 @@ Suíte em **676 testes**, `conciliar.js` íntegro.
 (R$ 6.517,80) e R$ 3.150,50 de receita `nao_classificado` seguem na base
 tributável — são os dois itens que faltam para o saldo virar restituição.
 
+### "Quitada por parcelamento" não quer dizer paga, e a guarda vigiava o vazio (24/12)
+Seguindo os erros de dinheiro da auditoria, o item nº 5 dizia que a reimportação
+de 23/12 apagou o `financiado_em_parcelas` das faturas e que **os dois testes de
+regressão criados em 09/09 para impedir esse dinheiro de sumir passavam vazios
+desde então** — a guarda existia e não vigiava nada.
+
+**A auditoria estava certa no sintoma e errada na causa.** O campo não foi
+apagado por acidente: o importador **nunca soube preenchê-lo**. Ele tinha um
+ramo que se abstinha por inteiro quando a fatura seguinte declara
+`Pagamento Parcelamento Fatura`, mantendo `pago = total`. A abstenção protege de
+uma dupla contagem real (baixar o `pago` abriria no cartão um buraco do tamanho
+da dívida que já está sendo cobrada em parcelas) — **mas paga por isso afirmando
+que saiu da conta um dinheiro que não saiu**: R$ 1.382,94 no 0442 de Set/26,
+onde saíram R$ 131,38 de entrada.
+
+**Não ficar em aberto e ter sido pago são coisas diferentes, e o campo para a
+segunda já existia.** A identidade de 09/09 é `em_aberto = total − pago −
+financiado`. Registrando o rateio, `em_aberto` continua zero — a dupla contagem
+segue impedida — e os dois números passam a dizer a verdade. A própria mensagem
+daquele ramo já afirmava isso ("o saldo que rolou virou parcela"); o que faltava
+era gravar.
+
+#### A correção rodava cedo demais para alcançar o que já estava gravado
+Ela operava sobre as faturas **recém-lidas**, antes da mesclagem — então só
+alcançava mês cujo arquivo veio na importação, e `faturas-itau/` não tem todos.
+Quatro faturas gravadas declaravam pago maior do que a cadeia prova, e **nenhuma
+importação futura as alcançaria**. Passou a rodar sobre o conjunto depois da
+mesclagem. É a mesma lição do `--reclassificar` no extrato.
+
+| Fatura | pago dizia | a seguinte prova | o que é |
+|---|---|---|---|
+| 4846 Jun/26 | R$ 5.801,78 | **R$ 551,17** | entrada do refinanciamento de 26/06 |
+| 0442 Set/26 | R$ 1.382,94 | **R$ 131,38** | entrada do parcelamento de 09/09 |
+| 3794 Jul/26 | R$ 13.373,35 | **R$ 8.155,89** | R$ 5.217,46 rolaram |
+| 4846 Mar/26 | R$ 9.039,35 | **R$ 8.994,35** | R$ 45,00 rolaram |
+| 4846 Abr/26 | R$ 7.140,33 | **R$ 7.050,93** | R$ 89,40 rolaram |
+
+As duas entradas batem **ao centavo com os comprovantes** já documentados aqui
+(21/09 e 09/09) — são fontes independentes concordando.
+
+**E a regra teve de ser travada no Itaú.** Rodando depois da mesclagem ela passou
+a ver o Bradesco, onde `saldo_anterior` é o **total** da fatura anterior, paga ou
+não: deu 17 "divergências" falsas de saída e, no dia em que uma passasse pela
+conferência, corromperia o pagamento de uma fatura correta. Quais cartões são do
+Itaú sai da **origem dos lançamentos**, não de "Itau" aparecer no nome do cartão
+— cartão novo com outro rótulo ficaria de fora em silêncio.
+
+**O caso ambíguo não foi decidido.** No 3794 de Ago/26 a seguinte sugere MAIS
+pago do que o rótulo, e o crédito do parcelamento de 01/07 (R$ 11.417,46) não
+bate com os R$ 5.217,46 que rolaram. A guarda de "só corrige para baixo" se
+absteve, que é o comportamento certo: **qualquer das duas leituras erradas
+esconde dívida ou conta duas vezes.** Só o arquivo resolve.
+
+#### Bug real que a reimportação expôs: o importador do Itaú mexia no Bradesco
+`vincularParcelas()` reescreve `id_compra` e rodava sobre **todos** os
+lançamentos — 65 do Bradesco e 12 do extrato, fontes com importador próprio.
+Numa reimportação isso **partiu em duas** a compra em 4× do cartão Amazon de
+Jan/27: a parcela 3/4 vem com a descrição cortada (`AMAZON BR *Amazon BR Sa`) e
+caiu num `id_compra` diferente do das parcelas 1/4 e 2/4.
+
+**Quem achou foi o teste de 21/09**, escrito exatamente para esse defeito. Ele
+ficou vermelho logo depois do primeiro `--aplicar`, e a comparação contra a cópia
+de antes mostrou os 7 lançamentos com `id_compra` trocado. Restrito a
+`origem === 'cartao_credito_itau'`: zero lançamentos de outra fonte tocados.
+
+#### A guarda dormente acordou, e a primeira asserção dela estava errada
+Com o campo preenchido, o teste de 09/09 passou a exigir contrato em Dívidas com
+`montante > financiado` — e falhou: o contrato do 0442 foi **encerrado com
+montante 0 em 24/12**, de propósito, porque as 4 parcelas já foram cobradas
+dentro das faturas e manter saldo contaria a mesma dívida duas vezes.
+
+O que o teste protege é que **o dinheiro não sumiu da tela**, e há dois jeitos
+legítimos de ele estar lá: saldo vivo no contrato, **ou** as parcelas visíveis
+como lançamento. As 4 do 0442 estão, somando R$ 1.632,52 — mais que o financiado,
+porque crédito custa juro, que é o que a asserção original queria dizer.
+
+**Teste novo, na forma genérica, e é ele que faltava:** *nenhuma fatura do Itaú
+declara pago maior do que a fatura seguinte prova*. As duas guardas do
+`financiado_em_parcelas` ficam **vazias** quando o campo não é preenchido —
+passam sem provar nada —, então sozinhas nunca pegariam um `pago` inflado.
+**Verificado devolvendo o dado de antes: ele falha e nomeia as cinco faturas, uma
+a uma.** Mais o par de sempre, de que existe fatura com seguinte para conferir.
+
+#### O que mudou no número, e o que não mudou
+- **"Pago em 2026": R$ 235.181,80 → R$ 199.126,60.** A queda é maior que os
+  R$ 11.854,03 corrigidos porque três faturas deixaram de ser "quitadas" e saem
+  inteiras desse KPI, aparecendo na coluna de em aberto.
+- **"Em aberto no cartão" não mudou: R$ 27.133,43.** Os três saldos rolaram para
+  a fatura seguinte e continuam descontados. **A dívida não cresceu** — o que
+  ficou honesto foi o histórico de quanto ela pagou em cada mês.
+
+Suíte em **688 testes**, `conciliar.js` íntegro.
+
+**Dos erros de dinheiro da auditoria, continuam em aberto:** os 69 lançamentos de
+cartão que o importador do Bradesco não classifica por não ler
+`regras-classificacao.json` (R$ 2.770,81), o saldo dos 4 consignados parado em
+28/08 (~R$ 4.787), as parcelas de consignado de folha de out a dez (R$ 4.690,86,
+que dependem dos holerites), a parcela futura do Bradesco invisível por
+`parcela_numero: null` (R$ 929,55) e a conta avulsa dentro do KPI "Parcelas por
+mês" (R$ 1.408,92), que é decisão dela.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

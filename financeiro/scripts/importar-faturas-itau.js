@@ -551,9 +551,29 @@ function situacaoPeloPago(r) {
 // é conferível, e é ela que manda aqui. Onde não existe a fatura seguinte
 // (a mais recente de cada cartão), o rótulo continua valendo — não há outra
 // fonte — e o resumo diz que esse número veio do rótulo.
-{
+//
+// **Roda sobre o conjunto DEPOIS da mesclagem, nunca só sobre o lote recém-lido.**
+// Rodando antes, ela só alcançava fatura cujo arquivo veio nesta importação — e
+// a pasta não tem todos os meses. Quatro faturas gravadas declaravam pago maior
+// do que a seguinte prova (3794 Jul/26, 4846 Mar, Abr e Jun/26, R$ 10.602,47 no
+// total) e nenhuma importação futura as alcançaria. É a mesma lição do
+// `--reclassificar` no extrato: regra nova precisa chegar ao que já está
+// gravado, senão ela vale só para o que ainda vai chegar.
+//
+// **Só vale para o Itaú.** No Bradesco o `saldo_anterior` é o total da fatura
+// anterior, paga ou não — o pagamento vem como linha negativa dentro da
+// seguinte (documentado em 23/12 e 24/12). A identidade
+// `pago = total − saldo anterior da seguinte` não significa nada lá, e aplicá-la
+// daria 17 "divergências" falsas e, no dia em que uma delas passasse pela
+// conferência, corromperia o pagamento de uma fatura correta.
+//
+// Quais cartões são do Itaú sai do próprio dado — a origem dos lançamentos —
+// e não de "Itau" aparecer no nome do cartão: cartão novo com outro rótulo
+// ficaria de fora em silêncio.
+function conferirPagamentos(resumo, cartoesDoItau) {
   const porCartao = {};
-  resumo.forEach(r => (porCartao[r.cartao] = porCartao[r.cartao] || []).push(r));
+  resumo.filter(r => cartoesDoItau.has(r.cartao))
+    .forEach(r => (porCartao[r.cartao] = porCartao[r.cartao] || []).push(r));
   const corrigidas = [], aConferir = [], quitadasPorParcelamento = [], semAcordo = [];
 
   Object.values(porCartao).forEach(fs => {
@@ -581,7 +601,27 @@ function situacaoPeloPago(r) {
       const porParcelamento = (seguinte.linhas_de_pagamento || [])
         .some(d => /parcelamento/i.test(d));
       if (porParcelamento) {
+        // Não ficar em aberto é diferente de ter sido pago. A versão anterior
+        // se abstinha por inteiro e deixava `pago = total` — o que protege
+        // contra a dupla contagem, mas afirma que saiu da conta um dinheiro que
+        // não saiu: no 0442 de Set/26, R$ 1.382,94 onde saíram R$ 131,38 de
+        // entrada. Isso inflava o KPI "Pago em <ano>".
+        //
+        // A dívida refinanciada tem campo próprio desde 09/09
+        // (`financiado_em_parcelas`), criado exatamente para isto, e a
+        // identidade da fatura é `em_aberto = total − pago − financiado`. Com o
+        // rateio registrado, `em_aberto` continua zero — a dupla contagem
+        // segue impedida — e os dois números passam a dizer a verdade: quanto
+        // saiu da conta e quanto mudou de lugar.
+        //
+        // A própria mensagem desta lista já afirmava isso ("o saldo que rolou
+        // virou parcela"); o que faltava era gravar.
         quitadasPorParcelamento.push({ cartao: r.cartao, mes: r.mes, rotulo: r.pago, seguinte: pagoReal });
+        r.financiado_em_parcelas = Math.round((r.total_fatura - pagoReal) * 100) / 100;
+        r.pago = pagoReal;
+        r.pago_fonte = 'entrada do parcelamento (total − saldo anterior da seguinte)';
+        r.em_aberto = 0;
+        r.situacao = 'parcelada';
         return;
       }
 
@@ -620,9 +660,10 @@ function situacaoPeloPago(r) {
   });
 
   if (quitadasPorParcelamento.length) {
-    console.log(`\n${quitadasPorParcelamento.length} fatura(s) quitada(s) por parcelamento — pagamento mantido como está:`);
+    console.log(`\n${quitadasPorParcelamento.length} fatura(s) quitada(s) por parcelamento — entrada e dívida refinanciada separadas:`);
     quitadasPorParcelamento.forEach(c => console.log(
-      `   ${c.cartao} ${c.mes}: o saldo que rolou (R$ ${(c.rotulo - c.seguinte).toFixed(2)}) virou parcela, não ficou em aberto`));
+      `   ${c.cartao} ${c.mes}: entrada R$ ${c.seguinte.toFixed(2)} · `
+      + `R$ ${(c.rotulo - c.seguinte).toFixed(2)} viraram parcela, não ficaram em aberto`));
   }
 
   if (semAcordo.length) {
@@ -839,7 +880,17 @@ const finais = [...preservadas, ...transacoes].sort((a, b) => {
 
 // So agora da para ligar as parcelas: e aqui que as recem-lidas encontram as
 // irmas que ja estavam gravadas.
-const comprasLigadas = vincularParcelas(finais);
+// **Só as parcelas das faturas do Itaú.** `vincularParcelas` reescreve
+// `id_compra`, e rodá-la sobre `finais` inteiro fazia este importador decidir o
+// agrupamento de compra parcelada do Bradesco (65 lançamentos) e do extrato
+// (12) — fontes que têm importador próprio e regra própria. Numa reimportação
+// isso partiu em duas a compra de 4x do cartão Amazon de Jan/27: a parcela 3/4
+// vem com a descrição cortada ("AMAZON BR *Amazon BR Sa") e caiu num id_compra
+// diferente do das parcelas 1/4 e 2/4. O teste de 21/09, escrito exatamente
+// para esse defeito, acusou.
+//
+// É a mesma lição que este projeto repete: regra que vive no importador errado.
+const comprasLigadas = vincularParcelas(finais.filter(t => t.origem === 'cartao_credito_itau'));
 if (preservadas.length) {
   console.log(`\nParcelamentos religados com o que já estava gravado: ${comprasLigadas} compras`);
 }
@@ -857,6 +908,11 @@ const resumoFinal = [...resumoAnterior, ...resumo].sort((a, b) => {
 });
 
 if (preservadas.length || substituidas) {
+  const cartoesDoItau = new Set(finais
+    .filter(t => t.origem === 'cartao_credito_itau' && t.fatura_origem)
+    .map(t => String(t.fatura_origem).split('|')[0]));
+  conferirPagamentos(resumoFinal, cartoesDoItau);
+
   console.log(`\nMesclagem: ${substituidas} lançamentos substituídos, ${preservadas.length} preservados de outras faturas`);
   console.log(`Total após a mesclagem: ${finais.length} lançamentos em ${resumoFinal.length} faturas`);
 }

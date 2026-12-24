@@ -2896,6 +2896,44 @@ function noEscopo(mv) {
        contadoDuasVezes.length === 0,
        contadoDuasVezes.map(f => `${f.cartao} ${f.mes} ${brl(naoRolou(f))}`).join(' | '));
   }
+  // **Nenhuma fatura do Itaú pode declarar pago maior do que a seguinte prova.**
+  // É a forma genérica do erro, e o teste que faltava: as duas guardas do
+  // `financiado_em_parcelas` ficam VAZIAS quando o campo não é preenchido —
+  // passam sem provar nada — então sozinhas elas não pegam um `pago` inflado.
+  // Em 24/12 havia quatro faturas assim (3794 Jul/26, 4846 Mar, Abr e Jun/26),
+  // R$ 10.602,47 declarados como pagos a mais do que a cadeia prova.
+  //
+  // Só Itaú: no Bradesco o saldo anterior é o total da fatura anterior, paga ou
+  // não, então a identidade não vale lá.
+  {
+    const doItau = new Set(todosLancamentos
+      .filter(t => t.origem === 'cartao_credito_itau' && t.fatura_origem)
+      .map(t => String(t.fatura_origem).split('|')[0]));
+    const porCartao = {};
+    faturas.filter(f => doItau.has(f.cartao))
+      .forEach(f => (porCartao[f.cartao] = porCartao[f.cartao] || []).push(f));
+
+    const exagerados = [], conferiveis = [];
+    Object.values(porCartao).forEach(fs => {
+      fs.sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)));
+      fs.forEach((f, i) => {
+        const seg = fs[i + 1];
+        if (!seg) return;
+        const prova = Math.round((f.total_fatura - (seg.saldo_anterior || 0)) * 100) / 100;
+        if (prova < -0.05) return;            // saldo negativo é crédito, não pagamento
+        conferiveis.push(f);
+        if ((f.pago || 0) > prova + 0.05) {
+          exagerados.push(`${f.cartao} ${f.mes}: pago ${brl(f.pago)} > prova ${brl(prova)}`);
+        }
+      });
+    });
+
+    ok('Existe fatura do Itaú com seguinte para o teste do pagamento ter o que conferir',
+       conferiveis.length > 0, `${conferiveis.length} fatura(s) conferíveis`);
+    ok('Nenhuma fatura do Itaú declara pago maior do que a fatura seguinte prova',
+       !exagerados.length, exagerados.join(' | '));
+  }
+
   // Fatura parcelada quita no cartao trocando a divida de lugar: o que sobra
   // sai do cartao e vira contrato de parcelas. `financiado_em_parcelas` guarda
   // esse valor — sem ele a identidade abaixo acusaria um saldo em aberto que
@@ -2915,10 +2953,26 @@ function noEscopo(mv) {
         `${x.nome || ''} ${x.observacao || ''}`.includes(f.cartao));
       ok(`Fatura ${f.cartao} ${f.mes} parcelada tem contrato cadastrado em Dívidas`,
          !!contrato, `R$ ${f.financiado_em_parcelas} financiados sem contrato correspondente`);
+      // O que importa é que o dinheiro NÃO SUMIU — e há dois jeitos legítimos
+      // de ele estar na tela, não um. Exigir só saldo vivo no contrato dava
+      // falso vermelho no caso normal: quando as parcelas já foram cobradas, o
+      // contrato é encerrado com montante 0 de propósito (22/09 e 24/12),
+      // porque manter saldo contaria a mesma dívida duas vezes com o que já
+      // está dentro das faturas.
+      //
+      // Nos dois casos a soma tem de passar do financiado: crédito custa juro.
       if (contrato) {
-        ok(`Contrato do parcelamento ${f.cartao} ${f.mes} custa mais que o financiado (é crédito)`,
-           contrato.montante > f.financiado_em_parcelas,
-           `montante ${contrato.montante} x financiado ${f.financiado_em_parcelas}`);
+        const parcelas = todosLancamentos.filter(t =>
+          new RegExp(`^${f.cartao}\\|`).test(t.fatura_origem || '')
+          && /parcela (de refinanciamento|automatic)|parc (fatura seg|automatic)/i.test(
+               t.descricao_original || t.descricao || ''));
+        const somaParcelas = parcelas.reduce((a, t) => a + Number(t.valor), 0);
+        const noContrato = (contrato.montante || 0) > f.financiado_em_parcelas;
+        const nasFaturas = somaParcelas > f.financiado_em_parcelas;
+        ok(`Parcelamento ${f.cartao} ${f.mes}: o valor financiado não sumiu da tela`,
+           noContrato || nasFaturas,
+           `montante ${contrato.montante} · ${parcelas.length} parcela(s) somando ${brl(somaParcelas)}`
+           + ` x financiado ${brl(f.financiado_em_parcelas)}`);
       }
     });
   }
