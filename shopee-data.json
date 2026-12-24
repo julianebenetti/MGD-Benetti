@@ -1,6 +1,6 @@
 {
-  "updated_at": 1798140815,
-  "updated_at_br": "24/12/2026 16:25",
+  "updated_at": 1798144749,
+  "updated_at_br": "24/12/2026 17:30",
   "period_days": 90,
   "total_orders": 9700,
   "total_conversions": 9292,
@@ -2682,27 +2682,27 @@
     },
     {
       "ID do pedido": "261224NXPF51PQ",
-      "Status do Pedido": "UNPAID",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-12-23 19:48:41",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-TNY2NZ4O78JS2XJE-mgd",
-      "Valor de Compra(R$)": "64.9",
-      "Comissao liquida do afiliado(R$)": "1.84965",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "3.00%",
       "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "1.947",
+      "Comissao Shopee(R$)": "0",
       "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "1.947",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Vestido Longo Suplex com Fenda Lateral Gola Aberta e Costas Abertas Ajustável",
-      "Status do item do afiliado": "UNPAID",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "23899436088",
       "ID da loja": "1814998260",
       "Nome da loja": "Magnolia Moda Feminina ",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251754520856314",
-      "conversionStatus": "UNPAID",
+      "conversionStatus": "CANCELLED",
       "data": "2026-12-23"
     },
     {
@@ -15257,7 +15257,7 @@
     },
     {
       "ID do pedido": "261223K5WXJYPJ",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-22 17:20:09",
       "Sub_id1": "18Dez26BBCPIXELPainelRipadoNogueiraV1-ZDHKEDU4CR0X5SJK-mgd",
       "Valor de Compra(R$)": "28.8",
@@ -15269,7 +15269,7 @@
       "Comissao total do pedido(R$)": "0.864",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Shorts Feminino Bermuda Feminina Plus Size Soltinho Leve Saída Praia  G1 G2 G3 G4 Cintura Verão Novo",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22293531528",
       "ID da loja": "1329441315",
       "Nome da loja": "Kivoras",
@@ -15277,7 +15277,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251659208893329",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-22"
     },
     {
@@ -22557,7 +22557,7 @@
     },
     {
       "ID do pedido": "261222GX467MTG",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 19:55:09",
       "Sub_id1": "",
       "Valor de Compra(R$)": "15.49",
@@ -22569,7 +22569,7 @@
       "Comissao total do pedido(R$)": "0.3098",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Mouse Pad Gamer Traxen  32x27cm / 60x30cm / 70x35cm  Estampas Dragao Chines + Porta Copo",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58207453154",
       "ID da loja": "786353833",
       "Nome da loja": "Traxen",
@@ -22577,7 +22577,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251582108824007",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -22607,7 +22607,7 @@
     },
     {
       "ID do pedido": "261222GWSD0HHY",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 19:49:07",
       "Sub_id1": "19Dez26BBCPIXELBaseRodinhasV1-ZS37PRNCGWFO8TH4-mgd",
       "Valor de Compra(R$)": "29.39",
@@ -22619,7 +22619,7 @@
       "Comissao total do pedido(R$)": "1.32255",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "1 Caminho Trilho Mesa Impermeável PVC Kori Preto 42x140",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "20898943616",
       "ID da loja": "458784994",
       "Nome da loja": "LOJA IDEALIZA",
@@ -22627,7 +22627,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251581746832022",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -24032,7 +24032,7 @@
     },
     {
       "ID do pedido": "261222GN3RJCFF",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 17:13:51",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "33.9",
@@ -24044,7 +24044,7 @@
       "Comissao total do pedido(R$)": "4.701",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 10 Cabide Tintureiro Metal Aço Cromado Adulto Resistente Atacado Premium",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19399262823",
       "ID da loja": "1112175673",
       "Nome da loja": "REAL CABIDES",
@@ -24052,12 +24052,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251572430825815",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
       "ID do pedido": "261222GN3RJCFF",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 17:13:51",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "60.9",
@@ -24069,7 +24069,7 @@
       "Comissao total do pedido(R$)": "4.701",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 10 Cabides Madeira Presilha Reto Envernizado Marfim Adulto Premium Calça Vestido Saia Bermuda",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23093873720",
       "ID da loja": "1112175673",
       "Nome da loja": "REAL CABIDES",
@@ -24077,12 +24077,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251572430825815",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
       "ID do pedido": "261222GN3RJCFF",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 17:13:51",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "61.9",
@@ -24094,7 +24094,7 @@
       "Comissao total do pedido(R$)": "4.701",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 10 Cabides Madeira Marfim Envernizado Premium Adulto Saia Vestido Calça Bermuda",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23697365672",
       "ID da loja": "1112175673",
       "Nome da loja": "REAL CABIDES",
@@ -24102,7 +24102,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251572430825815",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -27357,7 +27357,7 @@
     },
     {
       "ID do pedido": "261221G57WXKS8",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 12:29:50",
       "Sub_id1": "19Dez26BBCPIXELCestaPaoVimeV1-9R7R2NFJRQ9BXDPF-mgd",
       "Valor de Compra(R$)": "23.69",
@@ -27369,7 +27369,7 @@
       "Comissao total do pedido(R$)": "1.84782",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Cápsula Importada De Café Bicafé Extra Intenso Compativel Máquinas Delta Q",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22497914860",
       "ID da loja": "392614369",
       "Nome da loja": "Bicafé Brasil",
@@ -27377,7 +27377,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251555390811161",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -38507,27 +38507,27 @@
     },
     {
       "ID do pedido": "261220DEX41S1U",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-12-20 10:45:19",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-E33TAFFEM4RLKWWA-mgd",
-      "Valor de Compra(R$)": "67.98",
-      "Comissao liquida do afiliado(R$)": "21.31173",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "8.00%",
       "Taxa de comissao do vendedor do item": "25.00%",
-      "Comissao Shopee(R$)": "5.4384",
-      "Comissao do vendedor(R$)": "16.995",
-      "Comissao total do pedido(R$)": "22.4334",
+      "Comissao Shopee(R$)": "0",
+      "Comissao do vendedor(R$)": "0",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Tapete Higiênico PetCharm Slim  -Tamanho 50cm x 60cm Para Cachorros",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "51252186509",
       "ID da loja": "908280603",
       "Nome da loja": "Pet Charm",
-      "Quantidade": "2",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251462719870589",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "CANCELLED",
       "data": "2026-12-20"
     },
     {
@@ -39857,7 +39857,7 @@
     },
     {
       "ID do pedido": "261220CDF2V021",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 00:46:22",
       "Sub_id1": "19Dez26BBCPIXELFlorCerejeiraVasoV1-DKNI18O3OWCIMFCF-mgd",
       "Valor de Compra(R$)": "29.9",
@@ -39869,7 +39869,7 @@
       "Comissao total do pedido(R$)": "1.794",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit Com 10 potes 800ml Tampa Com Trava Marmita Fitness Lavavel Freezer Microondas Durável BPAFree",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58269499294",
       "ID da loja": "1755681505",
       "Nome da loja": "Plast Pedreira Utilidades",
@@ -39877,7 +39877,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251426781839631",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -45257,7 +45257,7 @@
     },
     {
       "ID do pedido": "261219B7JYYAKC",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 13:28:30",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-GOAM6AK4DTZZBAZK-mgd",
       "Valor de Compra(R$)": "27.99",
@@ -45269,7 +45269,7 @@
       "Comissao total do pedido(R$)": "0.8397",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Protetor Capa de Orelha para Cachorro Protetor Acústico com Redução de Ruído para Cães Sensíveis Fogos Praia Areia",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58225504679",
       "ID da loja": "1939148139",
       "Nome da loja": "Hengra Imports",
@@ -45277,7 +45277,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251386110827640",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -58307,7 +58307,7 @@
     },
     {
       "ID do pedido": "261217652W70J6",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 13:00:24",
       "Sub_id1": "",
       "Valor de Compra(R$)": "149.91",
@@ -58319,7 +58319,7 @@
       "Comissao total do pedido(R$)": "4.4973",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Mangueira Flex Tramontina de Jardim com Esguicho 50 Mt",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22098603925",
       "ID da loja": "1556567402",
       "Nome da loja": "linda-casa",
@@ -58327,7 +58327,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251211624884260",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
@@ -59057,7 +59057,7 @@
     },
     {
       "ID do pedido": "26121760EB4V13",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 11:37:20",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV6-SYTF6UQ1J89HGHW1-mgd",
       "Valor de Compra(R$)": "22.08",
@@ -59069,7 +59069,7 @@
       "Comissao total do pedido(R$)": "0.9936",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Bolsa de Cosméticos Necessaire Organizador de maquiagem Impermeável Portátil Ideal para o Uso Diário",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58210397115",
       "ID da loja": "1420388291",
       "Nome da loja": "Otimo.bolsas.mochilas",
@@ -59077,7 +59077,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251206639882912",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
@@ -62782,7 +62782,7 @@
     },
     {
       "ID do pedido": "26121744TU6U4T",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 17:50:34",
       "Sub_id1": "12Dez26VEAPIXELVestidoBabado-KIHW3KEGV4Q89N1T-mgd",
       "Valor de Compra(R$)": "521.96",
@@ -62794,7 +62794,7 @@
       "Comissao total do pedido(R$)": "15.6588",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Máquina de Solda Sem Gás Mma+mig+tig 3 Em 1 Bivolt C/lcd Ryoku",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58271198793",
       "ID da loja": "1782823615",
       "Nome da loja": "R-Tools",
@@ -62802,7 +62802,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251142634875730",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -63232,7 +63232,7 @@
     },
     {
       "ID do pedido": "261217415BS9VC",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 16:44:52",
       "Sub_id1": "13Dez26VEAPIXELConjCanelado-KQTZT3ZPMCWDQQJT-mgd",
       "Valor de Compra(R$)": "39.99",
@@ -63244,7 +63244,7 @@
       "Comissao total do pedido(R$)": "1.1997",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Conjunto Kimono Short Duas Peças Moda Praia Azul Lilas Roxo Verde Saida de Praia Quimono Marrom",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23497999733",
       "ID da loja": "990579664",
       "Nome da loja": "O Olimpo",
@@ -63252,7 +63252,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251138692832077",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -68957,7 +68957,7 @@
     },
     {
       "ID do pedido": "2612161G2WPBK8",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 16:33:57",
       "Sub_id1": "",
       "Valor de Compra(R$)": "34.98",
@@ -68969,7 +68969,7 @@
       "Comissao total do pedido(R$)": "1.0494",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Ducha Higiênica Inox com Registro e Dupla Saída de Água – Bidê Chuveirinho Completo",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23599159035",
       "ID da loja": "484170301",
       "Nome da loja": "ComproLogoExisto",
@@ -68977,7 +68977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251051637853837",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -74707,7 +74707,7 @@
     },
     {
       "ID do pedido": "261214UVMH62C7",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 14:41:06",
       "Sub_id1": "",
       "Valor de Compra(R$)": "29.84",
@@ -74719,7 +74719,7 @@
       "Comissao total do pedido(R$)": "1.25328",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 2 Sabonete Liquido Óleo de Banho GLICERINADO 230ML Muriel - ESCOLHA SUA DUPLA",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "52755362616",
       "ID da loja": "849876710",
       "Nome da loja": "BLUEcosméticos",
@@ -74727,12 +74727,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250958466821691",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
       "ID do pedido": "261214UVMH62C6",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 14:41:06",
       "Sub_id1": "",
       "Valor de Compra(R$)": "41.99",
@@ -74744,7 +74744,7 @@
       "Comissao total do pedido(R$)": "1.76358",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 3 und Óleo Corporal Muriel Amêndoa Doce 100ml",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23493840360",
       "ID da loja": "1045085918",
       "Nome da loja": "Droga Clara",
@@ -74752,7 +74752,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250958466821691",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -81457,7 +81457,7 @@
     },
     {
       "ID do pedido": "261213RXJ5M1EK",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 10:37:36",
       "Sub_id1": "13Dez26VEAPIXELvestidolaise-093S4NMR3CWKNOXI-mgd",
       "Valor de Compra(R$)": "18.88",
@@ -81469,7 +81469,7 @@
       "Comissao total do pedido(R$)": "0.62304",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Toalhas de banho de secagem rápida para mulheres e meninas, roupões de banho JJ",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22894661499",
       "ID da loja": "1450099451",
       "Nome da loja": "J J BAZAR",
@@ -81477,7 +81477,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250857455854773",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -81957,7 +81957,7 @@
     },
     {
       "ID do pedido": "261213QVT3FXQX",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 00:33:34",
       "Sub_id1": "08Dez26VEAescovadente",
       "Valor de Compra(R$)": "36.5",
@@ -81969,7 +81969,7 @@
       "Comissao total do pedido(R$)": "1.095",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Trea Lens 480ml Solução Multiuso Lentes Rígidas RGP Gelatinosas Silicone Hidrogel Limpa Desinfeta Remove Proteínas",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58223376478",
       "ID da loja": "1938398060",
       "Nome da loja": "Loja da Dalvinha",
@@ -81977,7 +81977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250821214839024",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -82057,7 +82057,7 @@
     },
     {
       "ID do pedido": "261213QT8FCNMM",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 23:47:56",
       "Sub_id1": "",
       "Valor de Compra(R$)": "13.99",
@@ -82069,7 +82069,7 @@
       "Comissao total do pedido(R$)": "0.4197",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Cabide Crystal Super Resistente 04 Pçs 40x16cm Transparente",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "51406297983",
       "ID da loja": "896139649",
       "Nome da loja": "Luar Importação",
@@ -82077,7 +82077,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250818475842026",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
@@ -82257,7 +82257,7 @@
     },
     {
       "ID do pedido": "261213QQ0PQS97",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-12 22:49:53",
       "Sub_id1": "PIXEL",
       "Valor de Compra(R$)": "14.99",
@@ -82269,7 +82269,7 @@
       "Comissao total do pedido(R$)": "0.4497",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Repelente eletrônico atrai mosquitos e outros insetos; trata-se de um aparelho elétrico que emite luz e é eficaz na re",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19098335258",
       "ID da loja": "1407424548",
       "Nome da loja": "Evelny 2025",
@@ -82277,7 +82277,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250814993892101",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-12"
     },
     {
