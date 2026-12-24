@@ -240,10 +240,17 @@ extratos.forEach(e => {
     const alvo = `${i.tipoMovimento} ${i.contraparte}`;
     const r = regraDe(alvo, i.sentido);
     if (!r) semRegra++;
-    const valor = i.sentido === 'entrada' ? -Math.abs(i.valor) : Math.abs(i.valor);
-    // Sinal: o resto da base usa positivo para saída (gasto) e negativo para
-    // entrada, e `receita` guarda o valor positivo. Mantido igual aqui.
     const natureza = r ? r.natureza : (i.sentido === 'entrada' ? 'receita' : 'despesa');
+    // **Sinal: positivo sempre, menos em `estorno`.**
+    //
+    // O comentário que estava aqui dizia que "o resto da base usa negativo para
+    // entrada" — e isso nunca foi verdade. No extrato do Itaú e no do Bradesco o
+    // `valor` é positivo e o sentido vive em `tipo`; só `estorno` é gravado
+    // negativo, para a devolução ABATER o gasto onde ele foi contado. Esta era a
+    // única fonte fora do padrão, e deixava os 3 aportes na empresa gravados
+    // como −R$ 1.450,00 enquanto a outra ponta, no Itaú, é +R$ 1.450,00.
+    // Achado pela auditoria de 23/12.
+    const valor = natureza === 'estorno' ? -Math.abs(i.valor) : Math.abs(i.valor);
     transacoes.push({
       id: `txn_nubankpj_${i.data.replace(/-/g, '')}_${String(n).padStart(3, '0')}`,
       data: i.data,
@@ -251,7 +258,7 @@ extratos.forEach(e => {
       natureza,
       descricao: r ? r.descricao : `${i.tipoMovimento} — ${i.contraparte.split(' - ')[0]}`,
       descricao_original: alvo,
-      valor: natureza === 'receita' ? Math.abs(i.valor) : valor,
+      valor,
       pessoa: 'Benetti UP',
       ambito: 'empresa',
       categoria: r ? r.categoria : 'nao_classificado',

@@ -283,16 +283,28 @@ function noEscopo(mv) {
       .filter(Boolean)
       .map(m => ({ venc: `${m[3]}-${m[2]}-${m[1]}`, valor: numeroDe('R$ ' + m[4]) }));
 
-    const naoRolouDe = f => {
+    // Quem carrega o saldo é o DOCUMENTO: o Bradesco cobra 3987, 3711 e 8960 na
+    // mesma fatura. Mesma regra da tela e do alerta.
+    const grupoDe = ca => {
+      const c = (config.cartoes || []).find(x => x.final === ca);
+      return (c && c.agrupa_cobranca_com) || ca;
+    };
+    const descontoDe = (f, lista) => {
       const aberto = Math.max(0, f.em_aberto || 0);
       if (aberto <= 0.05) return 0;
-      const seg = todasAsFaturas
-        .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
-        .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
-      if (!seg) return aberto;
-      const r = Math.round((aberto - Math.min(aberto, Math.max(0, seg.saldo_anterior || 0))) * 100) / 100;
+      const g = grupoDe(f.cartao);
+      const adiante = lista.filter(o => grupoDe(o.cartao) === g && String(o.vencimento) > String(f.vencimento));
+      if (!adiante.length) return aberto;
+      const prox = adiante.map(o => String(o.vencimento)).sort()[0];
+      const carregado = adiante.filter(o => String(o.vencimento) === prox)
+        .reduce((s, o) => s + Math.max(0, o.saldo_anterior || 0), 0);
+      const abertoGrupo = lista.filter(o => grupoDe(o.cartao) === g && String(o.vencimento) === String(f.vencimento))
+        .reduce((s, o) => s + Math.max(0, o.em_aberto || 0), 0);
+      const parte = abertoGrupo > 0 ? aberto / abertoGrupo : 1;
+      const r = Math.round((aberto - Math.min(aberto, carregado * parte)) * 100) / 100;
       return r > 0.05 ? r : 0;
     };
+    const naoRolouDe = f => descontoDe(f, todasAsFaturas);
 
     ok('Existe fatura com saldo rolado, para o teste ter o que provar',
        todasAsFaturas.some(f => naoRolouDe(f) < Math.max(0, f.em_aberto || 0) - 0.05));
@@ -767,6 +779,43 @@ function noEscopo(mv) {
      todas.filter(t => t.valor < 0).every(t => t.natureza === 'estorno'));
   ok('Nenhum estorno tem valor positivo sem prefixo de cancelamento',
      estornos.every(t => t.valor < 0 || /canc|estorno/i.test(t.descricao)));
+
+  // **Estorno de extrato tem de ter a despesa que ele devolve.**
+  //
+  // `estorno` É consumo: o valor negativo ABATE o gasto onde ele foi contado.
+  // Isso só está certo quando existe o gasto — numa devolução de verdade, como
+  // o `EST SANASA` de 16/11, que devolve a conta de água debitada antes.
+  //
+  // Dinheiro que ENTRA sem ter saído antes não é devolução, e lançá-lo como
+  // estorno esconde despesa: os 16 Pix de reembolso da viagem em família
+  // estavam assim, abatendo R$ 4.991,94 do gasto de jan a jun de 2026 e fazendo
+  // a categoria `viagem` mostrar menos da metade do real. A decisão de 30/08
+  // (transferência, nem receita nem despesa) tinha alcançado só 4 deles.
+  // Achado pela auditoria de 23/12.
+  const estornosDeExtrato = todosLancamentos.filter(t =>
+    t.natureza === 'estorno' && /^extrato_/.test(String(t.origem)));
+  const semDespesaQueDevolver = estornosDeExtrato.filter(t => {
+    const v = Math.abs(Number(t.valor));
+    return !todosLancamentos.some(o => o.natureza === 'despesa'
+      && o.categoria === t.categoria
+      && Math.abs(Math.abs(Number(o.valor)) - v) < 0.02
+      && String(o.data) <= String(t.data));
+  });
+  ok('Existe estorno de extrato, para a asserção ter o que provar',
+     estornosDeExtrato.length > 0, `${estornosDeExtrato.length} estorno(s) de extrato`);
+  ok('Todo estorno de extrato devolve uma despesa que existe',
+     semDespesaQueDevolver.length === 0,
+     semDespesaQueDevolver.map(t => `${t.data} ${brl(Math.abs(t.valor))} ${t.categoria} ${(t.descricao_original || t.descricao || '').slice(0, 24)}`).join(' | '));
+
+  // E a convenção de sinal que o importador do Nubank PJ quebrava: no extrato o
+  // `valor` é positivo e o sentido vive em `tipo`. Só `estorno` é negativo, que
+  // é o que faz a devolução abater. Entrada gravada negativa numa transferência
+  // deixava os 3 aportes na empresa com sinal oposto ao da outra ponta no Itaú.
+  const sinalErrado = todosLancamentos.filter(t =>
+    /^extrato_/.test(String(t.origem)) && Number(t.valor) < 0 && t.natureza !== 'estorno');
+  ok('Nenhuma linha de extrato tem valor negativo fora de estorno',
+     sinalErrado.length === 0,
+     sinalErrado.map(t => `${t.origem} ${t.data} ${t.valor} ${t.natureza}/${t.categoria}`).join(' | '));
 
   // =====================================================================
   console.log('\n▸ INTERFACE — números exibidos vs. calculados\n');
@@ -2746,16 +2795,28 @@ function noEscopo(mv) {
   // lados: o KPI bate com a soma que desconta o que rolou e NÃO bate com a
   // soma ingênua.
   {
-    const naoRolou = f => {
+    // Quarta cópia da mesma regra — e ela também precisava olhar o GRUPO de
+    // cobrança, não o número do cartão.
+    const grupoDe = ca => {
+      const c = (config.cartoes || []).find(x => x.final === ca);
+      return (c && c.agrupa_cobranca_com) || ca;
+    };
+    const descontoDe = (f, lista) => {
       const aberto = Math.max(0, f.em_aberto || 0);
       if (aberto <= 0.05) return 0;
-      const seg = todasAsFaturas
-        .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
-        .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
-      if (!seg) return aberto;
-      const resto = Math.round((aberto - Math.min(aberto, Math.max(0, seg.saldo_anterior || 0))) * 100) / 100;
-      return resto > 0.05 ? resto : 0;
+      const g = grupoDe(f.cartao);
+      const adiante = lista.filter(o => grupoDe(o.cartao) === g && String(o.vencimento) > String(f.vencimento));
+      if (!adiante.length) return aberto;
+      const prox = adiante.map(o => String(o.vencimento)).sort()[0];
+      const carregado = adiante.filter(o => String(o.vencimento) === prox)
+        .reduce((s, o) => s + Math.max(0, o.saldo_anterior || 0), 0);
+      const abertoGrupo = lista.filter(o => grupoDe(o.cartao) === g && String(o.vencimento) === String(f.vencimento))
+        .reduce((s, o) => s + Math.max(0, o.em_aberto || 0), 0);
+      const parte = abertoGrupo > 0 ? aberto / abertoGrupo : 1;
+      const r = Math.round((aberto - Math.min(aberto, carregado * parte)) * 100) / 100;
+      return r > 0.05 ? r : 0;
     };
+    const naoRolou = f => descontoDe(f, todasAsFaturas);
     const semRolagem = faturas.reduce((s, f) => s + naoRolou(f), 0);
     const kpiAberto = cartao.kpis.map(numeroDe).find(v => v !== null && Math.abs(v - semRolagem) < 0.05
                                                         || v !== null && Math.abs(v - totalAberto) < 0.05);
@@ -2771,14 +2832,42 @@ function noEscopo(mv) {
        rolaram.length > 0 && Math.abs(totalAberto - semRolagem) > 0.05,
        `${rolaram.length} fatura(s) rolaram; diferença ${brl(totalAberto - semRolagem)}`);
 
+    // O saldo reaparece no **documento** seguinte, não na fatura do mesmo
+    // número: o Bradesco cobra 3987, 3711 e 8960 juntos e imprime o saldo
+    // anterior do grupo dentro do bloco de um deles. O 3711 de Dez/26 (R$ 30,38)
+    // rola para dentro dos R$ 3.367,94 que o 3987 de Jan/27 carrega, e o
+    // "seguinte" do próprio 3711 traz zero.
     rolaram.forEach(f => {
-      const seg = todasAsFaturas
-        .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
-        .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
-      ok(`${f.cartao} ${f.mes}: o que rolou reaparece como saldo anterior de ${seg.mes}`,
-         Math.max(0, seg.saldo_anterior || 0) > 0.05,
-         `em aberto ${brl(f.em_aberto)}, saldo anterior da seguinte ${brl(seg.saldo_anterior)}`);
+      const g = grupoDe(f.cartao);
+      const adiante = todasAsFaturas
+        .filter(o => grupoDe(o.cartao) === g && String(o.vencimento) > String(f.vencimento));
+      const prox = adiante.map(o => String(o.vencimento)).sort()[0];
+      const doProximo = adiante.filter(o => String(o.vencimento) === prox);
+      const carregado = doProximo.reduce((s, o) => s + Math.max(0, o.saldo_anterior || 0), 0);
+      ok(`${f.cartao} ${f.mes}: o que rolou reaparece no documento de ${doProximo[0].mes}`,
+         carregado > 0.05,
+         `em aberto ${brl(f.em_aberto)}, saldo anterior do documento seguinte ${brl(carregado)}`);
     });
+
+    // **E o espelho: o que é contado como "não rolou" não pode estar dentro do
+    // documento seguinte.** Sem isto, a mesma dívida aparece nos dois anos —
+    // era o caso do 3711 de Dez/26 (R$ 30,38), que o próprio 3711 de Jan/27 não
+    // carrega mas que está dentro dos R$ 3.367,94 do 3987 de Jan/27. Olhar pelo
+    // número em vez de pelo documento é o que deixava passar.
+    const contadoDuasVezes = todasAsFaturas.filter(f => {
+      if (naoRolou(f) <= 0.05) return false;
+      const g = grupoDe(f.cartao);
+      const adiante = todasAsFaturas
+        .filter(o => grupoDe(o.cartao) === g && String(o.vencimento) > String(f.vencimento));
+      if (!adiante.length) return false;
+      const prox = adiante.map(o => String(o.vencimento)).sort()[0];
+      const carregado = adiante.filter(o => String(o.vencimento) === prox)
+        .reduce((s, o) => s + Math.max(0, o.saldo_anterior || 0), 0);
+      return carregado > 0.05;
+    });
+    ok('Nenhum saldo dado como "não rolou" está dentro do documento seguinte',
+       contadoDuasVezes.length === 0,
+       contadoDuasVezes.map(f => `${f.cartao} ${f.mes} ${brl(naoRolou(f))}`).join(' | '));
   }
   // Fatura parcelada quita no cartao trocando a divida de lugar: o que sobra
   // sai do cartao e vira contrato de parcelas. `financiado_em_parcelas` guarda

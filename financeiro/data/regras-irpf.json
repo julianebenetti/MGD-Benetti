@@ -111,8 +111,8 @@
         "saude"
       ],
       "excecoes_nao_dedutiveis": {
-        "padrao": "drogal|drogasil|drogaria|farmacia|farmácia|panvel|pague menos|raia",
-        "motivo": "Medicamento comprado na farmácia não é dedutível. Só entra remédio que faça parte da conta de internação hospitalar."
+        "padrao": "drogal|drogasil|drogaria|farmacia|farmácia|panvel|pague menos|raia|rd ?saude|rdsaude",
+        "motivo": "Medicamento comprado na farmácia não é dedutível. Só entra remédio que faça parte da conta de internação hospitalar. \"RD Saude\" e a holding da Raia Drogasil: mesma farmacia, outro nome impresso na fatura — e no cartao Itau o mesmo comerciante ja nao deduzia (estava em servicos_misc), entao a mesma compra deduzia num cartao e nao no outro, dentro de uma declaracao de imposto. Acrescentado em 24/12/2026 pela auditoria."
       },
       "nota": "Plano de saúde, odontológico, coparticipação, médicos, dentistas, exames e internações."
     },
@@ -123,8 +123,8 @@
         "educacao"
       ],
       "excecoes_nao_dedutiveis": {
-        "padrao": "papelaria|megapapelaria|material escolar|uniforme|livraria",
-        "motivo": "Material escolar, uniforme e transporte não contam como instrução para a Receita — só mensalidade e anuidade."
+        "padrao": "papelaria|megapapelaria|material escolar|uniforme|livraria|papel(?!aria)",
+        "motivo": "Material escolar, uniforme e transporte não contam como instrução para a Receita — só mensalidade e anuidade. O \"papel(?!aria)\" cobre a truncagem do cartao, que corta \"Santana E Amaral Papelaria\" em \"Papel\" e fazia a excecao nao pegar. Acrescentado em 24/12/2026 pela auditoria."
       },
       "nota": "Mensalidade de creche, pré-escola, fundamental, médio, superior e ensino técnico."
     },

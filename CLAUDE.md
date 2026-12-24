@@ -3734,6 +3734,126 @@ virando receita em três dos cinco importadores, reimportar os dois arquivos do
 Bradesco juntos duplicando R$ 278,00, e a lista fixa de anos nos importadores
 contra os anos que a tela deriva do dado.
 
+### Os erros de dinheiro da auditoria, e a correção minha que estava errada (24/12)
+Depois das três armadilhas, a Juliane mandou seguir para os erros de dinheiro na
+tela. Esta rodada fechou cinco, e o bloco mais útil deste registro é o terceiro:
+**uma das correções estava errada e só não foi enviada porque eu conferi antes.**
+
+#### 1. R$ 4.991,94 de reembolso de viagem abatendo despesa de jan a jun
+A decisão de 30/08 está escrita na própria `nota_classificacao` de 15
+lançamentos: o Airbnb de dez/25 foi da família estendida, e os Pix de Fabio,
+Rogério e Miriam são o reembolso da parte de cada família — `transferencia` /
+`reembolso_viagem_familia`, nem receita nem despesa.
+
+**Só 4 lançamentos receberam o tratamento.** Os outros ficaram como `estorno`,
+que **é consumo**: o valor negativo **abatia** o gasto. Efeito, por mês:
+
+| | Jan | Fev | Mar | Abr | Mai | Jun |
+|---|---|---|---|---|---|---|
+| a mais, agora | 562,00 | 1.039,78 | 1.078,40 | 548,40 | 264,40 | 743,40 |
+
+E a categoria `viagem` de 2026 passou de **R$ 4.178,39 para R$ 8.414,77** — antes
+mostrava menos da metade do gasto real.
+
+Junto foi a `DEV PIX FABIO GOMES01/05` (R$ 377,78), que este arquivo já mandava
+corrigir em 30/08 (*"as 2 DEV PIX Fabio Gomes … mesma correção"*) e onde só a de
+R$ 264,40 tinha sido feita.
+
+**O `SISPAG PIX M. M. G. BARBOSA` (R$ 407,63) NÃO foi junto.** Tem o mesmo padrão
+— entrada, mesmo dia dos dois Fabio de 04/05, mesma classificação manual — mas
+não tem a nota de 30/08 e nenhuma regra conhece esse nome. Parece um quarto
+parente reembolsando, e "parece" não basta. Ficou como
+`transferencia`/`nao_classificado`: **não infla o rendimento tributável e não
+abate despesa**, que é o que "não sei" custa em cada direção. Pergunta aberta.
+
+**As regras já existiam e estão certas** (`PIX (TRANSF|QRS) (ROGERIO|MIRIAM|FABIO
+G)` com `entrada: true`). O que furou foi a classificação manual de meses cujos
+arquivos não existem mais para reler, e `--reclassificar` só toca
+`nao_classificado`.
+
+#### 2. O importador do Nubank PJ era o único fora da convenção de sinal
+O comentário dizia que *"o resto da base usa negativo para entrada"* — e isso
+**nunca foi verdade**. No extrato do Itaú e no do Bradesco o `valor` é positivo e
+o sentido vive em `tipo`; **só `estorno` é negativo**, que é o que faz a devolução
+abater o gasto. Os 3 aportes na empresa estavam gravados como −R$ 1.450,00
+enquanto a outra ponta, no Itaú, é +R$ 1.450,00.
+
+#### 3. A correção do "em aberto" do Bradesco que eu fiz errado, e como percebi
+A auditoria registrou que a fatura do Visa que vence **28/12** (R$ 3.337,56, não
+paga) **não aparece no "em aberto no cartão" de 2026** — o alerta mostra, a aba
+cala. Comecei consertando pelo lado errado: marquei os quatro cartões Bradesco
+com uma flag dizendo que ali o `saldo anterior` é o total da anterior, e fiz
+`emAbertoQueNaoRolou` não descontar nada nesses cartões.
+
+**Conferindo antes de enviar, o dado desmentiu a correção.** O `saldo_anterior`
+do 3987 de Jan/27 é **R$ 3.367,94**, que é exatamente 3.337,56 + 30,38 — ou seja,
+**a dívida de dezembro está dentro da fatura de janeiro**. Contar as duas é
+contar a mesma dívida duas vezes. O comportamento original estava **certo para o
+total**: cada saldo rolado aparece uma vez, no ano da fatura que hoje o carrega.
+
+O que a auditoria confundiu foi *quanto se deve* com *o que vence* — a mesma
+distinção que este arquivo fez em 23/12 e que eu tinha citado de volta para ela
+horas antes. A fatura não some: ela aparece na lista de vencimentos e no alerta.
+
+**Mas havia um erro de verdade do lado, e é o do 23/09 de novo: quem carrega o
+saldo é o DOCUMENTO, não o número do cartão.** O Bradesco cobra 3987, 3711 e 8960
+na mesma fatura e imprime o saldo anterior do grupo dentro do bloco de um deles.
+Olhando pelo número, o 3711 de Dez/26 (R$ 30,38) tinha o "seguinte" dele com
+saldo anterior **zero** e não era descontado — aparecendo nos **dois** anos.
+**Décima segunda vez** que essa mesma lição aparece.
+
+- O "seguinte" passou a ser do **grupo de cobrança** (`agrupa_cobranca_com`).
+- **O desconto é proporcional à parte desta fatura no aberto do grupo naquele
+  mês.** Dar a cada uma o `min(aberto, carregado)` cheio descontaria mais do que
+  a seguinte de fato carregou quando ela traz menos — e esconder dívida é
+  exatamente o que esta função existe para impedir.
+- Corrigido nas **quatro** cópias: a tela, o alerta e **duas** dentro da suíte.
+
+Efeito: em aberto de 2026 de R$ 27.133,43 para **R$ 27.103,05**, 2027 inalterado
+em R$ 44.998,72, total **R$ 72.101,77** — os R$ 30,38 contados uma vez só.
+
+#### 4. Três saldos de dívida que tinham congelado
+| | Estava | Agora | Por quê |
+|---|---|---|---|
+| **Cenira** | 21.314,76 | **18.730,76** | o cadastro declarava a fórmula com 3 parcelas pagas; o extrato mostra **7** (jun a dez) |
+| **Parcelamento 0442** | 1.632,52 | **0,00** | as 4 parcelas já foram cobradas dentro das faturas — a mesma dupla contagem que zerou o `refin_fatura_4846_jun26` em 22/09 |
+| **Escola Valentina ago/26** | 1.408,92 | **1.450,78** | o valor estava na conta de 24/09 (45 dias) e são **136**; cresce R$ 0,46/dia |
+
+Os três ganharam `montante_fonte` e `montante_em`, a disciplina de procedência
+que veio do `total_fonte` do 3711. O contrato do 0442 **continua na lista** com
+montante 0: o histórico não some.
+
+Dívida cadastrada: R$ 144.480,46 → **R$ 140.305,80**.
+
+#### 5. R$ 268,90 deduzindo indevidamente na declaração
+- **`RD SAUDE ONLINE`** é a holding da Raia Drogasil — farmácia, e existe exceção
+  no IRPF exatamente para isso. A string não estava na lista, e o mesmo
+  comerciante **deduzia num cartão e não deduzia no outro**.
+- **`Santana E Amaral Papel`** deduzia como instrução porque a regra e a exceção
+  usam "papelaria" inteiro e o cartão corta em "Papel". `papel(?!aria)` cobre a
+  truncagem sem duplicar o que já casava.
+
+#### Os testes
+6 testes novos, **verificados quebrando o código e o dado de propósito**:
+
+- **Todo estorno de extrato devolve uma despesa que existe.** É a forma genérica
+  do erro nº 1: `estorno` abate gasto, e isso só está certo quando o gasto
+  existe. Dinheiro que entra sem ter saído antes não é devolução. Hoje restam 2
+  estornos de extrato e o único legítimo (`EST SANASA`) tem o par.
+- **Nenhuma linha de extrato tem valor negativo fora de estorno** (o nº 2).
+- **Nenhum saldo dado como "não rolou" está dentro do documento seguinte** — o
+  espelho do teste que já existia, e o que pega a dupla contagem do nº 3. Sem
+  ele, a tela e o recálculo erram **juntos** e concordam.
+- Mais os guardas de sempre, e a asserção por fatura passou a olhar o
+  **documento** seguinte em vez da fatura do mesmo número.
+
+Suíte em **673 testes**, `conciliar.js` íntegro.
+
+**A lição que vale guardar desta rodada:** relatório de auditoria é evidência,
+não veredicto. Dos 14 erros apontados, um estava errado — e ele parecia dos mais
+claros. Conferir o dado antes de corrigir custou dez minutos e evitou enviar uma
+dupla contagem de R$ 3.367,94 em nome de consertar um buraco que não existia.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

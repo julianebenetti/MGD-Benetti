@@ -2662,14 +2662,35 @@
     // mínimo entre os dois (e não o valor cheio) é o lado seguro: se a seguinte
     // trouxe menos do que esta deixou em aberto, a diferença ainda é dívida de
     // alguém e continua aparecendo, em vez de sumir em silêncio.
+    // **Quem carrega o saldo é o DOCUMENTO, não o número do cartão.** O Bradesco
+    // cobra 3987, 3711 e 8960 na mesma fatura, e imprime o saldo anterior do
+    // grupo inteiro dentro do bloco de um deles: o 3711 de Dez/26 (R$ 30,38)
+    // tem o seu "seguinte" com saldo anterior ZERO, mas está dentro dos
+    // R$ 3.367,94 que o 3987 de Jan/27 carrega. Olhando só pelo número, ele não
+    // era descontado e aparecia nos dois anos. Mesma lição de 23/09 — ler por
+    // número, cobrar junto —, agora no desconto do saldo rolado. Achado pela
+    // auditoria de 23/12.
+    //
+    // O desconto é proporcional à parte que esta fatura tem no total aberto do
+    // grupo naquele mês. Dar a cada uma o `min(aberto, carregado)` cheio
+    // descontaria mais do que a seguinte de fato carregou quando ela traz
+    // menos — e esconder dívida é exatamente o que esta função existe para
+    // impedir.
     function emAbertoQueNaoRolou(f) {
       const aberto = Math.max(0, f.em_aberto || 0);
       if (aberto <= 0.05) return 0;
-      const seguinte = todasAsFaturas()
-        .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
-        .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
-      if (!seguinte) return aberto;
-      const rolou = Math.min(aberto, Math.max(0, seguinte.saldo_anterior || 0));
+      const grupo = cartaoDeCobranca(f.cartao);
+      const adiante = todasAsFaturas()
+        .filter(o => cartaoDeCobranca(o.cartao) === grupo && String(o.vencimento) > String(f.vencimento));
+      if (!adiante.length) return aberto;
+      const proximo = adiante.map(o => String(o.vencimento)).sort()[0];
+      const carregado = adiante.filter(o => String(o.vencimento) === proximo)
+        .reduce((s, o) => s + Math.max(0, o.saldo_anterior || 0), 0);
+      const abertoDoGrupo = todasAsFaturas()
+        .filter(o => cartaoDeCobranca(o.cartao) === grupo && String(o.vencimento) === String(f.vencimento))
+        .reduce((s, o) => s + Math.max(0, o.em_aberto || 0), 0);
+      const minhaParte = abertoDoGrupo > 0 ? aberto / abertoDoGrupo : 1;
+      const rolou = Math.min(aberto, carregado * minhaParte);
       const resto = Math.round((aberto - rolou) * 100) / 100;
       return resto > 0.05 ? resto : 0;
     }

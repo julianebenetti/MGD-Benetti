@@ -87,14 +87,27 @@ const cartaoDeCobranca = cartao =>
 //
 // E o minimo entre os dois, nao o valor cheio: se a seguinte trouxe MENOS, a
 // diferenca ainda e divida e continua aparecendo em vez de sumir.
+//
+// **Quem carrega o saldo e o DOCUMENTO, nao o numero do cartao.** O Bradesco
+// cobra 3987, 3711 e 8960 na mesma fatura e imprime o saldo anterior do grupo
+// dentro do bloco de um deles. Olhando so pelo numero, o 3711 de Dez/26
+// (R$ 30,38) nao era descontado e aparecia nos dois anos. Mesma licao de 23/09.
+// O desconto e proporcional a parte desta fatura no aberto do grupo naquele mes.
 const emAbertoQueNaoRolou = f => {
   const aberto = Math.max(0, f.em_aberto || 0);
   if (aberto <= 0.05) return 0;
-  const seguinte = faturas
-    .filter(o => o.cartao === f.cartao && String(o.vencimento) > String(f.vencimento))
-    .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))[0];
-  if (!seguinte) return aberto;
-  const resto = Math.round((aberto - Math.min(aberto, Math.max(0, seguinte.saldo_anterior || 0))) * 100) / 100;
+  const grupo = cartaoDeCobranca(f.cartao);
+  const adiante = faturas
+    .filter(o => cartaoDeCobranca(o.cartao) === grupo && String(o.vencimento) > String(f.vencimento));
+  if (!adiante.length) return aberto;
+  const proximo = adiante.map(o => String(o.vencimento)).sort()[0];
+  const carregado = adiante.filter(o => String(o.vencimento) === proximo)
+    .reduce((s, o) => s + Math.max(0, o.saldo_anterior || 0), 0);
+  const abertoDoGrupo = faturas
+    .filter(o => cartaoDeCobranca(o.cartao) === grupo && String(o.vencimento) === String(f.vencimento))
+    .reduce((s, o) => s + Math.max(0, o.em_aberto || 0), 0);
+  const minhaParte = abertoDoGrupo > 0 ? aberto / abertoDoGrupo : 1;
+  const resto = Math.round((aberto - Math.min(aberto, carregado * minhaParte)) * 100) / 100;
   return resto > 0.05 ? resto : 0;
 };
 
