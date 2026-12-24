@@ -4038,6 +4038,85 @@ que dependem dos holerites), a parcela futura do Bradesco invisível por
 `parcela_numero: null` (R$ 929,55) e a conta avulsa dentro do KPI "Parcelas por
 mês" (R$ 1.408,92), que é decisão dela.
 
+### O importador do Bradesco não lia as regras, e corrigir isso quase quebrou 4 certas (24/12)
+Erro de dinheiro nº 2 da auditoria: **69 lançamentos de cartão que não dependem
+dela**. A causa é estrutural e já tem nome neste arquivo — o importador do
+Bradesco tem **13 regras próprias** e não lê as **59** de
+`regras-classificacao.json`, que é onde as decisões dela moram. **Décima terceira
+vez que uma regra vive num lugar e falta no outro.**
+
+Medindo antes de mexer: **39 lançamentos casavam com regra que já existe** —
+Transurc, Tagelatto, Apple, papelaria, Carrefour, Rocha Auto Peças, Marcia de
+Carla. Todas decisões dela, já documentadas aqui, que a dashboard simplesmente
+não aplicava naquela fonte.
+
+**A correção óbvia era deixar o arquivo mandar, e ela estava errada.** Conferindo
+o que aconteceria com os **300 já classificados**, o arquivo discordava em
+quatro — e um dos quatro é absurdo:
+
+| Gravado hoje | O arquivo diria | |
+|---|---|---|
+| `alimentacao` (padaria ×3) | `alimentacao_fora` | decisão própria desta fonte, 23/09 |
+| `alimentacao` (`VITORIA MAX SUPERMERCA`) | **`assinatura`** | coincidência de substring |
+
+Um supermercado virando assinatura é exatamente o defeito que em 23/08 fez
+`classificar.js` ser restrito ao cartão do Itaú (`"posto"` casando dentro de
+`"Imposto de renda retido"`). **O remédio não é excluir a fonte inteira, é não
+deixar a regra desfazer o que já foi decidido:** as regras próprias do importador
+vêm primeiro, o arquivo entra como **fallback** para o que elas não cobrem.
+
+**E o mesmo cuidado pegou um falso positivo entre os 39.** `PARQUE DOM PEDRO`
+casava como `lazer` pelo padrão `parque` — e Parque Dom Pedro é um **shopping**,
+não um parque. O padrão nunca tinha casado nada legítimo em lugar nenhum da base:
+estreitado para `parque aquatico|parque de diversoes|parque tematico`, que é o
+que a regra quer dizer. Os dois lançamentos continuam sem classificação, porque
+**a dashboard não sabe o que ela comprou num shopping** — e isso é um resultado.
+
+#### `--so-preencher`: separar preencher de corrigir
+A regra nova vale para a próxima importação; o que já está gravado é alcançado
+por `classificar.js aplicar`, que **sobrepõe** — foi assim que os 48
+`educacao_profissional` foram corrigidos em 24/08, e é o comportamento certo
+quando ela muda de ideia sobre uma regra.
+
+Só que rodá-lo agora traria junto **duas sobreposições no Itaú** (Aichatapp →
+`assinatura`, Cakto → `ferramentas`, R$ 764,56), que são decisão e não eram o
+que eu tinha ido fazer. **Sobrepor é decisão; preencher o que ninguém
+classificou não é** — misturar os dois obriga a escolher entre deixar R$ 2 mil
+sem classificação e reescrever classificação que já estava certa.
+`--so-preencher` faz só a segunda metade. As duas sobreposições continuam
+disponíveis, e são dela.
+
+**40 lançamentos classificados, R$ 1.918,12** — sem classificação de 319
+(R$ 23.060,91) para **279 (R$ 21.142,79)**. A despesa total não mudou
+(R$ 400.210,27 dos dois lados), que é a prova de que classificação move dinheiro
+**entre** categorias e não para dentro nem para fora.
+
+Entre os 40 estão os **3 `Mensalidade - Plano Do Cartão`** que este arquivo
+listava como pendentes desde 23/12 (*"a regra existe; só alcança o mês que for
+relido"*) — eram alcançáveis o tempo todo, por este caminho.
+
+**Teste novo, e ele de propósito não cita fonte nenhuma:** *nenhum lançamento de
+cartão fica sem classificação tendo regra que o cobre*. Vale para
+`^cartao_credito_` — hoje Itaú e Bradesco, amanhã o que entrar. **Verificado
+devolvendo o dado de antes: falha e nomeia os 40.** Mais o par de sempre, de que
+existem lançamento de cartão e regra para conferir.
+
+A classificação do Python foi conferida direto na função, sem reimportar PDF
+(a armadilha de duplicar R$ 278,00 ao reimportar os dois arquivos do Bradesco
+continua aberta): os 4 que deviam passar a casar casam, **padaria segue
+`alimentacao`**, **`VITORIA MAX` não vira `assinatura`** e **Parque Dom Pedro
+continua sem classificação**.
+
+Suíte em **690 testes**, `conciliar.js` íntegro.
+
+**Continuam em aberto, dos erros de dinheiro:** o saldo dos 4 consignados parado
+em 28/08 (~R$ 4.787), as parcelas de consignado de folha de out a dez
+(R$ 4.690,86, que dependem dos holerites), a parcela futura do Bradesco
+invisível por `parcela_numero: null` (R$ 929,55) e a conta avulsa dentro do KPI
+"Parcelas por mês" (R$ 1.408,92), que é decisão dela. Dos 279 sem classificação,
+**71 são do cartão do Bradesco e 91 do extrato** — esses dependem de ela dizer o
+que são.
+
 ### Pendências de dado que a dashboard não tem como resolver sozinha (31/08)
 1. **Extrato Itaú fechado de agosto/26** — o arquivo importado vai só até 28/08
    e não traz o crédito do salário nem ~6 débitos que existem em todos os meses

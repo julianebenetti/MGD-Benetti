@@ -10,7 +10,7 @@ como lancamento negativo dentro da propria lista. Esse lancamento fica com
 natureza 'pagamento' e sai de todo total de gasto — as compras que geraram a
 divida ja foram contadas na fatura em que aconteceram.
 """
-import json, os, re, sys, subprocess, hashlib
+import json, os, re, sys, subprocess, hashlib, io, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from importlib import import_module
 ler = import_module('ler-faturas-bradesco'.replace('-', '_')) if False else None
@@ -47,10 +47,46 @@ REGRAS = [
     (r'SHOPEE|MERCADO ?PAGO|MERCADO ?LIVRE|MP\*',  'despesa',  'compras',              'Juliane'),
 ]
 
-def classificar(desc):
+# As 59 regras de `regras-classificacao.json` sao o lugar onde as decisoes dela
+# moram, e este importador nao as lia: 39 lancamentos ficavam em
+# `nao_classificado` sendo que a base ja sabia o que eram (Transurc, Tagelatto,
+# Apple, papelaria, Rocha Auto Pecas, Carrefour...). Decima terceira vez que uma
+# regra vive num lugar e falta no outro.
+#
+# **Como FALLBACK, nunca por cima.** As REGRAS acima sao especificas desta fonte
+# e carregam decisao propria — padaria aqui e `alimentacao`, nao
+# `alimentacao_fora`. Deixar o arquivo ganhar trocaria 4 classificacoes certas
+# por outras, uma delas absurda (`VITORIA MAX SUPERMERCA` casa como
+# `assinatura`, por coincidencia de substring). E a coincidencia de substring e
+# exatamente o defeito que em 23/08 fez `classificar.js` ser restrito ao cartao
+# do Itau.
+def _regras_do_arquivo():
+    caminho = os.path.join(BASE, 'data', 'regras-classificacao.json')
+    try:
+        with io.open(caminho, encoding='utf-8') as f:
+            return json.load(f).get('regras', [])
+    except Exception:
+        return []
+
+REGRAS_ARQUIVO = _regras_do_arquivo()
+
+def _normalizar(s):
+    return unicodedata.normalize('NFD', str(s or '').lower()) \
+        .encode('ascii', 'ignore').decode('ascii')
+
+def classificar(desc, valor=None):
     for padrao, nat, cat, pessoa in REGRAS:
         if re.search(padrao, desc, re.I):
             return nat, cat, pessoa
+    alvo = _normalizar(desc)
+    for r in REGRAS_ARQUIVO:
+        if not re.search(r['padrao'], alvo, re.I):
+            continue
+        if r.get('valor') is not None and (valor is None or abs(valor - r['valor']) >= 0.01):
+            continue
+        # Regra sem pessoa so decide a categoria — o mesmo que `classificar.js`
+        # faz com `regra.pessoa || t.pessoa`.
+        return 'despesa', r.get('categoria', 'nao_classificado'), r.get('pessoa') or 'Juliane'
     return 'despesa', 'nao_classificado', 'Juliane'
 
 # A ultima fatura do grupo nao tem seguinte para provar o pagamento. Ciclo em
@@ -144,8 +180,8 @@ def main():
         n = 0
         for i, item in enumerate(f['itens']):
             desc = item['descricao']
-            nat, cat, pessoa = classificar(desc)
             valor = item['valor']
+            nat, cat, pessoa = classificar(desc, valor)
             if nat == 'pagamento':
                 valor = -abs(valor); pagos += abs(valor)
             else:

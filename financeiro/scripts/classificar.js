@@ -11,15 +11,26 @@
  * não quem passou o cartão. Supermercado pago no cartão do Hugo é despesa da
  * Família. Por isso a regra sobrepõe o portador.
  *
- * Só atinge lançamentos de origem 'cartao_credito_itau'. As regras deste
- * arquivo foram escritas pensando em descrição de fatura de cartão; aplicadas
- * ao extrato ou ao holerite, colidiam por acaso (ex: "posto" casava dentro de
- * "Imposto de renda retido", "aluguel" reclassificava aluguel recebido como
- * despesa de moradia) — bug encontrado e corrigido em 23/08.
+ * Só atinge lançamento de FATURA DE CARTÃO. As regras deste arquivo foram
+ * escritas pensando em descrição de fatura; aplicadas ao extrato ou ao
+ * holerite, colidiam por acaso (ex: "posto" casava dentro de "Imposto de renda
+ * retido", "aluguel" reclassificava aluguel recebido como despesa de moradia)
+ * — bug encontrado e corrigido em 23/08.
+ *
+ * O cartão do Bradesco entrou em 24/12, e com uma restrição a mais: ali a regra
+ * só PREENCHE `nao_classificado`, nunca sobrepõe. O importador do Bradesco tem
+ * regras próprias que carregam decisão daquela fonte (padaria lá é
+ * `alimentacao`, não `alimentacao_fora`), e deixar este arquivo ganhar trocaria
+ * 4 classificações certas por outras — uma delas absurda, `VITORIA MAX
+ * SUPERMERCA` casando como `assinatura`. É a mesma coincidência de substring do
+ * parágrafo acima, por outro caminho: o remédio não é excluir a fonte inteira,
+ * é não deixar a regra desfazer o que já foi decidido.
  *
  * Comandos:
- *   node scripts/classificar.js aplicar [--aplicar]
+ *   node scripts/classificar.js aplicar [--aplicar] [--so-preencher]
  *       Roda as regras sobre os lançamentos. Sem --aplicar só simula.
+ *       Com --so-preencher, mexe apenas no que está em `nao_classificado` —
+ *       nenhuma classificação existente é trocada.
  *
  *   node scripts/classificar.js exportar [arquivo.xlsx] [--so-pendentes]
  *       Gera uma planilha com um estabelecimento por linha, para revisar em
@@ -49,11 +60,21 @@ function pessoasDeEmpresa() {
 const comando = process.argv[2];
 const aplicar = process.argv.includes('--aplicar');
 
+// `aplicar` normalmente SOBREPÕE: foi assim que os 48 `educacao_profissional`
+// foram corrigidos de uma vez em 24/08, e é o comportamento que ela usa quando
+// muda de ideia sobre uma regra. Mas sobrepor é decisão, e preencher o que
+// ninguém classificou não é — misturar os dois obriga a escolher entre deixar
+// R$ 2 mil sem classificação e reescrever classificação que já estava certa.
+// `--so-preencher` faz só a segunda metade.
+const soPreencher = process.argv.includes('--so-preencher');
+
 const ler = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const normalizar = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
 const brl = v => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 
 // ---------------------------------------------------------------- regras
+
+const ORIGENS_DE_CARTAO = ['cartao_credito_itau', 'cartao_credito_bradesco'];
 
 function casar(descricao, valor, regras) {
   const alvo = normalizar(descricao);
@@ -70,7 +91,10 @@ function cmdAplicar() {
   const mudancas = [];
   transacoes.forEach(t => {
     if (t.natureza === 'pagamento') return;
-    if (t.origem !== 'cartao_credito_itau') return;
+    if (!ORIGENS_DE_CARTAO.includes(t.origem)) return;
+    // No Bradesco a regra preenche, não corrige: ver o cabeçalho.
+    if (t.origem !== 'cartao_credito_itau' && t.categoria !== 'nao_classificado') return;
+    if (soPreencher && t.categoria !== 'nao_classificado') return;
     const regra = casar(t.descricao, t.valor, regras);
     if (!regra) return;
 

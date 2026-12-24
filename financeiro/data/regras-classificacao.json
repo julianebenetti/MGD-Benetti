@@ -163,9 +163,9 @@
       "nota": "Viagem: normalmente da família toda"
     },
     {
-      "padrao": "acampamento|monte dos|colonia de ferias|parque|cinema|ingresso|teatro|show ",
+      "padrao": "acampamento|monte dos|colonia de ferias|parque aquatico|parque de diversoes|parque tematico|cinema|ingresso|teatro|show ",
       "categoria": "lazer",
-      "nota": "Lazer e entretenimento"
+      "nota": "Lazer e entretenimento. O padrao era so \"parque\" e pegava shopping (Parque Dom Pedro, 24/12) — coincidencia de substring, o mesmo defeito que restringiu classificar.js em 23/08. Nunca tinha casado nada legitimo."
     },
     {
       "padrao": "decathlon|academia|smartfit|smart fit|crossfit|natacao|futebol|esporte",

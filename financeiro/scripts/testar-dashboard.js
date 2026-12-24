@@ -817,6 +817,36 @@ function noEscopo(mv) {
      sinalErrado.length === 0,
      sinalErrado.map(t => `${t.origem} ${t.data} ${t.valor} ${t.natureza}/${t.categoria}`).join(' | '));
 
+  // **Lançamento de cartão que uma regra já cobre não pode estar sem
+  // classificação.** É a forma genérica do defeito de 24/12: o importador do
+  // Bradesco tinha 13 regras próprias e não lia as 59 de
+  // `regras-classificacao.json`, então 39 lançamentos ficavam em
+  // `nao_classificado` sendo que a base já sabia o que eram — Transurc,
+  // Tagelatto, Apple, papelaria, Carrefour, todas decisões dela.
+  //
+  // O teste não cita fonte nenhuma: vale para qualquer origem de cartão, hoje e
+  // quando entrar a próxima. Sem classificação o lançamento some de Para Onde
+  // Vai, não entra em dedução do IRPF e não vira conta recorrente projetável.
+  {
+    const regras = JSON.parse(fs.readFileSync(
+      path.join(__dirname, '..', 'data', 'regras-classificacao.json'), 'utf8')).regras || [];
+    const norma = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const deCartao = todosLancamentos.filter(t =>
+      /^cartao_credito_/.test(String(t.origem)) && t.natureza !== 'pagamento');
+
+    ok('Existe lançamento de cartão e regra de classificação para este teste conferir',
+       deCartao.length > 0 && regras.length > 0,
+       `${deCartao.length} lançamento(s) · ${regras.length} regra(s)`);
+
+    const cobertos = deCartao.filter(t => t.categoria === 'nao_classificado' && regras.some(r =>
+      new RegExp(r.padrao, 'i').test(norma(t.descricao))
+      && (r.valor === undefined || Math.abs(Number(t.valor) - r.valor) < 0.01)));
+    ok('Nenhum lançamento de cartão fica sem classificação tendo regra que o cobre',
+       !cobertos.length,
+       [...new Set(cobertos.map(t => `${t.origem.replace('cartao_credito_', '')} ${t.descricao}`))]
+         .slice(0, 8).join(' | ') + (cobertos.length > 8 ? ` … (${cobertos.length} no total)` : ''));
+  }
+
   // =====================================================================
   console.log('\n▸ INTERFACE — números exibidos vs. calculados\n');
   // =====================================================================
