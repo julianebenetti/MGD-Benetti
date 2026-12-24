@@ -1,6 +1,6 @@
 {
-  "updated_at": 1798096781,
-  "updated_at_br": "24/12/2026 04:11",
+  "updated_at": 1798106063,
+  "updated_at_br": "24/12/2026 06:46",
   "period_days": 90,
   "total_orders": 9312,
   "total_conversions": 8927,
@@ -8132,7 +8132,7 @@
     },
     {
       "ID do pedido": "261222JFY50U1V",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-22 10:47:07",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "12.97",
@@ -8144,7 +8144,7 @@
       "Comissao total do pedido(R$)": "0.3891",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Sutiã Adesivo De Silicone Com Bojo Para Aumentar E Levantar Seios Com Fecho Conector  Varios Tamanhos",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58221128707",
       "ID da loja": "466877225",
       "Nome da loja": "Invictus Gaming.br store",
@@ -8152,7 +8152,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251635626876494",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-22"
     },
     {
@@ -18157,7 +18157,7 @@
     },
     {
       "ID do pedido": "261221FY94KECS",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 10:43:08",
       "Sub_id1": "18Dez26BBCPIXELAdesivoAcoEscovadoV1-LEE846VANQT5PY7T-mgd",
       "Valor de Compra(R$)": "52.9",
@@ -18169,7 +18169,7 @@
       "Comissao total do pedido(R$)": "2.3805",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Short Meia Coxa Jeans Feminina Cintura Alta com Lycra Cós Alto Modelagem Com Pinças",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58255690713",
       "ID da loja": "1752531794",
       "Nome da loja": "GT JEANS",
@@ -18177,7 +18177,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251548988892563",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -37232,7 +37232,7 @@
     },
     {
       "ID do pedido": "261219AR3PUWEJ",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 08:51:32",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienicov2-8DXC5Y204O0SHLR6-mgd",
       "Valor de Compra(R$)": "17.77",
@@ -37244,7 +37244,7 @@
       "Comissao total do pedido(R$)": "3.1986",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Cápsulas Café Com Leite Dolce Gusto Compatíveis Café",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22693555540",
       "ID da loja": "334540655",
       "Nome da loja": "Café Italle",
@@ -37252,7 +37252,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251369491834328",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -37307,7 +37307,7 @@
     },
     {
       "ID do pedido": "261219AH5UQ0PX",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 06:47:28",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-LXOAXUU7WUIWKVC4-mgd",
       "Valor de Compra(R$)": "38.98",
@@ -37319,7 +37319,7 @@
       "Comissao total do pedido(R$)": "1.7541",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Borboleta led neon 3d em acrilico",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "20599296728",
       "ID da loja": "420265054",
       "Nome da loja": "Mundo corte Cnc",
@@ -37327,7 +37327,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251362047834723",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -44682,7 +44682,7 @@
     },
     {
       "ID do pedido": "26121879VYWWHD",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 23:59:15",
       "Sub_id1": "13Dez26VEAPIXELvestidotomaracaia-PZUVG80GN0S54I7F-mgd",
       "Valor de Compra(R$)": "33.97",
@@ -44694,7 +44694,7 @@
       "Comissao total do pedido(R$)": "1.93629",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Batom líquido matte Box A - Belle angel",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58201200148",
       "ID da loja": "427467133",
       "Nome da loja": "Mauro Bijouterias",
@@ -44702,7 +44702,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251251154851553",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
@@ -76607,7 +76607,7 @@
     },
     {
       "ID do pedido": "261212MN4Q6P13",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-11 17:38:21",
       "Sub_id1": "PIXEL",
       "Valor de Compra(R$)": "24.9",
@@ -76619,7 +76619,7 @@
       "Comissao total do pedido(R$)": "0.747",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Papel Higiênico de Natal - Papai Neol na Chaminé - 20m  - 1 unidade - Rizzo",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "48352490874",
       "ID da loja": "400124163",
       "Nome da loja": "Rizzo Distribuidora",
@@ -76627,7 +76627,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250709901898019",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-11"
     },
     {
