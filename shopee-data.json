@@ -1,9 +1,9 @@
 {
-  "updated_at": 1798167768,
-  "updated_at_br": "24/12/2026 23:54",
+  "updated_at": 1798184309,
+  "updated_at_br": "25/12/2026 04:30",
   "period_days": 90,
-  "total_orders": 9693,
-  "total_conversions": 9285,
+  "total_orders": 9692,
+  "total_conversions": 9284,
   "orders": [
     {
       "ID do pedido": "261224PPRWHG2N",
@@ -13732,7 +13732,7 @@
     },
     {
       "ID do pedido": "261223KGSH7NM4",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-22 20:34:31",
       "Sub_id1": "19Dez26BBCPIXELNichoSancaMDFV1-LAU8FPXC0BCN8HCA-mgd",
       "Valor de Compra(R$)": "14.46",
@@ -13744,7 +13744,7 @@
       "Comissao total do pedido(R$)": "0.73746",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Pisca 100 Leds 10M E 110V 8 Funções Fio Transparente Ou Verde Multicolorido Natalino",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23297896796",
       "ID da loja": "1234369520",
       "Nome da loja": "Utilmix Relógio Digital",
@@ -13752,7 +13752,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251670871830525",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-22"
     },
     {
@@ -26832,7 +26832,7 @@
     },
     {
       "ID do pedido": "261221G8A1EG3A",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 13:24:42",
       "Sub_id1": "19Dez26BBCPIXELTabuaMadeiraTampaVidroV1-9LJ1737KRNCP0WVR-mgd",
       "Valor de Compra(R$)": "15.04",
@@ -26844,7 +26844,7 @@
       "Comissao total do pedido(R$)": "0.85728",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 10un +1un Chave Botões de Metal Para Jeans sem Costura Removível Prático Modelos Aleatórios /Q,Y",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58224814969",
       "ID da loja": "973552376",
       "Nome da loja": "Q&Y lmport",
@@ -26852,7 +26852,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251558682812238",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -31607,7 +31607,7 @@
     },
     {
       "ID do pedido": "261221EFTCDAK7",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 20:33:48",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-KHKG72360AUELL1R-mgd",
       "Valor de Compra(R$)": "33.99",
@@ -31619,7 +31619,7 @@
       "Comissao total do pedido(R$)": "1.52955",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Bolsa Transversal Feminina Grande em Veludo Cotelê, Estampa de Estrela Modelo Casual Fashion, Grande Capacidade",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58213750785",
       "ID da loja": "1167899188",
       "Nome da loja": "I Energy",
@@ -31627,7 +31627,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251498027893316",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -34482,7 +34482,7 @@
     },
     {
       "ID do pedido": "261221E0SD1CYE",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 16:04:49",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-4MRSH69UBCUIENWT-mgd",
       "Valor de Compra(R$)": "65.8",
@@ -34494,7 +34494,7 @@
       "Comissao total do pedido(R$)": "1.974",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Mini bicicleta ergométrica operada por pedal para exercitar pernas e braços",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58204477774",
       "ID da loja": "1691649621",
       "Nome da loja": "TEWL COMÉRCIO",
@@ -34502,7 +34502,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251481888873951",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -242303,31 +242303,6 @@
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "244121807193649",
       "conversionStatus": "CANCELLED",
-      "data": "2026-09-26"
-    },
-    {
-      "ID do pedido": "2609262NC72H84",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-26 03:14:38",
-      "Sub_id1": "",
-      "Valor de Compra(R$)": "74.99",
-      "Comissao liquida do afiliado(R$)": "4.34568",
-      "Taxa de comissao Shopee do item": "2.00%",
-      "Taxa de comissao do vendedor do item": "4.10%",
-      "Comissao Shopee(R$)": "1.4998",
-      "Comissao do vendedor(R$)": "3.07459",
-      "Comissao total do pedido(R$)": "4.57439",
-      "Tipo de atribuicao": "Pedido na mesma loja",
-      "Nome do Item": "Saia De Tule Plissada Lisa Comprida Evangelica E Festa Wk-78",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "22798098971",
-      "ID da loja": "1068024832",
-      "Nome da loja": "Wet Kiss",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_SAME_SHOP",
-      "conversionId": "244091678135553",
-      "conversionStatus": "COMPLETED",
       "data": "2026-09-26"
     }
   ]
