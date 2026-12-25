@@ -1,6 +1,6 @@
 {
-  "updated_at": 1798209659,
-  "updated_at_br": "25/12/2026 11:32",
+  "updated_at": 1798214983,
+  "updated_at_br": "25/12/2026 13:01",
   "period_days": 90,
   "total_orders": 9867,
   "total_conversions": 9457,
@@ -3107,27 +3107,27 @@
     },
     {
       "ID do pedido": "261224QYTCT4FR",
-      "Status do Pedido": "UNPAID",
+      "Status do Pedido": "CANCELLED",
       "Horario do pedido": "2026-12-24 15:14:05",
       "Sub_id1": "13Dez26VEAPIXELvestidolaise-P9KVZ412QRQJZRUH-mgd",
-      "Valor de Compra(R$)": "49.9",
-      "Comissao liquida do afiliado(R$)": "5.6886",
+      "Valor de Compra(R$)": "0",
+      "Comissao liquida do afiliado(R$)": "0",
       "Taxa de comissao Shopee do item": "8.00%",
       "Taxa de comissao do vendedor do item": "4.00%",
-      "Comissao Shopee(R$)": "3.992",
-      "Comissao do vendedor(R$)": "1.996",
-      "Comissao total do pedido(R$)": "5.988",
+      "Comissao Shopee(R$)": "0",
+      "Comissao do vendedor(R$)": "0",
+      "Comissao total do pedido(R$)": "0",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Vestido Feminino Estampado Rodado Alcinha com Bojo Amarração Frente  Soltinho Dia Dia",
-      "Status do item do afiliado": "UNPAID",
+      "Status do item do afiliado": "CANCELLED",
       "ID do item": "22494202110",
       "ID da loja": "1577149363",
       "Nome da loja": "CharmosaModel",
-      "Quantidade": "1",
+      "Quantidade": "0",
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251824445834564",
-      "conversionStatus": "UNPAID",
+      "conversionStatus": "CANCELLED",
       "data": "2026-12-24"
     },
     {
@@ -3982,7 +3982,7 @@
     },
     {
       "ID do pedido": "261224QM77SKKA",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-24 11:46:32",
       "Sub_id1": "19Dez26BBCPIXELCestaPaoVimeV1-LY9D1ZCI6QZJZQJ5-mgd",
       "Valor de Compra(R$)": "10.5",
@@ -3994,7 +3994,7 @@
       "Comissao total do pedido(R$)": "0.315",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "1 Varal De Calcinha Cueca Meia Com 18 Prendedores Lavanderia Secagem",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23897630294",
       "ID da loja": "1268051806",
       "Nome da loja": "ADRISTORE.",
@@ -4002,7 +4002,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251811991870445",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-24"
     },
     {
@@ -10607,7 +10607,7 @@
     },
     {
       "ID do pedido": "261223NBUR2K53",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-23 14:11:36",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-S7D8E5BGAU5LZG42-mgd",
       "Valor de Compra(R$)": "49.11",
@@ -10619,7 +10619,7 @@
       "Comissao total do pedido(R$)": "1.4733",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Protetor Elétrico DPS Contra Raios Surtos Quedas Picos de Energia Oscilações - TV Geladeira Freezer",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "20498143569",
       "ID da loja": "1536996433",
       "Nome da loja": "HBGR Prime",
@@ -10627,7 +10627,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251734296881387",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-23"
     },
     {
@@ -23582,7 +23582,7 @@
     },
     {
       "ID do pedido": "261222HJG0YT34",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-22 01:59:40",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV6-PE35O5JJ45J3H428-mgd",
       "Valor de Compra(R$)": "35.9",
@@ -23594,7 +23594,7 @@
       "Comissao total do pedido(R$)": "1.077",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Luminária de Mesa  Touch Leitura  Lâmpada de Quarto de luxo Nórdico Cristal Acrílico Led de 3 Cores",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "21897759497",
       "ID da loja": "626686768",
       "Nome da loja": "TOP ASIA",
@@ -23602,7 +23602,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251603980813039",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-22"
     },
     {
@@ -39357,7 +39357,7 @@
     },
     {
       "ID do pedido": "261220DYDK538D",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 15:40:19",
       "Sub_id1": "13Dez26VEAPIXELvestidotomaracaia-S2XHC3ZYLUWRN5JW-mgd",
       "Valor de Compra(R$)": "129.97",
@@ -39369,7 +39369,7 @@
       "Comissao total do pedido(R$)": "3.8991",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Coqueteleira Bartender Homebar Com 12 Peças Inox Bar Kit Barman Drinks Suporte Baumbu Profissional",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22997767143",
       "ID da loja": "380226919",
       "Nome da loja": "MODERNA MIX & CO",
@@ -39377,7 +39377,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251480418899785",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -43807,7 +43807,7 @@
     },
     {
       "ID do pedido": "261220CH756N9E",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 01:53:30",
       "Sub_id1": "19Dez26BBCPIXELCestaPaoVimeV1-QCDS5Q82JEXNN7FS-mgd",
       "Valor de Compra(R$)": "35.69",
@@ -43819,7 +43819,7 @@
       "Comissao total do pedido(R$)": "1.28484",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit2/3/6 Recipientes para separar e conservar frutas e verduras, próprios para geladeira e micro-ondas.",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58212428779",
       "ID da loja": "1202669405",
       "Nome da loja": "NZ.SHOP",
@@ -43827,12 +43827,12 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251430810812189",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
       "ID do pedido": "261220CH756N9C",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 01:53:30",
       "Sub_id1": "19Dez26BBCPIXELCestaPaoVimeV1-QCDS5Q82JEXNN7FS-mgd",
       "Valor de Compra(R$)": "39.8",
@@ -43844,7 +43844,7 @@
       "Comissao total do pedido(R$)": "1.5522",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Lençol de Solteiro Avulso Com Elástico Estampado",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "11346069844",
       "ID da loja": "341272762",
       "Nome da loja": "rlcasaedecor1",
@@ -43852,7 +43852,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251430810812189",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -68707,7 +68707,7 @@
     },
     {
       "ID do pedido": "2612163R15YE12",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 14:01:29",
       "Sub_id1": "12Dez26VEAPIXELVestidoBabado-NZKKIHSB05BEYNNY-mgd",
       "Valor de Compra(R$)": "27.77",
@@ -68719,7 +68719,7 @@
       "Comissao total do pedido(R$)": "0.8331",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Blusa Feminina Manga Dupla Curta com Gola Redonda em Tecido Duna, em Várias Cores, Tamanhos M G e GG",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19299611437",
       "ID da loja": "1481201786",
       "Nome da loja": "Modas|Laime",
@@ -68727,7 +68727,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251128888845202",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -74257,7 +74257,7 @@
     },
     {
       "ID do pedido": "26121518BN25P8",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 14:15:40",
       "Sub_id1": "12Dez26VEAPIXELTubinhoVermelho-FTZD3NP5FNVRUPTY-mgd",
       "Valor de Compra(R$)": "25.9",
@@ -74269,7 +74269,7 @@
       "Comissao total do pedido(R$)": "0.777",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 3 Toalhas de Geladeira Forro em PVC Térmico 58x35cm Universal Lavável Preto Colorido",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58208920423",
       "ID da loja": "1024279396",
       "Nome da loja": "Dekato ",
@@ -74277,7 +74277,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251043340860727",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -75032,7 +75032,7 @@
     },
     {
       "ID do pedido": "26121508FA445G",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 04:45:04",
       "Sub_id1": "13Dez26VEAPIXELconjuntocasual-9C839HB1UZ46WZMM-mgd",
       "Valor de Compra(R$)": "39.99",
@@ -75044,7 +75044,7 @@
       "Comissao total do pedido(R$)": "1.1997",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Regata Feminina Evasê em Viscose com Decote V Alça Larga Blusa Soltinha",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58268263641",
       "ID da loja": "1772981660",
       "Nome da loja": "BELA CHICCA",
@@ -75052,7 +75052,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251009103872119",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -75807,7 +75807,7 @@
     },
     {
       "ID do pedido": "261215VVVKVJY4",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-15 00:18:17",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-2MRH5Q0KD080B1WW-mgd",
       "Valor de Compra(R$)": "22.9",
@@ -75819,7 +75819,7 @@
       "Comissao total do pedido(R$)": "0.8244",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit 5 ou 10 Pano de Prato GRANDE Preto Pé de Galinha",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "54563440198",
       "ID da loja": "1036231479",
       "Nome da loja": "Wolf_Utilidades",
@@ -75827,7 +75827,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250993097822936",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-15"
     },
     {
@@ -77807,7 +77807,7 @@
     },
     {
       "ID do pedido": "261215V6J7D9WF",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 17:38:47",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "27.88",
@@ -77819,7 +77819,7 @@
       "Comissao total do pedido(R$)": "0.8364",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Livro Meu Diário Mágico Enaldinho Meu Diário Secreto Com Caneta Especial - Ciranda Cultural",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23193537379",
       "ID da loja": "760178731",
       "Nome da loja": "RafaBoxBH2",
@@ -77827,7 +77827,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250969126888086",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -80832,7 +80832,7 @@
     },
     {
       "ID do pedido": "261214TG629F7U",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-14 01:25:37",
       "Sub_id1": "03dez26veaconjuntoassimetrico",
       "Valor de Compra(R$)": "68.64",
@@ -80844,7 +80844,7 @@
       "Comissao total do pedido(R$)": "3.50064",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "JAMI JAMI Mochila Feminina Média De Qualidade De Costas Em Couro Sintético cangurus S3002",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18698308128",
       "ID da loja": "438855294",
       "Nome da loja": "Jami Vitor",
@@ -80852,7 +80852,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250910736809117",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-14"
     },
     {
@@ -84707,7 +84707,7 @@
     },
     {
       "ID do pedido": "261213S88UPR8B",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 13:31:20",
       "Sub_id1": "",
       "Valor de Compra(R$)": "154.95",
@@ -84719,7 +84719,7 @@
       "Comissao total do pedido(R$)": "29.4405",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Kit 4 Base Suportes Vaso e Botijão  Madeira Tratada Rodinhas 360° 30 X 30 Cm, com Verniz imbuia e Suporta até 80 kg",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58262651354",
       "ID da loja": "1518199980",
       "Nome da loja": "keviraekombina",
@@ -84727,7 +84727,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250867880888789",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -85632,7 +85632,7 @@
     },
     {
       "ID do pedido": "261213S2VGJCQF",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 11:54:57",
       "Sub_id1": "08Dez26VEAvestidotomaracaia",
       "Valor de Compra(R$)": "114.9",
@@ -85644,7 +85644,7 @@
       "Comissao total do pedido(R$)": "22.98",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Vestido Longo de Linho Tomara que Caia",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "41453103144",
       "ID da loja": "1001582190",
       "Nome da loja": "LUMIA",
@@ -85652,7 +85652,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "250862097846803",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -85782,7 +85782,7 @@
     },
     {
       "ID do pedido": "261213S0XMPSJ9",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 11:20:21",
       "Sub_id1": "13Dez26VEAPIXELconjuntocasual-WPYMFMSVU92YXCLO-mgd",
       "Valor de Compra(R$)": "59.99",
@@ -85794,7 +85794,7 @@
       "Comissao total do pedido(R$)": "2.87952",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Conjunto Feminino Short + Blusa Plus Size Em V Casual Com Bolso Soltinho",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23698645346",
       "ID da loja": "1519625426",
       "Nome da loja": "Amalu Modas",
@@ -85802,7 +85802,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250860021816909",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -85832,7 +85832,7 @@
     },
     {
       "ID do pedido": "261213RY9CFXSH",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 10:50:35",
       "Sub_id1": "03dez26veaconjuntoassimetrico",
       "Valor de Compra(R$)": "99",
@@ -85844,7 +85844,7 @@
       "Comissao total do pedido(R$)": "4.752",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Patinete Meninos 3 Rodas Musica C/Cesta + Luz Promoção Menor Preço",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23598127975",
       "ID da loja": "1391612755",
       "Nome da loja": "A.star",
@@ -85852,7 +85852,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250858234812196",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -90907,7 +90907,7 @@
     },
     {
       "ID do pedido": "261212MQQYPYQS",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-11 18:24:55",
       "Sub_id1": "",
       "Valor de Compra(R$)": "73.22",
@@ -90919,7 +90919,7 @@
       "Comissao total do pedido(R$)": "3.2949",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Suporte Com Rodinhas Para Vaso De Plantas, Botijão de Gás",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58209797645",
       "ID da loja": "974152778",
       "Nome da loja": "Beethoven Agropet",
@@ -90927,7 +90927,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250712695843425",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-11"
     },
     {
@@ -93557,7 +93557,7 @@
     },
     {
       "ID do pedido": "261211JE8QM04C",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-10 20:30:00",
       "Sub_id1": "postzap-grupo11",
       "Valor de Compra(R$)": "39",
@@ -93569,7 +93569,7 @@
       "Comissao total do pedido(R$)": "1.287",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Luminária Plafon LED Sobrepor Moderno Duplo Quadrado 32W 3 Temperaturas de Cor Bivolt Teto Sala Quarto Corredor",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58220502980",
       "ID da loja": "1666543602",
       "Nome da loja": "KAYOOSI",
@@ -93577,7 +93577,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250633800881219",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-10"
     },
     {
