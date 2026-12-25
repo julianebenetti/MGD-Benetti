@@ -1,6 +1,6 @@
 {
-  "updated_at": 1798184309,
-  "updated_at_br": "25/12/2026 04:30",
+  "updated_at": 1798192660,
+  "updated_at_br": "25/12/2026 06:49",
   "period_days": 90,
   "total_orders": 9692,
   "total_conversions": 9284,
@@ -31357,7 +31357,7 @@
     },
     {
       "ID do pedido": "261221EHE20W2K",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 21:02:42",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-KH9RYTI5I9S79BC2-mgd",
       "Valor de Compra(R$)": "82.79",
@@ -31369,7 +31369,7 @@
       "Comissao total do pedido(R$)": "3.47718",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Anel Solitário Cor Ônix 12mm em Prata 925 Sofisticado",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "52621791462",
       "ID da loja": "340468765",
       "Nome da loja": "Ane Silva Joias",
@@ -31377,7 +31377,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251499761834580",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -38482,7 +38482,7 @@
     },
     {
       "ID do pedido": "261220DFE19D83",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 10:54:13",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-A5M9PPT2R9OK8TIQ-mgd",
       "Valor de Compra(R$)": "47.9",
@@ -38494,7 +38494,7 @@
       "Comissao total do pedido(R$)": "8.622",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Kit 50 ou 100 Un Tapete Higiênico Para Cães De Qualidade 60x50cm Cachorros",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "56722255002",
       "ID da loja": "908280603",
       "Nome da loja": "Pet Charm",
@@ -38502,7 +38502,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251463253849889",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -59382,7 +59382,7 @@
     },
     {
       "ID do pedido": "2612175SJMMWA0",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 09:34:27",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV6-74QFOXSK10T08G5C-mgd",
       "Valor de Compra(R$)": "33.75",
@@ -59394,7 +59394,7 @@
       "Comissao total do pedido(R$)": "1.0125",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Red Iron - Coloração em Creme Red Iron Color 60gr",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "23293515374",
       "ID da loja": "544057558",
       "Nome da loja": "Carvalho Hair Cosmetics",
@@ -59402,7 +59402,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251199267878688",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
