@@ -1,9 +1,9 @@
 {
-  "updated_at": 1798247189,
-  "updated_at_br": "25/12/2026 21:58",
+  "updated_at": 1798253702,
+  "updated_at_br": "25/12/2026 23:46",
   "period_days": 90,
-  "total_orders": 9864,
-  "total_conversions": 9454,
+  "total_orders": 9861,
+  "total_conversions": 9451,
   "orders": [
     {
       "ID do pedido": "261225S788CGM9",
@@ -22732,7 +22732,7 @@
     },
     {
       "ID do pedido": "261222JD08FAEA",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-22 09:54:02",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-UXE7G0QLN7KTO84W-mgd",
       "Valor de Compra(R$)": "69.9",
@@ -22744,7 +22744,7 @@
       "Comissao total do pedido(R$)": "2.097",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Fralda Shortinho Pacotão 2 linha M90/G80/XG70/XXG60",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "22398465126",
       "ID da loja": "1351541991",
       "Nome da loja": "cegonha kids",
@@ -22752,7 +22752,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251632442826441",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-22"
     },
     {
@@ -26082,7 +26082,7 @@
     },
     {
       "ID do pedido": "261222H2M5G716",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-21 21:15:39",
       "Sub_id1": "12Dez26VEAPIXELVestidoBabado-0625T0MVMO05MOMI-mgd",
       "Valor de Compra(R$)": "72",
@@ -26094,7 +26094,7 @@
       "Comissao total do pedido(R$)": "2.16",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "CONJUNTO FEMENINO ALFAIATERIA SHORT E BLUSA REGATA CASUAL VERAO",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58268034692",
       "ID da loja": "1622719129",
       "Nome da loja": "Thaismodas oficial",
@@ -26102,7 +26102,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251586939892612",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-21"
     },
     {
@@ -40607,7 +40607,7 @@
     },
     {
       "ID do pedido": "261220DTBYB663",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-20 14:09:56",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV4-FZ4IBDGXMWYAQQFB-mgd",
       "Valor de Compra(R$)": "83.98",
@@ -40619,7 +40619,7 @@
       "Comissao total do pedido(R$)": "14.2766",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Capas Para Orelha De Cachorro , Protetor De Ouvido Calmante , Redução De Ruído , Protetores De Ajuda",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "57058857409",
       "ID da loja": "1750608796",
       "Nome da loja": "Mia&Cão",
@@ -40627,7 +40627,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251474995858321",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-20"
     },
     {
@@ -57182,7 +57182,7 @@
     },
     {
       "ID do pedido": "2612188MFG1G84",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-18 12:41:13",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienico-PV7FLGB7L2L9GGBO-mgd",
       "Valor de Compra(R$)": "56.88",
@@ -57194,7 +57194,7 @@
       "Comissao total do pedido(R$)": "18.7704",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "50 unid - Tapete Higiênico PetCharm Slim -Tamanho 50cm x 60cm Para Cachorros",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "18899838992",
       "ID da loja": "908280603",
       "Nome da loja": "Pet Charm",
@@ -57202,7 +57202,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251296872885771",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-18"
     },
     {
@@ -58807,7 +58807,7 @@
     },
     {
       "ID do pedido": "2612187CP69A76",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-18 00:49:07",
       "Sub_id1": "",
       "Valor de Compra(R$)": "38.99",
@@ -58819,7 +58819,7 @@
       "Comissao total do pedido(R$)": "1.1697",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Kit  Evita Mofo Odorizante 6/12/24 - Anti Umidade Leve Brisa Guarda-Roupas Armários Gavetas Roupas",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "44334717284",
       "ID da loja": "795823125",
       "Nome da loja": "Essenci@l",
@@ -58827,7 +58827,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251254147868841",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-18"
     },
     {
@@ -62282,7 +62282,7 @@
     },
     {
       "ID do pedido": "2612176A5SX33A",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 14:31:31",
       "Sub_id1": "17Dez26VIPPIXELCapaOrelhaCachorroV6-QMPTX3AWPNO2RF7L-mgd",
       "Valor de Compra(R$)": "86.35",
@@ -62294,7 +62294,7 @@
       "Comissao total do pedido(R$)": "2.5905",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Relogio Inteligente XiYuVear H10 Kids Smart Watch Bluetooth Camera 18 Jogos Lanterna LED",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58213408750",
       "ID da loja": "1641619591",
       "Nome da loja": "Mundo SyncX",
@@ -62302,7 +62302,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251217090825999",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
@@ -69157,7 +69157,7 @@
     },
     {
       "ID do pedido": "2612163KGDXCN4",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 12:40:31",
       "Sub_id1": "13Dez26VEAPIXELvestidotomaracaia-7PR94196W5QYSG9G-mgd",
       "Valor de Compra(R$)": "22.99",
@@ -69169,7 +69169,7 @@
       "Comissao total do pedido(R$)": "0.6897",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Chinelo Feminino Leve e Prático Para Uso em Praia e Lazer",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58260024382",
       "ID da loja": "1730920954",
       "Nome da loja": "Martins Chinelos",
@@ -69177,7 +69177,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251124031806244",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -70032,7 +70032,7 @@
     },
     {
       "ID do pedido": "2612162PRFX309",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-16 04:06:03",
       "Sub_id1": "11Dez26VEAPIXELtapetehigienicov2-MNFX26KSX3C37VRW-mgd",
       "Valor de Compra(R$)": "35.88",
@@ -70044,7 +70044,7 @@
       "Comissao total do pedido(R$)": "6.4584",
       "Tipo de atribuicao": "Pedido na mesma loja",
       "Nome do Item": "Sanitário Canino Grande Lavável Com ou Sem Educador Adestrador Pet Xixi Pode e Não Pode Banheiro",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "48305929618",
       "ID da loja": "908280603",
       "Nome da loja": "Pet Charm",
@@ -70052,7 +70052,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "251093163816444",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-16"
     },
     {
@@ -84657,7 +84657,7 @@
     },
     {
       "ID do pedido": "261213S8U3A8HV",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-13 13:41:33",
       "Sub_id1": "13Dez26VEAPIXELvestidolongo-IT9LFYWYCBBWF6FT-mgd",
       "Valor de Compra(R$)": "23.2",
@@ -84669,7 +84669,7 @@
       "Comissao total do pedido(R$)": "0.696",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Melatonina + Vitamina B6 B12 com ANVISA 60 Comprimidos Mastigáveis Sabor Maracujá",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58268987663",
       "ID da loja": "476377870",
       "Nome da loja": "Seven FC7",
@@ -84677,7 +84677,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "250868492846635",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-13"
     },
     {
@@ -246527,81 +246527,6 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_SAME_SHOP",
       "conversionId": "244213931128595",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-27"
-    },
-    {
-      "ID do pedido": "26092753942KR1",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-27 02:28:46",
-      "Sub_id1": "31Jul26VIPcalcinhaalgodao",
-      "Valor de Compra(R$)": "72.89",
-      "Comissao liquida do afiliado(R$)": "2.76982",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "2.9156",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "2.9156",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Kit Calcinha Canelada Ribana Tradicional Importada Cintura Alta",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "58250745078",
-      "ID da loja": "1507318814",
-      "Nome da loja": "Rio Pijamas",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "244175326180202",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-27"
-    },
-    {
-      "ID do pedido": "260927508025SJ",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-27 01:34:27",
-      "Sub_id1": "31Jul26VIPcalcinhaalgodao",
-      "Valor de Compra(R$)": "43.9",
-      "Comissao liquida do afiliado(R$)": "2.66912",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "2.40%",
-      "Comissao Shopee(R$)": "1.756",
-      "Comissao do vendedor(R$)": "1.0536",
-      "Comissao total do pedido(R$)": "2.8096",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Kit Calcinha Feminina de Algodão Adulto Lisas Modelo Vies",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "22999037751",
-      "ID da loja": "1622503967",
-      "Nome da loja": "ENStore",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "244172067193732",
-      "conversionStatus": "COMPLETED",
-      "data": "2026-09-27"
-    },
-    {
-      "ID do pedido": "260927508025SH",
-      "Status do Pedido": "COMPLETED",
-      "Horario do pedido": "2026-09-27 01:34:27",
-      "Sub_id1": "31Jul26VIPcalcinhaalgodao",
-      "Valor de Compra(R$)": "19.98",
-      "Comissao liquida do afiliado(R$)": "0.75924",
-      "Taxa de comissao Shopee do item": "4.00%",
-      "Taxa de comissao do vendedor do item": "0.00%",
-      "Comissao Shopee(R$)": "0.7992",
-      "Comissao do vendedor(R$)": "0",
-      "Comissao total do pedido(R$)": "0.7992",
-      "Tipo de atribuicao": "Pedido em loja diferente",
-      "Nome do Item": "Capa Capinha Para IPhone 17 17Pro 17ProMax  Silicone Aveludada C/ Proteção na Câmera Fechada Case",
-      "Status do item do afiliado": "COMPLETED",
-      "ID do item": "22799320766",
-      "ID da loja": "763682080",
-      "Nome da loja": "jinlin019",
-      "Quantidade": "1",
-      "buyerType": "EXISTING",
-      "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
-      "conversionId": "244172067193732",
       "conversionStatus": "COMPLETED",
       "data": "2026-09-27"
     }
