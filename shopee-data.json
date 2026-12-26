@@ -1,6 +1,6 @@
 {
-  "updated_at": 1798269158,
-  "updated_at_br": "26/12/2026 04:04",
+  "updated_at": 1798277346,
+  "updated_at_br": "26/12/2026 06:20",
   "period_days": 90,
   "total_orders": 9861,
   "total_conversions": 9451,
@@ -50957,7 +50957,7 @@
     },
     {
       "ID do pedido": "261219B2YF9102",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-19 12:06:01",
       "Sub_id1": "19Dez26VEAPIXELVestidoMidiEtnicaV1-D2SXHCT4YB5UC7BA-mgd",
       "Valor de Compra(R$)": "33.97",
@@ -50969,7 +50969,7 @@
       "Comissao total do pedido(R$)": "1.42674",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Blusa feminina um ombro só plus size",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "58261673805",
       "ID da loja": "403180977",
       "Nome da loja": "M&G Comercial",
@@ -50977,7 +50977,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251381160816720",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-19"
     },
     {
@@ -64632,7 +64632,7 @@
     },
     {
       "ID do pedido": "2612174VE7X579",
-      "Status do Pedido": "PENDING",
+      "Status do Pedido": "COMPLETED",
       "Horario do pedido": "2026-12-17 00:53:01",
       "Sub_id1": "16Dez26VIPPIXELCortadorGramaSemFioV4-1STR77W5YD5O4KAJ-mgd",
       "Valor de Compra(R$)": "41.53",
@@ -64644,7 +64644,7 @@
       "Comissao total do pedido(R$)": "2.4918",
       "Tipo de atribuicao": "Pedido em loja diferente",
       "Nome do Item": "Cueca Slip Masculina Microfibra com Forro Algodão Confortável Kit Adulto",
-      "Status do item do afiliado": "PENDING",
+      "Status do item do afiliado": "COMPLETED",
       "ID do item": "19258474691",
       "ID da loja": "767808971",
       "Nome da loja": "Genial Comercio",
@@ -64652,7 +64652,7 @@
       "buyerType": "EXISTING",
       "attributionType": "ORDERED_IN_DIFFERENT_SHOP",
       "conversionId": "251167981814482",
-      "conversionStatus": "PENDING",
+      "conversionStatus": "COMPLETED",
       "data": "2026-12-17"
     },
     {
